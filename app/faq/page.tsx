@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/accordion"
 import { ArrowRight, Mail, Phone } from "lucide-react"
 import { faqGroups, type FaqItem } from "@/data/faq"
+import { PYTHON_STATUS, PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
 
 function renderFaqAnswer(item: FaqItem): ReactNode {
   if (!item.links?.length) return item.answer
@@ -18,6 +19,7 @@ function renderFaqAnswer(item: FaqItem): ReactNode {
     nodes = nodes.flatMap<ReactNode>((node, idx) => {
       if (typeof node !== "string" || !node.includes(link.label)) return [node]
       const parts = node.split(link.label)
+      const isExternal = link.href.startsWith("https://")
       return parts.flatMap<ReactNode>((part, partIdx) =>
         partIdx < parts.length - 1
           ? [
@@ -25,8 +27,8 @@ function renderFaqAnswer(item: FaqItem): ReactNode {
               <a
                 key={`${idx}-${partIdx}-a`}
                 href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
                 className="font-semibold text-ruby-700 underline underline-offset-4 hover:text-ruby-800"
               >
                 {link.label}
@@ -85,8 +87,8 @@ export default function FAQPage() {
       </section>
       <section className="bg-ruby-700 py-14 text-white">
         <div className="container mx-auto flex flex-col gap-6 px-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
-          <div><h2 className="font-serif text-3xl font-semibold md:text-4xl">Find your starting point.</h2><p className="mt-2 text-ruby-100">The March 2026 bootcamp is closed to new students; focused courses are being prepared.</p></div>
-          <div className="flex flex-wrap gap-3"><Link href="/courses" className="inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 py-3 font-semibold text-ruby-800">Explore courses <ArrowRight className="h-4 w-4" /></Link><Link href="/interest" className="inline-flex min-h-12 items-center rounded-md border border-white/60 px-5 py-3 font-semibold text-white">Bootcamp updates</Link></div>
+          <div><h2 className="font-serif text-3xl font-semibold md:text-4xl">Find your starting point.</h2><p className="mt-2 text-ruby-100">{PYTHON_STATUS}</p></div>
+          <div className="flex flex-wrap gap-3"><Link href={PYTHON_UPDATES_HREF} className="inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 py-3 font-semibold text-ruby-800">{PYTHON_UPDATES_LABEL} <ArrowRight className="h-4 w-4" /></Link><Link href="/interest" className="inline-flex min-h-12 items-center rounded-md border border-white/60 px-5 py-3 font-semibold text-white">Bootcamp updates</Link></div>
         </div>
       </section>
     </div>

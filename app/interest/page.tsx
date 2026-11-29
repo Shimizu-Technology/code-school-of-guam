@@ -5,11 +5,11 @@ import { UnifiedInquiryForm } from "@/components/unified-inquiry-form"
 import { buildSocialMetadata } from "@/lib/metadata"
 
 export const metadata: Metadata = {
-  title: "Next Cohort Interest List",
-  description: "Get notified if Code School of Guam schedules a future full bootcamp cohort, or switch to focused-course updates or partnership inquiries.",
+  title: "Future Bootcamp Updates",
+  description: "Get notified if Code School of Guam schedules a future full bootcamp cohort, or switch to Python updates or partnership inquiries.",
   alternates: { canonical: "/interest" },
   ...buildSocialMetadata({
-    title: "Next Cohort Interest List | Code School of Guam",
+    title: "Future Bootcamp Updates | Code School of Guam",
     description: "Get notified if Code School of Guam schedules a future full bootcamp cohort.",
     url: "/interest",
   }),
@@ -21,13 +21,13 @@ export default function InterestPage() {
       <section className="csg-page-hero relative overflow-hidden bg-[#faf7f0] px-4 py-14 text-slate-950 md:py-24">
         <div className="relative mx-auto max-w-3xl text-center">
           <div className="csg-label inline-flex items-center gap-2 text-ruby-700">
-            <GraduationCap className="h-4 w-4" aria-hidden="true" /> Full program · by request
+            <GraduationCap className="h-4 w-4" aria-hidden="true" /> Future bootcamp updates
           </div>
           <h1 className="mt-6 font-serif text-5xl font-semibold leading-[0.98] tracking-[-0.04em] sm:text-6xl md:text-7xl">
-            Stay in the loop on future Code School of Guam cohorts.
+            Ask about a future bootcamp.
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-600">
-            We are leading with focused classes (Python Fundamentals, Python Automation, SQL). Future full bootcamp dates have not been announced — leave your email to hear if a new full cohort is scheduled, or switch tabs below for focused courses or partnerships.
+            The March 2026 bootcamp is closed. Leave your email to hear if we schedule another cohort, or choose Python updates or a partnership inquiry below.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-5 text-sm text-slate-600">
             <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4 text-ruby-700" aria-hidden="true" /> Full program dates unannounced</span>

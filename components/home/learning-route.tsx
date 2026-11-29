@@ -7,7 +7,7 @@ export const LEARNING_STEPS = [
   { title: "Write your first lines", body: "Learn Python basics in your browser. No setup to fight with before you start.", tag: "Python Fundamentals" },
   { title: "Build something useful", body: "Turn the basics into a small program you can explain, like a summary of your expenses.", tag: "Guided project" },
   { title: "Bring your questions", body: "Get feedback in a weekly private Zoom hour, so you understand what you built.", tag: "Weekly check-in" },
-  { title: "Go further", body: "Continue with later courses as they open, or join updates for the full bootcamp.", tag: "Courses · Bootcamp" },
+  { title: "Keep practicing", body: "Use what you learned to solve another problem in Python.", tag: "Independent practice" },
 ] as const
 
 const SVG_NS = "http://www.w3.org/2000/svg"

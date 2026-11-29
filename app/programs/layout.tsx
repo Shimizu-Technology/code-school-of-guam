@@ -2,12 +2,12 @@ import type { Metadata } from "next"
 import { buildSocialMetadata } from "@/lib/metadata"
 
 export const metadata: Metadata = {
-  title: "Full Bootcamp",
-  description: "Explore Code School of Guam's full bootcamp, the structure of its 2026 cohort, and updates for a future cohort. Next-cohort dates and tuition have not been announced.",
+  title: "Bootcamp Archive",
+  description: "See the curriculum and historical tuition for Code School of Guam's closed March 2026 bootcamp.",
   alternates: { canonical: "/programs" },
   ...buildSocialMetadata({
-    title: "Full Bootcamp | Code School of Guam",
-    description: "Sustained instruction, integrated software projects, and real production context. The next cohort has not been announced.",
+    title: "Bootcamp Archive | Code School of Guam",
+    description: "An archive of the closed March 2026 bootcamp. The school has not announced a future cohort.",
     url: "/programs",
   }),
 }

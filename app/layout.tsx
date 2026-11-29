@@ -8,20 +8,21 @@ import { SiteFooter } from "@/components/site-footer"
 import { Metadata, Viewport } from "next"
 import { ChatButton } from '@/components/chat-button'
 import { buildSocialMetadata } from '@/lib/metadata'
+import { PYTHON_STATUS } from "@/lib/python-offer"
 
 export const metadata: Metadata = {
   title: {
-    default: "Code School of Guam - Focused Courses and Full Bootcamp",
+    default: "Code School of Guam - Coding Courses",
     template: "%s | Code School of Guam"
   },
-  description: "Learn to code with focused courses and a full software development bootcamp from Code School of Guam. A beginner Python course is being tested with an invited group in early 2027.",
-  keywords: "Code School, Guam, Programming, Software Development, Ruby on Rails, React.js, Python, AI Engineering, AI-powered applications, Coding Bootcamp, Learn to Code Guam, Full-stack developer bootcamp",
+  description: PYTHON_STATUS,
+  keywords: "Code School, Guam, Programming, Python, Learn to Code Guam",
   authors: [{ name: "Code School of Guam" }],
   creator: "Leon Shimizu",
   metadataBase: new URL('https://codeschoolofguam.com'),
   ...buildSocialMetadata({
-    title: "Code School of Guam - Focused Courses and Full Bootcamp",
-    description: "Start with a focused coding course or explore the full software development bootcamp. Beginner Python is being tested with an invited group in early 2027.",
+    title: "Code School of Guam - Coding Courses",
+    description: PYTHON_STATUS,
   }),
   robots: {
     index: true,
@@ -54,7 +55,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'EducationalOrganization',
   name: 'Code School of Guam',
-  description: "Focused coding courses and a full software development bootcamp taught from Guam. The March 2026 full bootcamp cohort is closed to new students.",
+  description: "Coding courses taught from Guam.",
   url: 'https://codeschoolofguam.com',
   logo: 'https://codeschoolofguam.com/CSG-Logo.png',
   image: 'https://codeschoolofguam.com/images/code-school-social-card.png',
@@ -82,16 +83,7 @@ const jsonLd = {
       {
         '@type': 'Course',
         name: 'Python Fundamentals',
-        description: 'Three-week beginner Python course being tested with an invited group in early 2027; public enrollment is not open.',
-        provider: {
-          '@type': 'Organization',
-          name: 'Code School of Guam',
-        },
-      },
-      {
-        '@type': 'Course',
-        name: 'Full-Stack Development & AI Engineering Bootcamp',
-        description: 'Full-stack development and AI engineering across Ruby, Rails, React, and Python, offered by request. The March 2026 cohort is closed; future cohort dates and terms have not been announced.',
+        description: PYTHON_STATUS,
         provider: {
           '@type': 'Organization',
           name: 'Code School of Guam',

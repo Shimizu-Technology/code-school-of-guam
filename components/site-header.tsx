@@ -6,6 +6,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ArrowRight, ArrowUpRight, Menu } from "lucide-react"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
 
 const primaryNavItems = [
   { href: "/courses", label: "Courses" },
@@ -15,7 +16,7 @@ const primaryNavItems = [
 ]
 
 const secondaryNavItems = [
-  { href: "/programs", label: "Full bootcamp" },
+  { href: "/programs", label: "Bootcamp archive" },
   { href: "/curriculum", label: "Bootcamp curriculum" },
   { href: "/internship", label: "Internship" },
   { href: "/faq", label: "FAQ" },
@@ -74,10 +75,10 @@ export function SiteHeader() {
               rel="noopener noreferrer"
               className="csg-press inline-flex min-h-11 items-center gap-1 rounded-md px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-[#eee7da] hover:text-slate-950 active:bg-[#e4dccd]"
             >
-              CSG Learn <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              Student Login <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
-            <Link href="/courses#course-interest" className="csg-press inline-flex min-h-11 items-center gap-2 rounded-md bg-ruby-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-ruby-500 active:bg-ruby-800">
-              Course updates <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <Link href={PYTHON_UPDATES_HREF} className="csg-press inline-flex min-h-11 items-center gap-2 rounded-md bg-ruby-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-ruby-500 active:bg-ruby-800">
+              {PYTHON_UPDATES_LABEL} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
@@ -90,7 +91,7 @@ export function SiteHeader() {
             <SheetContent side="right" onCloseAutoFocus={(event) => { if (window.matchMedia("(min-width: 1024px)").matches) { event.preventDefault(); brandRef.current?.focus() } }} className="max-h-dvh w-[min(88vw,26rem)] overflow-y-auto border-[#ded7c9] bg-[#faf7f0] p-0 text-slate-950 lg:hidden">
               <SheetHeader className="border-b border-[#ded7c9] py-5 pl-6 pr-16 text-left">
                 <SheetTitle className="font-serif text-2xl text-slate-950">Explore Code School</SheetTitle>
-                <SheetDescription className="text-slate-600">Courses, the full bootcamp, student work, and school information.</SheetDescription>
+                <SheetDescription className="text-slate-600">Courses, student work, student login, and school information.</SheetDescription>
               </SheetHeader>
               <nav aria-label="Mobile navigation" className="space-y-1 px-4 py-5">
                 {primaryNavItems.map((item) => (
@@ -99,10 +100,10 @@ export function SiteHeader() {
                 <div className="my-4 border-t border-[#ded7c9] pt-4">
                   {secondaryNavItems.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setMobileMenuOpen(false)} className={`block rounded-md px-4 py-3 transition-[background-color,color] duration-150 ease-out text-sm font-semibold active:bg-[#e4dccd] ${isActive(item.href) ? "bg-[#eee7da] text-ruby-800" : "text-slate-700 hover:bg-[#eee7da]"}`}>{item.label}</Link>)}
                   <a href={CSG_LEARN_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMobileMenuOpen(false)} className="flex min-h-11 items-center justify-between rounded-md px-4 py-3 text-sm font-semibold text-slate-700 transition-[background-color,color] duration-150 ease-out hover:bg-[#eee7da] active:bg-[#e4dccd]">
-                    CSG Learn <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    Student Login <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </a>
                 </div>
-                <Link href="/courses#course-interest" onClick={() => setMobileMenuOpen(false)} className="csg-press mt-5 flex items-center justify-between rounded-md bg-ruby-600 px-4 py-3 font-bold text-white hover:bg-ruby-500 active:bg-ruby-800">Course updates <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                <Link href={PYTHON_UPDATES_HREF} onClick={() => setMobileMenuOpen(false)} className="csg-press mt-5 flex items-center justify-between rounded-md bg-ruby-600 px-4 py-3 font-bold text-white hover:bg-ruby-500 active:bg-ruby-800">{PYTHON_UPDATES_LABEL} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
               </nav>
             </SheetContent>
           </Sheet>

@@ -34,7 +34,7 @@ const partnerTracks = [
     eyebrow: "Track 02",
     title: "Guam Employers & Teams",
     summary:
-      "We offer focused training in Python, automation, SQL, and practical AI workflows tailored for local staff.",
+      "Ask us about practical coding and AI training for your team.",
     proofLabel: "Local background",
     proof:
       "Cohort 1 graduate Alanna Cruz works in software at DMR, and CSG students learn around production systems built and maintained in Guam by Shimizu Technology.",
@@ -47,7 +47,7 @@ const partnerTracks = [
       "We offer group coding workshops and structured training programs for local organizations, with lessons and project reviews organized in CSG Learn.",
     proofLabel: "Local background",
     proof:
-      "11 graduates completed Cohorts 1 and 2 in 2025 (100% completion across those first two cohorts). CSG Learn tracks Cohort 3 onward, and the alumni library launched in September 2026.",
+      "11 graduates completed Cohorts 1 and 2 in 2025. CSG Learn tracks Cohort 3 onward, and the alumni library launched in September 2026.",
   },
 ] as const
 

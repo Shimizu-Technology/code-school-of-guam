@@ -7,7 +7,7 @@ const footerLinks = [
   ["Python Fundamentals", "/courses/python-fundamentals"],
   ["Student Work", "/projects"],
   ["Partners", "/partners"],
-  ["Full Bootcamp", "/programs"],
+  ["Bootcamp Archive", "/programs"],
   ["Bootcamp Curriculum", "/curriculum"],
   ["Internship", "/internship"],
   ["About", "/about"],
@@ -22,7 +22,7 @@ export function SiteFooter() {
         <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr_0.8fr]">
           <div className="max-w-md">
             <div className="flex items-center gap-3"><Image src="/CSG-Logo.png" alt="Code School of Guam" width={40} height={40} className="rounded-md" /><span className="text-lg font-bold">Code School of Guam</span></div>
-            <p className="mt-5 text-sm leading-relaxed text-slate-400">Focused coding courses and a full software development bootcamp, taught from Guam with real production context.</p>
+            <p className="mt-5 text-sm leading-relaxed text-slate-400">Coding courses taught from Guam, with practice built around real projects.</p>
             <a href="https://shimizu-technology.com" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-ruby-300 hover:text-ruby-200">In partnership with Shimizu Technology <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a>
           </div>
           <div>

@@ -1,3 +1,5 @@
+import { PYTHON_STATUS, PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
+
 export interface FaqLink {
   label: string
   href: string
@@ -24,31 +26,32 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "What is the difference between a focused course and the full bootcamp?",
-        answer: "A focused course teaches one subject through short lessons, practice, and a bounded project with instructor review. Guided runs add private instructor meetings and live coaching; a future self-paced option would include project review and course messaging without private Zoom meetings. The full bootcamp is a longer program across frontend, backend, databases, and AI, with integrated projects and sustained instruction. Completing focused courses does not mean you have completed the bootcamp."
+        answer: "A focused course teaches one subject through short lessons, practice, and a bounded project with instructor review. The March 2026 bootcamp covered frontend, backend, databases, and AI through larger projects. That cohort is closed."
       },
       {
         question: "Can I enroll in Python Fundamentals now?",
-        answer: "The first three-week Python Fundamentals run is being prepared for an invited group in early 2027. Public enrollment is not open. You can join the course-specific updates list on the Python Fundamentals page to hear about a later public run."
+        answer: `${PYTHON_STATUS} Public enrollment is closed. ${PYTHON_UPDATES_LABEL} by email.`,
+        links: [{ label: PYTHON_UPDATES_LABEL, href: PYTHON_UPDATES_HREF }],
       },
       {
         question: "Do I need prior coding experience?",
-        answer: "Python Fundamentals and the planned Ruby and JavaScript fundamentals courses start with the basics and welcome beginners. Later focused courses list their recommended skills on the course page; equivalent experience is welcome, and you do not have to buy an earlier CSG course. The full bootcamp has its own cohort-specific entry requirements."
+        answer: "Python Fundamentals starts with the basics and welcomes beginners."
       },
       {
         question: "Is there an age requirement?",
-        answer: "The invited early 2027 Python pilot is for adults. We are exploring future courses for ages 13–17 with guardian involvement and appropriate support and safety practices. Any course for younger children would be developed separately. Each offer will state its age requirements before enrollment."
+        answer: "The invitation-only Python Fundamentals group is for adults. We will publish eligibility for the self-paced version before enrollment opens."
       },
       {
         question: "Can I take a course from outside Guam?",
-        answer: "Our future focused courses are being designed for online learners beyond Guam. The early 2027 Python pilot is an invited adult group. Before any public guided run opens, we will publish its instructor availability and meeting times clearly across time zones. The full bootcamp has its own cohort-specific requirements."
+        answer: "We will share any location requirements for the self-paced Python Fundamentals course before enrollment opens."
       },
       {
         question: "Will there be a self-paced option?",
-        answer: "We plan to use the same lessons, exercises, and project for two options. Self-paced learners would study on their own schedule with course-question messaging and instructor review of their projects, without private Zoom meetings. We plan 12 months of self-paced lesson access; the messaging window and reply times will be set in the written offer. Guided learners would also get private instructor meetings and live personal feedback. The invited early 2027 Python pilot tests the guided format. Public enrollment and self-paced pricing are not open or announced; final written terms will be published first."
+        answer: PYTHON_STATUS,
       },
       {
-        question: "Why is there only one full bootcamp cohort in 2026?",
-        answer: "The March 2026 full bootcamp cohort began March 2 and is closed to new students. We have not announced another full cohort for 2026. We are also developing shorter focused courses, starting with an invited Python Fundamentals pilot in early 2027. Those are separate from the full bootcamp."
+        question: "Is the full bootcamp open?",
+        answer: "The March 2026 full bootcamp is closed to new students. We have not announced another cohort."
       },
     ],
   },
@@ -58,16 +61,16 @@ export const faqGroups: FaqGroup[] = [
     description: "Schedule, equipment, teaching, resources, and opportunities after the program.",
     items: [
       {
-        question: "Why does the full bootcamp teach Ruby on Rails, and what languages will focused courses use?",
-        answer: "Ruby on Rails has been part of our full bootcamp because it lets learners build and understand a complete web application. Focused courses will use the language that fits their subject: the invited early 2027 pilot starts with Python, and we are developing Ruby and JavaScript fundamentals along with later courses in areas such as SQL, frontend development, and Rails APIs. Each course page will state what it teaches and what learners should know before starting."
+        question: "Why did the full bootcamp teach Ruby on Rails?",
+        answer: "Ruby on Rails was part of the full bootcamp because it lets learners build and understand a complete web application."
       },
       {
         question: "Do I need to have a Mac to join the program?",
-        answer: "A Mac is not required for the invited Python Fundamentals pilot; learners can write and run Python in Hafa Code through a browser. Device and setup requirements for other courses or bootcamp cohorts will be shared with each offer."
+        answer: "You can write and run Python in Hafa Code through a browser. You do not need a Mac for that."
       },
       {
         question: "Are the classes held in-person or online?",
-        answer: "The March 2026 full bootcamp began with live Zoom sessions, structured online practice, and mentorship; enrolled students now follow individual completion or restart schedules. The invited Python Fundamentals pilot uses short lessons and one private Zoom hour each week. Later guided runs may use trained instructors, while a future self-paced option would include project review and messaging without private Zoom meetings. Check each offer before enrolling."
+        answer: "The March 2026 full bootcamp began with live Zoom sessions, structured online practice, and mentorship; enrolled students now follow individual completion or restart schedules. Python Fundamentals uses Hafa Code for browser practice. We will share course terms before public enrollment opens."
       },
       {
         question: "How does the internship work?",
@@ -87,7 +90,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "What is the hybrid format?",
-        answer: "The original March 2026 full bootcamp schedule used live Zoom classes on Tuesday and Thursday, structured practice during the week, and mentorship. Enrolled learners now follow individual completion or restart schedules. Guided focused courses use a different format: short lessons, exercises, project feedback, and private meetings. A future self-paced option would include project review and messaging without private Zoom meetings. See each offer page for its current schedule and support terms."
+        answer: "The original March 2026 full bootcamp schedule used live Zoom classes on Tuesday and Thursday, structured practice during the week, and mentorship. Enrolled learners now follow individual completion or restart schedules."
       },
       {
         question: "What AI tools will I learn?",
@@ -112,7 +115,8 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "What did the March 2026 bootcamp cost?",
-        answer: "The $7,500 figure was tuition for the March 2026 full bootcamp cohort, which is closed to new students. The price for a future full cohort has not been announced. Focused courses have separate prices and terms when enrollment opens."
+        answer: "The bootcamp archive lists tuition for the closed March 2026 cohort. The school has not announced tuition for a future cohort.",
+        links: [{ label: "bootcamp archive", href: "/programs" }],
       },
       {
         question: "Do you offer payment plans?",

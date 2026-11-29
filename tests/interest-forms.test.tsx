@@ -69,7 +69,7 @@ test('python-fundamentals-interest posts encoded form data, announces success, a
 })
 
 const unifiedModes: readonly [InquiryMode, string, string][] = [
-  ['course', 'focused-courses-interest', 'Focused-course updates list'],
+  ['course', 'focused-courses-interest', 'Python updates list'],
   ['bootcamp', 'next-cohort-interest', 'Full bootcamp updates list'],
   ['partner', 'partner-inquiry', 'Partner inquiry form'],
 ]
@@ -111,7 +111,9 @@ for (const [mode, formName, ariaLabel] of unifiedModes) {
     fireEvent.submit(form)
     await waitFor(() => expect(screen.getByRole('status')).toBeTruthy())
     const [, options] = request.mock.calls[0] as [string, RequestInit]
-    expect(new URLSearchParams(String(options.body)).get('form-name')).toBe(formName)
+    const body = new URLSearchParams(String(options.body))
+    expect(body.get('form-name')).toBe(formName)
+    if (mode === 'course') expect(body.get('first_choice')).toBe('Python Fundamentals')
     expect(container.querySelector('form')).toBeNull()
   })
 }
@@ -153,7 +155,7 @@ test('UnifiedInquiryForm disables topic chips mid-submit and shows success for t
   fireEvent.click(form.querySelector('[name="update_consent"]')!)
   fireEvent.submit(form)
 
-  const courseChip = screen.getByRole('button', { name: 'Focused courses' }) as HTMLButtonElement
+  const courseChip = screen.getByRole('button', { name: 'Python Fundamentals' }) as HTMLButtonElement
   const bootcampChip = screen.getByRole('button', { name: 'Full bootcamp' }) as HTMLButtonElement
   const partnerChip = screen.getByRole('button', { name: 'School / employer partner' }) as HTMLButtonElement
   expect(courseChip.disabled).toBe(true)

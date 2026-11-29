@@ -9,7 +9,7 @@ export default function InternshipPage() {
         <div className="container relative mx-auto px-4 py-16 sm:px-8 md:py-24 lg:py-28">
           <p className="csg-label text-ruby-700">Professional practice</p>
           <h1 className="mt-6 max-w-4xl font-serif text-5xl font-semibold leading-[0.98] tracking-[-0.045em] sm:text-6xl md:text-7xl">Learn what it takes to work on real software.</h1>
-          <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-600">The full CSG bootcamp teaches collaboration, code review, deployment, and the judgment needed to maintain applications beyond a classroom exercise.</p>
+          <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-600">The March 2026 CSG bootcamp taught collaboration, code review, deployment, and the judgment needed to maintain applications beyond a classroom exercise.</p>
         </div>
       </section>
 
@@ -31,7 +31,7 @@ export default function InternshipPage() {
         </div>
       </section>
 
-      <section className="bg-[#0b1220] py-16 text-white md:py-20"><div className="container mx-auto grid gap-8 px-4 sm:px-8 lg:grid-cols-[1fr_auto] lg:items-center"><div><p className="csg-label text-ruby-300">Explore CSG</p><h2 className="mt-3 font-serif text-4xl font-semibold md:text-5xl">Choose the depth that fits your goals.</h2><p className="mt-4 max-w-2xl leading-7 text-slate-300">Focused courses teach one skill at a time. The full bootcamp connects them across larger projects and a longer learning period.</p></div><div className="flex flex-col gap-3 sm:flex-row"><Link href="/programs" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-ruby-600 px-6 py-3 font-bold text-white hover:bg-ruby-500">Full bootcamp <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link><Link href="/courses" className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/20 px-6 py-3 font-bold text-white hover:bg-white/10">Focused courses</Link></div></div></section>
+      <section className="bg-[#0b1220] py-16 text-white md:py-20"><div className="container mx-auto grid gap-8 px-4 sm:px-8 lg:grid-cols-[1fr_auto] lg:items-center"><div><p className="csg-label text-ruby-300">Explore CSG</p><h2 className="mt-3 font-serif text-4xl font-semibold md:text-5xl">Choose the depth that fits your goals.</h2><p className="mt-4 max-w-2xl leading-7 text-slate-300">Focused courses teach one skill at a time. See how the March 2026 bootcamp connected those skills across larger projects.</p></div><div className="flex flex-col gap-3 sm:flex-row"><Link href="/programs" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-ruby-600 px-6 py-3 font-bold text-white hover:bg-ruby-500">Bootcamp archive <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link><Link href="/courses" className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/20 px-6 py-3 font-bold text-white hover:bg-white/10">Focused courses</Link></div></div></section>
     </div>
   )
 }

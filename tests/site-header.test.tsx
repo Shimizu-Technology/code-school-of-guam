@@ -24,7 +24,7 @@ test('navigation identifies the current learning path and closes an open menu at
   expect(document.body.style.overflow).not.toBe('hidden')
 })
 
-test('menu controls meet the 44px touch target, internal CTAs use a forward arrow, and CSG Learn links externally', () => {
+test('menu controls meet the 44px touch target, internal CTAs use a forward arrow, and Student Login links to CSG Learn', () => {
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })))
   render(<SiteHeader />)
   const brand = screen.getByRole('link', { name: /Code School of Guam/ })
@@ -33,11 +33,11 @@ test('menu controls meet the 44px touch target, internal CTAs use a forward arro
   expect(open.className).toContain('h-11')
   expect(open.className).toContain('w-11')
 
-  const desktopCsgLearn = screen.getByRole('link', { name: /CSG Learn/ })
+  const desktopCsgLearn = screen.getByRole('link', { name: "Student Login" })
   expect(desktopCsgLearn.getAttribute('href')).toBe('https://learn.codeschoolofguam.com/')
   expect(desktopCsgLearn.querySelector('.lucide-arrow-up-right')).toBeTruthy()
 
-  const desktopCta = screen.getByRole('link', { name: /Course updates/ })
+  const desktopCta = screen.getByRole('link', { name: "Get Python updates" })
   expect(desktopCta.querySelector('.lucide-arrow-up-right')).toBeNull()
   expect(desktopCta.querySelector('.lucide-arrow-right')).toBeTruthy()
 
@@ -49,10 +49,11 @@ test('menu controls meet the 44px touch target, internal CTAs use a forward arro
   expect(dialog.className).toContain('csg-sheet')
   expect(dialog.className).not.toMatch(/duration-500|ease-in-out/)
 
-  const mobileCta = Array.from(dialog.querySelectorAll('a')).find((a) => a.getAttribute('href') === '/courses#course-interest')!
+  const mobileCta = Array.from(dialog.querySelectorAll('a')).find((a) => a.getAttribute('href') === '/courses/python-fundamentals#interest')!
   expect(mobileCta.querySelector('.lucide-arrow-up-right')).toBeNull()
   expect(mobileCta.querySelector('.lucide-arrow-right')).toBeTruthy()
 
   const mobileCsgLearn = Array.from(dialog.querySelectorAll('a')).find((a) => a.getAttribute('href') === 'https://learn.codeschoolofguam.com/')!
+  expect(mobileCsgLearn.textContent?.trim()).toBe('Student Login')
   expect(mobileCsgLearn.querySelector('.lucide-arrow-up-right')).toBeTruthy()
 })

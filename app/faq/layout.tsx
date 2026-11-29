@@ -4,11 +4,11 @@ import { buildSocialMetadata } from "@/lib/metadata"
 
 export const metadata: Metadata = {
   title: "Coding Course and Bootcamp FAQs",
-  description: "Answers about Code School of Guam's focused courses, full bootcamp, enrollment status, learning format, and future updates.",
+  description: "Answers about Code School of Guam's focused courses, full bootcamp, enrollment status, and future updates.",
   alternates: { canonical: "/faq" },
   ...buildSocialMetadata({
     title: "Courses and Bootcamp FAQs | Code School of Guam",
-    description: "Clear answers about the focused-course pilot and the full bootcamp.",
+    description: "Clear answers about Python Fundamentals and the bootcamp archive.",
     url: "/faq",
   }),
 }
