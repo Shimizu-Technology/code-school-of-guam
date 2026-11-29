@@ -144,12 +144,17 @@ export function UnifiedInquiryForm({
   const statusHeadingRef = useRef<HTMLHeadingElement>(null)
   const firstCourseRef = useRef<HTMLInputElement>(null)
   const hadQueryCourseRef = useRef(false)
+  const modeRef = useRef<InquiryMode>(defaultMode)
+  modeRef.current = mode
 
   const handleQueryCourse = useCallback(
     (course: CourseKey | null) => {
       if (course) {
         hadQueryCourseRef.current = true
-        setMode("course")
+        if (modeRef.current !== "course") {
+          setConsent(false)
+          setMode("course")
+        }
         setCourseError("")
         setSelectedCourses([course])
       } else if (hadQueryCourseRef.current) {

@@ -210,6 +210,20 @@ test('UnifiedInquiryForm preserves typed Name and Email when switching chips, an
   expect(consentBox().checked).toBe(false)
 })
 
+test('UnifiedInquiryForm clears consent when a query-driven course link switches from another mode', () => {
+  mockSearch = ''
+  const { container, rerender } = render(<UnifiedInquiryForm defaultMode="partner" readQueryCourse />)
+  const consentBox = () => container.querySelector<HTMLInputElement>('input[name="update_consent"]')!
+  fireEvent.click(consentBox())
+  expect(consentBox().checked).toBe(true)
+
+  mockSearch = 'course=ai-for-everyone'
+  rerender(<UnifiedInquiryForm defaultMode="partner" readQueryCourse />)
+  expect(screen.getByRole('form', { name: 'Course interest list' })).toBeTruthy()
+  expect((screen.getByLabelText('AI for Everyone') as HTMLInputElement).checked).toBe(true)
+  expect(consentBox().checked).toBe(false)
+})
+
 test('UnifiedInquiryForm disables topic chips mid-submit and shows success for the submitted mode', async () => {
   let finish!: (response: { ok: boolean }) => void
   vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { finish = resolve })))

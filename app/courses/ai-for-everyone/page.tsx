@@ -8,12 +8,12 @@ import { UOG_PROOF_SENTENCE } from "@/lib/python-offer"
 export const metadata: Metadata = {
   title: "AI for Everyone",
   description:
-    "Short live AI classes for adults, older adults, teachers, and kids (through schools). Hands-on practice, always taught in Leon's own voice.",
+    "Short live AI classes for adults, older adults, teachers, and kids (only through schools or community hosts). Hands-on practice, always taught in Leon's own voice.",
   alternates: { canonical: "/courses/ai-for-everyone" },
   ...buildSocialMetadata({
     title: "AI for Everyone | Code School of Guam",
     description:
-      "Learn how AI works in plain language. Hands-on live classes for adults, older adults, teachers, and schools — always in Leon's own voice.",
+      "Learn how AI works in plain language. Hands-on live classes for adults, older adults, teachers, and kids (through schools or community hosts) — always in Leon's own voice.",
     url: "/courses/ai-for-everyone",
   }),
 }

@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { CaptureResult } from 'posthog-js'
 
 const initMock = vi.fn()
 const captureMock = vi.fn()
@@ -28,11 +29,11 @@ describe('PostHogProvider', () => {
     captureMock.mockClear()
   })
 
-  it('initializes PostHog with privacy-masked replay, strips fragments, and allowlists safe pageview query params', async () => {
+  it('initializes PostHog with hash capture disabled, privacy-masked replay, and before_send URL sanitization', async () => {
     vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'phc_test_key')
     vi.stubEnv('NEXT_PUBLIC_POSTHOG_HOST', 'https://us.i.posthog.com')
 
-    const { PostHogProvider, sanitizePostHogProperties } = await import('@/app/providers')
+    const { PostHogProvider, maskReplayAttribute, sanitizePostHogEvent } = await import('@/app/providers')
     render(
       <PostHogProvider>
         <div>content</div>
@@ -43,12 +44,14 @@ describe('PostHogProvider', () => {
       'phc_test_key',
       expect.objectContaining({
         api_host: 'https://us.i.posthog.com',
+        disable_capture_url_hashes: true,
         disable_session_recording: false,
-        session_recording: {
+        session_recording: expect.objectContaining({
           maskAllInputs: true,
           maskTextSelector: '.cm-content, .home-term, .csg-chat-window, [data-ph-mask]',
-        },
-        sanitize_properties: sanitizePostHogProperties,
+          maskAttributeFn: maskReplayAttribute,
+        }),
+        before_send: sanitizePostHogEvent,
       }),
     )
 
@@ -57,16 +60,47 @@ describe('PostHogProvider', () => {
       $current_url: `${window.origin}/courses?course=python&utm_source=test`,
     })
 
-    // Sanitizer strips URL fragments such as Hafa Code #project= payloads.
-    const sanitized = sanitizePostHogProperties({
-      $el_href: 'https://code.shimizu-technology.com/?lang=python#project=eyJjb2RlIjoic2VjcmV0In0',
-      $current_url: 'https://codeschoolofguam.com/#courses',
-      other: 'kept',
-    })
-    expect(sanitized).toEqual({
-      $el_href: 'https://code.shimizu-technology.com/?lang=python',
-      $current_url: 'https://codeschoolofguam.com/',
-      other: 'kept',
-    })
+    // before_send strips disallowed query params and fragments from SDK-generated URLs,
+    // autocapture elements, $set_once landing URLs, and replay meta snapshots.
+    const sanitized = sanitizePostHogEvent({
+      event: '$snapshot',
+      properties: {
+        $current_url: 'https://codeschoolofguam.com/courses?course=python&email=secret@example.com#course-interest',
+        $session_entry_url: 'https://codeschoolofguam.com/?token=secret#project=abc',
+        $set_once: {
+          $initial_current_url: 'https://codeschoolofguam.com/?email=secret@example.com#frag',
+        },
+        $elements: [
+          {
+            tag_name: 'a',
+            attr__href: 'https://code.shimizu-technology.com/?lang=python#project=eyJjb2RlIjoic2VjcmV0In0',
+          },
+        ],
+        $snapshot_data: [
+          {
+            type: 4,
+            data: {
+              href: 'https://codeschoolofguam.com/courses?course=advanced-ai&email=pii@example.com#secret',
+              width: 1440,
+              height: 900,
+            },
+          },
+        ],
+      },
+    } as unknown as CaptureResult)
+
+    expect(sanitized?.properties?.$current_url).toBe('https://codeschoolofguam.com/courses?course=python')
+    expect(sanitized?.properties?.$session_entry_url).toBe('https://codeschoolofguam.com/')
+    expect((sanitized?.properties?.$set_once as Record<string, string>).$initial_current_url).toBe('https://codeschoolofguam.com/')
+    expect((sanitized?.properties?.$elements as Array<Record<string, string>>)[0].attr__href).toBe('https://code.shimizu-technology.com/')
+    expect((sanitized?.properties?.$snapshot_data as Array<{ data: { href: string } }>)[0].data.href).toBe(
+      'https://codeschoolofguam.com/courses?course=advanced-ai',
+    )
+
+    // Replay attribute masking strips Hafa Code fragments from serialized href attributes.
+    expect(maskReplayAttribute('href', 'https://code.shimizu-technology.com/?lang=python#project=abc')).toBe(
+      'https://code.shimizu-technology.com/',
+    )
+    expect(maskReplayAttribute('class', 'home-pill-ext')).toBe('home-pill-ext')
   })
 })
