@@ -30,7 +30,8 @@ export const metadata: Metadata = {
   }),
 }
 
-const HEADLINE_WORDS = ["Write", "your", "first", "useful", "Python"]
+const HEADLINE_WORDS = ["Where", "Guam"]
+const HEADLINE_ACCENT_WORDS = ["learns", "to"]
 
 // Graduate counts come from /projects: Cohort 1 (6) and Cohort 2 (5), both completed in 2025.
 const STATS = [["11", "graduates"], ["2", "cohorts"]] as const
@@ -129,7 +130,7 @@ export default function HomePage() {
         <div className="container mx-auto grid gap-10 px-4 py-10 sm:px-8 md:py-14 lg:grid-cols-[1.02fr_1.08fr] lg:items-center lg:gap-12 lg:py-16">
           <div className="min-w-0">
             <p className="csg-label home-fade text-ruby-700" style={{ ["--i" as string]: 0 }}>
-              Learn practical coding and AI from Guam engineers
+              Code School of Guam
             </p>
             <h1 id="home-title" className="home-title">
               {HEADLINE_WORDS.map((word, i) => (
@@ -141,24 +142,38 @@ export default function HomePage() {
                   </span>{" "}
                 </span>
               ))}
-              <span className="home-w home-w-open">
-                <em className="home-wi" style={{ ["--i" as string]: HEADLINE_WORDS.length }}>
-                  program.
-                  <svg className="home-underline" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                    <path pathLength={1} d="M4 16 C 60 6, 120 4, 180 9 S 270 18, 296 8" />
-                  </svg>
-                </em>
-              </span>
+              <em>
+                {HEADLINE_ACCENT_WORDS.map((word, i) => (
+                  <span key={`${word}-${i}`}>
+                    <span className="home-w">
+                      <span className="home-wi" style={{ ["--i" as string]: HEADLINE_WORDS.length + i }}>
+                        {word}
+                      </span>
+                    </span>{" "}
+                  </span>
+                ))}
+                <span className="home-w home-w-open">
+                  <span
+                    className="home-wi home-accent-end"
+                    style={{ ["--i" as string]: HEADLINE_WORDS.length + HEADLINE_ACCENT_WORDS.length }}
+                  >
+                    code.
+                    <svg className="home-underline" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                      <path pathLength={1} d="M4 16 C 60 6, 120 4, 180 9 S 270 18, 296 8" />
+                    </svg>
+                  </span>
+                </span>
+              </em>
             </h1>
             <p className="home-fade mt-6 max-w-[34rem] text-lg leading-8 text-slate-600" style={{ ["--i" as string]: 1 }}>
-              No experience, nothing to install. Write and run real Python in your browser, build a working project, and get feedback from Guam engineers.
+              Learn real skills. Build real projects. Put coding and AI to work.
             </p>
             <div className="home-fade mt-7 flex flex-wrap gap-3" style={{ ["--i" as string]: 2 }}>
-              <Link href={PYTHON_UPDATES_HREF} className="csg-button home-arrow">
-                {PYTHON_UPDATES_LABEL} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <Link href="/courses" className="csg-button home-arrow">
+                Explore courses <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link href="/courses" className="csg-button-secondary">
-                Explore courses
+              <Link href={PYTHON_UPDATES_HREF} className="csg-button-secondary">
+                {PYTHON_UPDATES_LABEL}
               </Link>
             </div>
             <p className="home-fade mt-4 max-w-lg text-sm leading-6 text-slate-600" style={{ ["--i" as string]: 3 }}>
