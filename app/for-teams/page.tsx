@@ -171,35 +171,35 @@ export default function ForTeamsPage() {
         </div>
       </section>
 
-      <section id="partner-inquiry" className="scroll-mt-24 py-16 md:py-24">
+      <section id="partner-inquiry" className="csg-dark-band scroll-mt-24 py-16 md:py-24">
         <div className="container mx-auto grid gap-10 px-4 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           <div>
-            <p className="csg-label text-ruby-700">Start a conversation</p>
-            <h2 className="mt-4 font-serif text-4xl font-semibold leading-tight text-slate-950 md:text-5xl">
+            <p className="csg-label text-ruby-200">Start a conversation</p>
+            <h2 className="mt-4 font-serif text-4xl font-semibold leading-tight text-white md:text-5xl">
               Tell us what your school or team needs.
             </h2>
-            <p className="mt-5 max-w-lg leading-7 text-slate-600">
+            <p className="mt-5 max-w-lg leading-7 text-slate-300">
               Share your organization, approximate group size, goals, and rough timeline. Leon reads every note personally.
             </p>
-            <div className="mt-8 space-y-2 border-t border-[#ded7c9] pt-6 text-sm text-slate-700">
+            <div className="mt-8 space-y-2 border-t border-white/15 pt-6 text-sm text-slate-200">
               <a
                 href="mailto:codeschoolofguam@gmail.com"
-                className="flex min-h-11 items-center gap-2.5 font-semibold text-ruby-800 hover:underline"
+                className="flex min-h-11 items-center gap-2.5 font-semibold text-ruby-200 hover:text-white hover:underline"
               >
-                <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Mail className="h-4 w-4 shrink-0 text-ruby-300" aria-hidden="true" />
                 codeschoolofguam@gmail.com
               </a>
               <a
                 href="tel:+16714830219"
-                className="flex min-h-11 items-center gap-2.5 font-semibold text-slate-800 hover:text-ruby-800"
+                className="flex min-h-11 items-center gap-2.5 font-semibold text-slate-200 hover:text-white hover:underline"
               >
-                <Phone className="h-4 w-4 shrink-0 text-ruby-700" aria-hidden="true" />
+                <Phone className="h-4 w-4 shrink-0 text-ruby-300" aria-hidden="true" />
                 (671) 483-0219
               </a>
             </div>
           </div>
 
-          <div className="border-t-4 border-ruby-700 bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.08)] sm:p-8">
+          <div className="csg-light-surface border-t-4 border-ruby-600 bg-white p-6 text-slate-950 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.55)] sm:p-8">
             <UnifiedInquiryForm defaultMode="partner" />
           </div>
         </div>

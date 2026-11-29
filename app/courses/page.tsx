@@ -166,25 +166,25 @@ export default function CoursesPage() {
         </div>
       </section>
 
-      <section className="border-t border-slate-200 bg-[#f1ede5] py-16 md:py-24">
+      <section className="csg-dark-band border-t border-white/10 py-16 md:py-24">
         <div className="container mx-auto grid gap-10 px-4 sm:px-8 lg:grid-cols-2 lg:gap-16">
           <div>
-            <Users className="h-7 w-7 text-ruby-700" aria-hidden="true" />
-            <h2 className="mt-5 font-serif text-3xl font-semibold text-slate-950 md:text-4xl">For Teams &amp; Schools</h2>
-            <p className="mt-4 leading-7 text-slate-700">
+            <Users className="h-7 w-7 text-ruby-300" aria-hidden="true" />
+            <h2 className="mt-5 font-serif text-3xl font-semibold text-white md:text-4xl">For Teams &amp; Schools</h2>
+            <p className="mt-4 leading-7 text-slate-300">
               Planning training for your school, company, or community group? Ask about a live AI or coding workshop tailored to your team.
             </p>
-            <Link href="/for-teams" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-ruby-800 underline underline-offset-4">
+            <Link href="/for-teams" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-ruby-200 underline underline-offset-4 hover:text-white">
               Ask about a group workshop <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
           <div>
-            <GraduationCap className="h-7 w-7 text-ruby-700" aria-hidden="true" />
-            <h2 className="mt-5 font-serif text-3xl font-semibold text-slate-950 md:text-4xl">Bootcamp archive</h2>
-            <p className="mt-4 leading-7 text-slate-700">
+            <GraduationCap className="h-7 w-7 text-ruby-300" aria-hidden="true" />
+            <h2 className="mt-5 font-serif text-3xl font-semibold text-white md:text-4xl">Bootcamp archive</h2>
+            <p className="mt-4 leading-7 text-slate-300">
               The March 2026 bootcamp is closed. See what the cohort covered or ask to hear about a future one.
             </p>
-            <Link href="/programs" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-ruby-800 underline underline-offset-4">
+            <Link href="/programs" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-ruby-200 underline underline-offset-4 hover:text-white">
               See the bootcamp archive <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>

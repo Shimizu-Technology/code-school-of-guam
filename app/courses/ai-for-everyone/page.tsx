@@ -149,25 +149,25 @@ export default function AiForEveryonePage() {
         </div>
       </section>
 
-      <section id="interest" className="scroll-mt-24 py-16 md:py-24">
+      <section id="interest" className="csg-dark-band scroll-mt-24 py-16 md:py-24">
         <div className="container mx-auto grid gap-8 px-4 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
           <div className="order-2 lg:order-1">
-            <p className="csg-label text-ruby-700">Interest list</p>
-            <h2 className="mt-3 font-serif text-4xl font-semibold leading-tight text-slate-950 md:text-5xl">
+            <p className="csg-label text-ruby-200">Interest list</p>
+            <h2 className="mt-3 font-serif text-4xl font-semibold leading-tight text-white md:text-5xl">
               Hear when AI for Everyone opens.
             </h2>
-            <p className="mt-4 max-w-lg leading-7 text-slate-600">
+            <p className="mt-4 max-w-lg leading-7 text-slate-300">
               AI for Everyone is preselected below. Tell us which audience fits you best, or select additional courses if you&apos;d like updates on Python or Advanced AI too.
             </p>
-            <p className="mt-4 text-sm leading-6 text-slate-600">
+            <p className="mt-4 text-sm leading-6 text-slate-300">
               Planning a workshop for a school, senior center, or workplace?{" "}
-              <Link href="/for-teams#partner-inquiry" className="font-bold text-ruby-800 underline underline-offset-4">
+              <Link href="/for-teams#partner-inquiry" className="font-bold text-ruby-200 underline underline-offset-4 hover:text-white">
                 Use the For Teams form instead
               </Link>
               .
             </p>
           </div>
-          <div className="order-1 border-t-4 border-ruby-700 bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.08)] sm:p-8 lg:order-2">
+          <div className="csg-light-surface order-1 border-t-4 border-ruby-600 bg-white p-6 text-slate-950 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.55)] sm:p-8 lg:order-2">
             <UnifiedInquiryForm defaultMode="course" defaultCourses={["AI for Everyone"]} />
           </div>
         </div>

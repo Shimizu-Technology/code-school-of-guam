@@ -290,6 +290,22 @@ test('the homepage keeps reviewed claims, real media, updated hero promise, and 
   assert.equal(video.hasAttribute('poster'), false, 'video should rely on underlying poster Image without duplicate poster attribute')
   const posterImg = main.querySelector('img.home-live-poster')
   assert.ok(posterImg, 'missing underlying capstone poster image')
+  assert.equal(posterImg.getAttribute('loading'), 'eager', 'capstone poster should load eagerly to avoid blank boxes')
+  const workPhotos = Array.from(main.querySelectorAll('#work .home-photos img'))
+  assert.equal(workPhotos.length, 3, 'expected 3 local-proof photos in #work')
+  for (const img of workPhotos) {
+    assert.equal(img.getAttribute('loading'), 'eager', `#work photo should load eagerly: ${img.getAttribute('src')}`)
+  }
+  assert.ok(doc.getElementById('partners')?.classList.contains('csg-dark-band'), '#partners should use the dark band surface')
+  for (const route of ['/courses', '/courses/python-fundamentals', '/courses/ai-for-everyone', '/courses/advanced-ai', '/for-teams']) {
+    const routeDoc = new JSDOM(pages.get(route)).window.document
+    const sections = routeDoc.querySelectorAll('main > div > section')
+    const closing = sections[sections.length - 1]
+    assert.ok(closing?.classList.contains('csg-dark-band'), `${route}: closing CTA should use csg-dark-band`)
+    if (route !== '/courses') {
+      assert.ok(closing.querySelector('.csg-light-surface form'), `${route}: embedded form card should use csg-light-surface`)
+    }
+  }
   const posterUrl = new URL(posterImg.getAttribute('src'), 'https://codeschoolofguam.com')
   const posterAsset = posterUrl.pathname === '/_next/image' ? posterUrl.searchParams.get('url') : posterUrl.pathname
   for (const src of [posterAsset, video.querySelector('source').getAttribute('src')]) {

@@ -79,7 +79,7 @@ const PHOTOS = [
     alt: "Cohort 1 graduates with instructors and guests around a restaurant table at their graduation dinner",
     caption: <>Cohort 1 graduation dinner, June 2025</>,
     className: "home-ph-a",
-    sizes: "(min-width: 900px) 640px, 100vw",
+    sizes: "(min-width: 1400px) 760px, (min-width: 900px) 55vw, 100vw",
   },
   {
     src: "/images/home/mini-capstone-demo.webp",
@@ -88,7 +88,7 @@ const PHOTOS = [
     alt: "A student points at his app on a large TV while classmates watch from the table",
     caption: <><b>Presenting their work</b> · Mini-capstone demo</>,
     className: "home-ph-b",
-    sizes: "(min-width: 900px) 480px, 100vw",
+    sizes: "(min-width: 1400px) 570px, (min-width: 900px) 42vw, 100vw",
   },
   {
     src: "/images/home/cohort2-working-session.webp",
@@ -97,7 +97,7 @@ const PHOTOS = [
     alt: "An instructor leans in to help a student at a laptop while classmates work around the table",
     caption: <><b>Working session</b> · Cohort 2 in-person class</>,
     className: "home-ph-c",
-    sizes: "(min-width: 900px) 480px, 100vw",
+    sizes: "(min-width: 1400px) 570px, (min-width: 900px) 42vw, 100vw",
   },
 ]
 
@@ -272,7 +272,7 @@ export default function HomePage() {
           <div className="home-photos">
             {PHOTOS.map((photo) => (
               <figure key={photo.src} className={`home-ph ${photo.className}`}>
-                <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes={photo.sizes} quality={70} />
+                <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes={photo.sizes} quality={70} loading="eager" />
                 <figcaption>{photo.caption}</figcaption>
               </figure>
             ))}
@@ -304,30 +304,30 @@ export default function HomePage() {
 
       <OpeningPhoto />
 
-      <section id="partners" className="home-section border-t border-[#ded7c9] bg-[#fffdf8]" aria-labelledby="home-partners-title">
+      <section id="partners" className="home-section csg-dark-band border-t border-white/10" aria-labelledby="home-partners-title">
         <div className="container mx-auto grid gap-10 px-4 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-14">
           <div data-reveal>
-            <p className="csg-label text-ruby-700">For Teams · Schools &amp; companies</p>
+            <p className="csg-label text-ruby-200">For Teams · Schools &amp; companies</p>
             <h2 id="home-partners-title" className="home-h2">
               Tell us what your team needs.
             </h2>
-            <p className="mt-5 text-lg leading-8 text-slate-600">
+            <p className="mt-5 text-lg leading-8 text-slate-300">
               {UOG_PROOF_SENTENCE} We run practical AI and introductory coding workshops for Guam schools, workplaces, and community organizations.
             </p>
-            <p className="mt-4 text-sm leading-6 text-slate-600">
+            <p className="mt-4 text-sm leading-6 text-slate-300">
               Workplace AI sessions, AI for Teachers PD, and Parent &amp; guardian nights are all scoped and quoted by inquiry.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/for-teams" className="csg-button home-arrow">
                 Explore For Teams <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link href="/for-teams#partner-inquiry" className="csg-button-secondary">
+              <Link href="/for-teams#partner-inquiry" className="csg-button-secondary-dark">
                 Ask about a group workshop
               </Link>
             </div>
           </div>
 
-          <figure className="overflow-hidden rounded-2xl border border-[#ded7c9] bg-[#faf7f0]">
+          <figure className="overflow-hidden rounded-2xl border border-white/15 bg-[#111822] shadow-[0_24px_60px_-30px_rgba(0,0,0,0.65)]">
             <Image
               src="/images/uog-intro-to-ai.webp"
               alt="University of Guam staff attending an introductory AI workshop led by Leon Shimizu in July 2025"
@@ -337,7 +337,7 @@ export default function HomePage() {
               sizes="(min-width: 1024px) 520px, 100vw"
               className="aspect-[16/10] w-full object-cover object-bottom"
             />
-            <figcaption className="px-4 py-3 text-xs leading-relaxed text-slate-600">
+            <figcaption className="px-4 py-3 text-xs leading-relaxed text-slate-300">
               Intro to AI for Staff Productivity — University of Guam staff workshop, July 9–10, 2025.
             </figcaption>
           </figure>
@@ -379,7 +379,7 @@ export default function HomePage() {
             <Link href={PYTHON_UPDATES_HREF} className="csg-button home-arrow">
               {PYTHON_UPDATES_LABEL} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <Link href={COURSE_INTEREST_HREF} className="csg-press inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-white/35 px-5 py-3 font-bold text-white hover:bg-white/10 active:bg-white/20">
+            <Link href={COURSE_INTEREST_HREF} className="csg-button-secondary-dark">
               Join the course list
             </Link>
           </div>

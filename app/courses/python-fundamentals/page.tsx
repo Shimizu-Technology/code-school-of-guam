@@ -250,23 +250,23 @@ export default function PythonFundamentalsPage() {
         </div>
       </section>
 
-      <section id="interest" className="scroll-mt-24 py-16 md:py-24">
+      <section id="interest" className="csg-dark-band scroll-mt-24 py-16 md:py-24">
         <div className="container mx-auto grid gap-8 px-4 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
           <div className="order-2 lg:order-1">
-            <p className="csg-label text-ruby-700">Course updates</p>
-            <h2 className="mt-3 font-serif text-4xl font-semibold leading-tight text-slate-950 md:text-5xl">
+            <p className="csg-label text-ruby-200">Course updates</p>
+            <h2 className="mt-3 font-serif text-4xl font-semibold leading-tight text-white md:text-5xl">
               Hear when self-paced Python is ready.
             </h2>
-            <p className="mt-4 max-w-lg leading-7 text-slate-600">
+            <p className="mt-4 max-w-lg leading-7 text-slate-300">
               Join the list for news about the self-paced course. Signing up does not reserve a seat in the invitation-only group.
             </p>
-            <ul className="mt-6 space-y-2.5 text-sm leading-6 text-slate-700">
-              <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-green-700" aria-hidden="true" /> Complete beginners are welcome.</li>
-              <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-green-700" aria-hidden="true" /> Python runs in your browser; nothing to install.</li>
-              <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-green-700" aria-hidden="true" /> Separate from the closed full-stack bootcamp.</li>
+            <ul className="mt-6 space-y-2.5 text-sm leading-6 text-slate-200">
+              <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" /> Complete beginners are welcome.</li>
+              <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" /> Python runs in your browser; nothing to install.</li>
+              <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" /> Separate from the closed full-stack bootcamp.</li>
             </ul>
           </div>
-          <div className="order-1 border-t-4 border-ruby-700 bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.08)] sm:p-8 lg:order-2">
+          <div className="csg-light-surface order-1 border-t-4 border-ruby-600 bg-white p-6 text-slate-950 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.55)] sm:p-8 lg:order-2">
             <UnifiedInquiryForm defaultMode="course" defaultCourses={["Python Fundamentals"]} />
           </div>
         </div>
