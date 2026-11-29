@@ -267,10 +267,24 @@ test('the homepage keeps reviewed claims, real media, updated hero promise, and 
   const main = doc.querySelector('main')
   const text = main.textContent
 
-  assert.match(text, /Learn practical coding and AI from Guam engineers/i)
-  assert.match(text, /Write your first useful Python program\./i)
-  assert.match(text, /No experience, nothing to install/i)
+  const hero = main.querySelector('section.home-hero')
+  assert.ok(hero, 'missing .home-hero section')
+  const heroCtas = Array.from(hero.querySelectorAll('a.csg-button, a.csg-button-secondary'))
+  assert.equal(hero.querySelector('.csg-label')?.textContent.trim(), 'Code School of Guam')
+  assert.equal(hero.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim(), 'Where Guam learns to code.')
+  assert.match(hero.textContent, /Learn real skills\. Build real projects\. Put coding and AI to work\./)
+  assert.equal(heroCtas.length, 2, 'expected primary and secondary hero CTA links')
+  assert.equal(heroCtas[0]?.textContent.trim(), 'Explore courses')
+  assert.equal(heroCtas[0]?.getAttribute('href'), '/courses')
+  assert.equal(heroCtas[1]?.textContent.trim(), 'Get Python updates')
+  assert.equal(heroCtas[1]?.getAttribute('href'), '/courses/python-fundamentals#interest')
   assert.match(text, /change one number and press Run/i)
+  assert.match(text, /Get real feedback from our team/)
+  assert.match(text, /Turn in your project or workflow in CSG Learn, and our team will tell you what's working and what to fix next\./)
+  assert.doesNotMatch(text, /human feedback from Leon/i)
+
+  const pyText = new JSDOM(pages.get('/courses/python-fundamentals')).window.document.querySelector('main').textContent
+  assert.match(pyText, /Write your first useful Python program\./)
 
   const about = fs.readFileSync(path.join('data/knowledge/about.md'), 'utf8')
   assert.match(about, /Audreana Crane is a CSG graduate who teaches introductory coding at Father Dueñas Memorial School/)

@@ -511,6 +511,19 @@ test('a cancelled drag (browser takes over the scroll) keeps the current story',
   expect(screen.getByText('Story 2 of 3')).toBeTruthy()
 })
 
+test('the learning route step 3 uses approved team feedback copy without human feedback from Leon wording', () => {
+  reducedMotion()
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} unobserve() {} })
+  Object.defineProperty(SVGElement.prototype, 'getTotalLength', { configurable: true, value: () => 1000 })
+  Object.defineProperty(SVGElement.prototype, 'getPointAtLength', { configurable: true, value: (l: number) => ({ x: 0, y: l }) })
+  const { container } = render(<LearningRoute />)
+  const items = Array.from(container.querySelectorAll('.home-stop'))
+  expect(items).toHaveLength(4)
+  expect(items[2].querySelector('h3')?.textContent).toBe('Get real feedback from our team')
+  expect(items[2].textContent).toContain("Turn in your project or workflow in CSG Learn, and our team will tell you what's working and what to fix next.")
+  expect(container.textContent).not.toMatch(/human feedback from Leon/i)
+})
+
 test('the learning route recomputes progress when the viewport resizes without a scroll', async () => {
   liveMedia({ [NO_PREFERENCE]: true })
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} unobserve() {} })

@@ -44,7 +44,9 @@
   letter-spacing: -0.04em;
   color: var(--home-ink);
 }
-.home-title em { position: relative; font-style: italic; color: var(--home-ruby); white-space: nowrap; }
+.home-title em { font-style: italic; color: var(--home-ruby); }
+.home-title em .home-w { padding-right: 0.08em; margin-right: -0.08em; }
+.home-accent-end { position: relative; white-space: nowrap; }
 .home-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
 .home-w-open { overflow: visible; }
 .home-wi { display: inline-block; }

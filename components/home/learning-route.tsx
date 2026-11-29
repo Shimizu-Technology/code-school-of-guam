@@ -15,8 +15,8 @@ export const LEARNING_STEPS = [
     tag: "Hafa Code",
   },
   {
-    title: "Get real review from Guam engineers",
-    body: "Submit your project or workflow in CSG Learn and get practical, human feedback from Leon and the CSG team.",
+    title: "Get real feedback from our team",
+    body: "Turn in your project or workflow in CSG Learn, and our team will tell you what's working and what to fix next.",
     tag: "Guam engineers",
   },
   {
