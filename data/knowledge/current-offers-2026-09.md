@@ -21,7 +21,7 @@ Four live labs taught by Leon Shimizu on camera showing how he actually works wi
 
 ## For Teams (schools, companies, and community groups)
 
-In July 2025, Leon led two introductory AI workshops ("Intro to AI for Staff Productivity", July 9–10, 2025) for University of Guam staff. Code School of Guam offers Workplace AI sessions, AI for Teachers PD, Parent & guardian nights, community sessions for youth or older adults, and introductory browser coding workshops — all scoped and quoted by inquiry at https://codeschoolofguam.com/for-teams.
+In July 2025, Leon led two introductory AI workshops ("Intro to AI for Staff Productivity", July 9–10, 2025) for University of Guam staff. Code School of Guam offers Workplace AI sessions, AI for Teachers PD, and Parent & guardian nights — all scoped and quoted by inquiry at https://codeschoolofguam.com/for-teams. Hosted older-adult or supervised youth sessions are scoped separately by inquiry.
 
 ## Full bootcamp archive
 

@@ -95,13 +95,13 @@ export function SiteHeader() {
                 {primaryNavItems.map((item) => (
                   <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setMobileMenuOpen(false)} className={`block rounded-md px-4 py-3 transition-[background-color,color] duration-150 ease-out font-semibold active:bg-[#e4dccd] ${isActive(item.href) ? "bg-[#eee7da] text-ruby-800" : "text-slate-700 hover:bg-[#eee7da] hover:text-slate-950"}`}>{item.label}</Link>
                 ))}
+                <a href={CSG_LEARN_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMobileMenuOpen(false)} className="flex min-h-11 items-center justify-between rounded-md px-4 py-3 font-semibold text-slate-700 transition-[background-color,color] duration-150 ease-out hover:bg-[#eee7da] active:bg-[#e4dccd]">
+                  Student Login <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <Link href={PYTHON_UPDATES_HREF} onClick={() => setMobileMenuOpen(false)} className="csg-press mt-3 flex items-center justify-between rounded-md bg-ruby-600 px-4 py-3 font-bold text-white hover:bg-ruby-500 active:bg-ruby-800">{PYTHON_UPDATES_LABEL} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
                 <div className="my-4 border-t border-[#ded7c9] pt-4">
-                  <a href={CSG_LEARN_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMobileMenuOpen(false)} className="flex min-h-11 items-center justify-between rounded-md px-4 py-3 text-sm font-semibold text-slate-700 transition-[background-color,color] duration-150 ease-out hover:bg-[#eee7da] active:bg-[#e4dccd]">
-                    Student Login <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
                   {secondaryNavItems.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setMobileMenuOpen(false)} className={`block rounded-md px-4 py-3 transition-[background-color,color] duration-150 ease-out text-sm font-semibold active:bg-[#e4dccd] ${isActive(item.href) ? "bg-[#eee7da] text-ruby-800" : "text-slate-700 hover:bg-[#eee7da]"}`}>{item.label}</Link>)}
                 </div>
-                <Link href={PYTHON_UPDATES_HREF} onClick={() => setMobileMenuOpen(false)} className="csg-press mt-5 flex items-center justify-between rounded-md bg-ruby-600 px-4 py-3 font-bold text-white hover:bg-ruby-500 active:bg-ruby-800">{PYTHON_UPDATES_LABEL} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
               </nav>
             </SheetContent>
           </Sheet>

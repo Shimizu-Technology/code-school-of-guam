@@ -71,7 +71,7 @@ export default function AiForEveryonePage() {
               AI for Everyone.
             </h1>
             <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-600">
-              Learn how AI works in plain language. Short live classes for adults, older adults, teachers, and kids (kids only through schools) — always taught in Leon&apos;s own voice.
+              Learn how AI works in plain language. Short live classes for adults, older adults, teachers, and kids (only through schools or community hosts) — always taught in Leon&apos;s own voice.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#interest" className="csg-button">

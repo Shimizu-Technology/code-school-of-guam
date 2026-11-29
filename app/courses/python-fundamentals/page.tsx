@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowDown, ArrowRight, ArrowUpRight, Captions, Check, Clock3, Code2, PlayCircle, Users } from "lucide-react"
-import { PythonInterestForm } from "@/components/python-interest-form"
+import { UnifiedInquiryForm } from "@/components/unified-inquiry-form"
 import { DEFAULT_PYTHON_CODE, HERO_STARTER_KEY } from "@/lib/python-sample"
 import { buildHafaCodePythonUrl } from "@/lib/hafa-code-link"
 import { buildSocialMetadata } from "@/lib/metadata"
@@ -94,7 +94,7 @@ export default function PythonFundamentalsPage() {
                 href={HAFA_CODE_EXPENSE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1 font-bold text-[#ffd2cd] underline underline-offset-4 hover:text-white"
+                className="ph-no-capture inline-flex min-h-11 items-center gap-1 font-bold text-[#ffd2cd] underline underline-offset-4 hover:text-white"
               >
                 Open in Hafa Code <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
@@ -267,10 +267,7 @@ export default function PythonFundamentalsPage() {
             </ul>
           </div>
           <div className="order-1 border-t-4 border-ruby-700 bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.08)] sm:p-8 lg:order-2">
-            <p className="csg-label text-ruby-700">Python Fundamentals updates list</p>
-            <h3 className="mt-2 font-serif text-3xl font-semibold text-slate-950">Python Fundamentals updates</h3>
-            <p className="mt-2 text-sm leading-6 text-slate-600">We&apos;ll email you when enrollment details are ready.</p>
-            <div className="mt-6"><PythonInterestForm /></div>
+            <UnifiedInquiryForm defaultMode="course" defaultCourses={["Python Fundamentals"]} />
           </div>
         </div>
       </section>

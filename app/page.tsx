@@ -54,7 +54,7 @@ const COURSES = [
     summary:
       "Learn how AI works in plain language. Hands-on: try an everyday task, catch it being wrong, check it against a real source, and learn what to keep private.",
     detail:
-      "For adults, older adults, teachers, and kids (kids only through schools). Always taught live in Leon's own voice.",
+      "For adults, older adults, teachers, and kids (only through schools or community hosts). Always taught live in Leon's own voice.",
     href: "/courses/ai-for-everyone",
     cta: "See AI for Everyone",
   },
@@ -315,7 +315,7 @@ export default function HomePage() {
               {UOG_PROOF_SENTENCE} We run practical AI and introductory coding workshops for Guam schools, workplaces, and community organizations.
             </p>
             <p className="mt-4 text-sm leading-6 text-slate-600">
-              Workplace AI sessions, Teacher PD, Parent &amp; guardian nights, and browser-based Python workshops are all scoped by inquiry.
+              Workplace AI sessions, AI for Teachers PD, and Parent &amp; guardian nights are all scoped and quoted by inquiry.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/for-teams" className="csg-button home-arrow">

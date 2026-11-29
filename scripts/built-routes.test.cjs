@@ -96,7 +96,7 @@ test('published routes enforce offer accuracy, no prices or launch months, and P
       assert.ok(mainText.includes('How this course is made'), 'Python page missing "How this course is made" heading')
       assert.ok(mainText.includes(aiDisclosure), 'Python page missing exact AI-voice disclosure')
     } else {
-      assert.doesNotMatch(mainText, /narrated with an AI voice/i, `${route}: AI-voice disclosure must appear only on Python Fundamentals`)
+      assert.doesNotMatch(mainText, /narrated with an AI voice|AI narrator/i, `${route}: AI-voice copy must appear only on Python Fundamentals`)
     }
   }
 
@@ -235,7 +235,7 @@ test('/policies and /partners permanently redirect to their canonical destinatio
 test('each interest form is introduced by a heading that names its offer', () => {
   const expectations = [
     ['/courses', 'focused-courses-interest', /Get course updates/i],
-    ['/courses/python-fundamentals', 'python-fundamentals-interest', /Python Fundamentals updates/],
+    ['/courses/python-fundamentals', 'focused-courses-interest', /Get course updates/i],
     ['/courses/ai-for-everyone', 'focused-courses-interest', /Get course updates/i],
     ['/courses/advanced-ai', 'focused-courses-interest', /Get course updates/i],
     ['/interest', 'next-cohort-interest', /full bootcamp updates/i],

@@ -41,11 +41,11 @@ const COURSE_LINEUP = [
     icon: Sparkles,
     tag: "Short live classes · Always Leon's own voice",
     title: "AI for Everyone",
-    audience: "Adults, older adults, teachers, and kids (kids only through schools)",
+    audience: "Adults, older adults, teachers, and kids (only through schools or community hosts)",
     summary:
       "Learn how AI works in plain language. Every session is hands-on: try an everyday task, catch it being wrong, check it against a real source, and learn what to keep private.",
     highlights: [
-      "Always taught live in Leon's own voice — never an AI narrator.",
+      "Always taught live in Leon's own voice.",
       "Built-in practice checkpoints and live feedback during class.",
     ],
     href: "/courses/ai-for-everyone",

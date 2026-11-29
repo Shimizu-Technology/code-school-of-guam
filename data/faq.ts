@@ -26,7 +26,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "What courses is Code School of Guam offering?",
-        answer: "We are preparing three courses on one shared interest list: Python Fundamentals (beginner coding in the browser), AI for Everyone (short live classes for adults, older adults, teachers, and kids through schools), and Advanced AI (4 live labs on practical AI workflows with Leon on camera). Join the course interest list to hear when dates open.",
+        answer: "We are preparing three courses on one shared interest list: Python Fundamentals (beginner coding in the browser), AI for Everyone (short live classes for adults, older adults, teachers, and kids through schools or community hosts), and Advanced AI (4 live labs on practical AI workflows with Leon on camera). Join the course interest list to hear when dates open.",
         links: [{ label: "course interest list", href: COURSE_INTEREST_HREF }],
       },
       {
@@ -48,7 +48,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Do you offer workshops for schools or companies?",
-        answer: "Yes. Visit For Teams to see our workshop formats (Workplace AI sessions, AI for Teachers PD, Parent & guardian nights, community sessions, and intro coding labs). All team workshops are scoped and quoted by inquiry.",
+        answer: "Yes. Visit For Teams to see our workshop formats (Workplace AI sessions, AI for Teachers PD, and Parent & guardian nights). All team workshops are scoped and quoted by inquiry.",
         links: [{ label: "For Teams", href: "/for-teams" }],
       },
       {

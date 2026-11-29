@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, Building2, Code2, GraduationCap, HeartHandshake, Mail, Phone, Users } from "lucide-react"
+import { ArrowRight, Building2, GraduationCap, HeartHandshake, Mail, Phone } from "lucide-react"
 import { UnifiedInquiryForm } from "@/components/unified-inquiry-form"
 import { buildSocialMetadata } from "@/lib/metadata"
 import { UOG_PROOF_SENTENCE } from "@/lib/python-offer"
@@ -43,22 +43,6 @@ const WORKSHOP_FORMATS = [
     pricing: "By inquiry",
     summary:
       "Hosted by a school or community group. Families leave with a household AI agreement, acceptable homework boundaries, and a plan for spotting AI scams.",
-  },
-  {
-    icon: Users,
-    title: "Youth & older-adult community sessions",
-    format: "Live · 60–75 minutes · Host-sponsored",
-    pricing: "By inquiry",
-    summary:
-      "Paced AI literacy for older adults (everyday help plus spotting fake voices and scams) or supervised K–12 school sessions with host oversight and guardian consent.",
-  },
-  {
-    icon: Code2,
-    title: "Introductory coding & browser labs",
-    format: "Live or structured · Custom schedule",
-    pricing: "By inquiry",
-    summary:
-      "Beginner Python workshops using Hafa Code in the browser with nothing to install, paired with lessons, checkpoints, and project review in CSG Learn.",
   },
 ] as const
 
@@ -156,6 +140,9 @@ export default function ForTeamsPage() {
               </article>
             ))}
           </div>
+          <p className="mt-8 max-w-3xl text-sm leading-6 text-slate-600">
+            Hosting a separate session for older adults or a supervised youth group through your school or community organization? Share those details in the inquiry form below — youth and older-adult sessions are scoped separately.
+          </p>
         </div>
       </section>
 

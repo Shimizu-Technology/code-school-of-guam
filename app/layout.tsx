@@ -89,7 +89,7 @@ const jsonLd = {
       {
         '@type': 'Course',
         name: 'AI for Everyone',
-        description: 'Short live classes on how AI works in plain language for adults, older adults, teachers, and kids (through schools).',
+        description: 'Short live classes on how AI works in plain language for adults, older adults, teachers, and kids (through schools or community hosts).',
         url: 'https://codeschoolofguam.com/courses/ai-for-everyone',
         provider: {
           '@type': 'Organization',

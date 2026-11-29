@@ -1,6 +1,6 @@
 "use client"
 
-import { FormEvent, Suspense, useCallback, useEffect, useState } from "react"
+import { FormEvent, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react"
@@ -106,14 +106,13 @@ function normalizeCourseParam(raw: string | null): CourseKey | null {
   return null
 }
 
-function QueryCourseSync({ onSelect }: { onSelect: (course: CourseKey) => void }) {
+function QueryCourseSync({ onQueryChange }: { onQueryChange: (course: CourseKey | null) => void }) {
   const searchParams = useSearchParams()
   const raw = searchParams.get("course")
 
   useEffect(() => {
-    const matched = normalizeCourseParam(raw)
-    if (matched) onSelect(matched)
-  }, [raw, onSelect])
+    onQueryChange(normalizeCourseParam(raw))
+  }, [raw, onQueryChange])
 
   return null
 }
@@ -129,24 +128,44 @@ export function UnifiedInquiryForm({
   showHeading?: boolean
   readQueryCourse?: boolean
 }) {
+  const initialCourses = defaultCourses?.length ? [...defaultCourses] : ["Python Fundamentals" as CourseKey]
+  const initialCoursesKey = initialCourses.join("|")
   const [mode, setMode] = useState<InquiryMode>(defaultMode)
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
-  const [audienceRole, setAudienceRole] = useState<string>(AUDIENCE_ROLES[0])
-  const [selectedCourses, setSelectedCourses] = useState<CourseKey[]>(() =>
-    defaultCourses?.length ? [...defaultCourses] : ["Python Fundamentals"],
-  )
+  const [audienceRole, setAudienceRole] = useState<string>("")
+  const [selectedCourses, setSelectedCourses] = useState<CourseKey[]>(initialCourses)
   const [selectedFormats, setSelectedFormats] = useState<string[]>([])
   const [courseError, setCourseError] = useState("")
   const [consent, setConsent] = useState(false)
   const [submitState, setSubmitState] = useState<SubmitState>("idle")
   const [submittedMode, setSubmittedMode] = useState<InquiryMode | null>(null)
 
-  const handleQueryCourse = useCallback((course: CourseKey) => {
-    setMode("course")
-    setCourseError("")
-    setSelectedCourses([course])
-  }, [])
+  const statusHeadingRef = useRef<HTMLHeadingElement>(null)
+  const firstCourseRef = useRef<HTMLInputElement>(null)
+  const hadQueryCourseRef = useRef(false)
+
+  const handleQueryCourse = useCallback(
+    (course: CourseKey | null) => {
+      if (course) {
+        hadQueryCourseRef.current = true
+        setMode("course")
+        setCourseError("")
+        setSelectedCourses([course])
+      } else if (hadQueryCourseRef.current) {
+        hadQueryCourseRef.current = false
+        setCourseError("")
+        setSelectedCourses(initialCoursesKey.split("|") as CourseKey[])
+      }
+    },
+    [initialCoursesKey],
+  )
+
+  useEffect(() => {
+    if (submitState === "success") {
+      statusHeadingRef.current?.focus()
+    }
+  }, [submitState])
 
   const config = MODE_CONFIG[mode]
   const isSubmitting = submitState === "submitting"
@@ -169,6 +188,7 @@ export function UnifiedInquiryForm({
     event.preventDefault()
     if (mode === "course" && selectedCourses.length === 0) {
       setCourseError("Please choose at least one course.")
+      firstCourseRef.current?.focus()
       return
     }
 
@@ -178,6 +198,9 @@ export function UnifiedInquiryForm({
     const form = event.currentTarget
     const body = new URLSearchParams()
     new FormData(form).forEach((value, key) => body.append(key, String(value)))
+    if (targetMode === "course") {
+      body.set("consent_timestamp", new Date().toISOString())
+    }
 
     try {
       const response = await fetch("/__forms.html", {
@@ -189,8 +212,8 @@ export function UnifiedInquiryForm({
       form.reset()
       setName("")
       setEmail("")
-      setAudienceRole(AUDIENCE_ROLES[0])
-      setSelectedCourses(defaultCourses?.length ? [...defaultCourses] : ["Python Fundamentals"])
+      setAudienceRole("")
+      setSelectedCourses(initialCoursesKey.split("|") as CourseKey[])
       setSelectedFormats([])
       setCourseError("")
       setConsent(false)
@@ -206,7 +229,13 @@ export function UnifiedInquiryForm({
     return (
       <div className="border-l-4 border-green-600 bg-green-50 p-7" role="status">
         <CheckCircle2 className="h-8 w-8 text-green-700" aria-hidden="true" />
-        <h3 className="mt-4 font-serif text-3xl font-semibold text-slate-950">{successConfig.successHeading}</h3>
+        <h3
+          ref={statusHeadingRef}
+          tabIndex={-1}
+          className="mt-4 font-serif text-3xl font-semibold text-slate-950 focus:outline-none"
+        >
+          {successConfig.successHeading}
+        </h3>
         <p className="mt-3 text-slate-700">{successConfig.successBody}</p>
         <button
           type="button"
@@ -226,7 +255,7 @@ export function UnifiedInquiryForm({
     <div>
       {readQueryCourse ? (
         <Suspense fallback={null}>
-          <QueryCourseSync onSelect={handleQueryCourse} />
+          <QueryCourseSync onQueryChange={handleQueryCourse} />
         </Suspense>
       ) : null}
       {showHeading ? (
@@ -283,43 +312,12 @@ export function UnifiedInquiryForm({
           </label>
         </p>
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <label className="block text-sm font-bold text-slate-900">
-            Name <span className="text-ruby-700">*</span>
-            <input
-              required
-              name="name"
-              autoComplete="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              className={inputClass}
-            />
-          </label>
-          <label className="block text-sm font-bold text-slate-900">
-            Email address <span className="text-ruby-700">*</span>
-            <input
-              required
-              type="email"
-              name="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className={inputClass}
-            />
-            {mode === "course" ? (
-              <span className="mt-1.5 block text-xs font-normal text-slate-600">
-                Use your own email address. Parents and guardians, please use your email.
-              </span>
-            ) : null}
-          </label>
-        </div>
-
         {mode === "course" ? (
           <>
-            <input type="hidden" name="audience_role" value={audienceRole} />
             <input type="hidden" name="courses" value={selectedCourses.join(", ")} />
             <input type="hidden" name="first_choice" value={selectedCourses[0] ?? ""} />
             <input type="hidden" name="learning_format" value={selectedFormats.join(", ")} />
+            <input type="hidden" name="consent_timestamp" value="" />
             {!aiSelected ? <input type="hidden" name="ai_audience" value="" /> : null}
 
             <fieldset>
@@ -338,6 +336,9 @@ export function UnifiedInquiryForm({
                   >
                     <input
                       type="radio"
+                      name="audience_role"
+                      value={role}
+                      required
                       checked={audienceRole === role}
                       onChange={() => setAudienceRole(role)}
                       className="h-4 w-4 shrink-0 accent-ruby-700"
@@ -360,12 +361,12 @@ export function UnifiedInquiryForm({
               ) : null}
             </fieldset>
 
-            <fieldset>
+            <fieldset aria-invalid={courseError ? true : undefined} aria-describedby={courseError ? "course-selection-error" : undefined}>
               <legend className="text-sm font-bold text-slate-900">
                 Which courses interest you? <span className="text-ruby-700">*</span>
               </legend>
               <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
-                {COURSE_OPTIONS.map((course) => {
+                {COURSE_OPTIONS.map((course, index) => {
                   const checked = selectedCourses.includes(course)
                   return (
                     <label
@@ -377,8 +378,10 @@ export function UnifiedInquiryForm({
                       }`}
                     >
                       <input
+                        ref={index === 0 ? firstCourseRef : undefined}
                         type="checkbox"
                         checked={checked}
+                        aria-describedby={courseError ? "course-selection-error" : undefined}
                         onChange={() => toggleCourse(course)}
                         className="h-4 w-4 shrink-0 rounded border-slate-400 accent-ruby-700"
                       />
@@ -388,7 +391,7 @@ export function UnifiedInquiryForm({
                 })}
               </div>
               {courseError ? (
-                <p className="mt-2 text-sm font-semibold text-red-700" role="alert">
+                <p id="course-selection-error" className="mt-2 text-sm font-semibold text-red-700" role="alert">
                   {courseError}
                 </p>
               ) : null}
@@ -449,17 +452,61 @@ export function UnifiedInquiryForm({
               <span className="mt-1.5 block text-xs font-normal text-slate-600">Times are in Guam time.</span>
             </label>
 
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="block text-sm font-bold text-slate-900">
+                Email address <span className="text-ruby-700">*</span>
+                <input
+                  required
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  className={inputClass}
+                />
+                <span className="mt-1.5 block text-xs font-normal text-slate-600">
+                  Use your own email address. Parents and guardians, please use your email.
+                </span>
+              </label>
+              <label className="block text-sm font-bold text-slate-900">
+                Name <span className="font-normal text-slate-500">Optional</span>
+                <input
+                  name="name"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  className={inputClass}
+                />
+              </label>
+            </div>
+          </>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2">
             <label className="block text-sm font-bold text-slate-900">
-              What would you like to build or learn? <span className="font-normal text-slate-500">Optional</span>
-              <textarea
-                name="goal"
-                rows={3}
-                className={`${inputClass} resize-y`}
-                placeholder="Tell us about a task, project, or where you're starting."
+              Name <span className="text-ruby-700">*</span>
+              <input
+                required
+                name="name"
+                autoComplete="name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                className={inputClass}
               />
             </label>
-          </>
-        ) : null}
+            <label className="block text-sm font-bold text-slate-900">
+              Email address <span className="text-ruby-700">*</span>
+              <input
+                required
+                type="email"
+                name="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className={inputClass}
+              />
+            </label>
+          </div>
+        )}
 
         {mode === "bootcamp" ? (
           <>
@@ -514,8 +561,6 @@ export function UnifiedInquiryForm({
                   <option value="Workplace AI session">Workplace AI session</option>
                   <option value="AI for Teachers PD">AI for Teachers PD</option>
                   <option value="Parent & guardian night">Parent &amp; guardian night</option>
-                  <option value="Youth or older-adult community session">Youth or older-adult community session</option>
-                  <option value="Introductory coding workshop">Introductory coding workshop</option>
                   <option value="Other">Other</option>
                 </select>
               </label>
