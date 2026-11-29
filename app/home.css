@@ -33,6 +33,7 @@
 
 .home-section { padding-block: clamp(4.5rem, 10vw, 8.5rem); }
 .home-h2 { margin-top: 0.875rem; font-size: clamp(2.375rem, 5.2vw, 4rem); line-height: 1.04; letter-spacing: -0.03em; color: var(--home-ink); }
+.home .csg-dark-band .home-h2 { color: #fff; }
 .home-lead { margin-top: 1.125rem; max-width: 40rem; font-size: 1.125rem; line-height: 1.7; color: var(--home-muted); }
 
 /* ---------- Hero ---------- */

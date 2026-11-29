@@ -18,7 +18,7 @@ const STORAGE_KEY = "csg-chat-messages";
 const INITIAL_MESSAGE: Message = {
   role: "assistant",
   content:
-    "Hi! I'm the Code School of Guam assistant. I can answer questions about Python Fundamentals, course availability, and the bootcamp archive. How can I help you today?",
+    "Hi! I'm the Code School of Guam assistant. I can answer questions about Python Fundamentals, AI for Everyone, Advanced AI, team workshops, and the bootcamp archive. How can I help you today?",
 };
 
 function loadMessages(): Message[] {
@@ -203,7 +203,7 @@ export function ChatWindow({ onClose }: ChatWindowProps) {
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4" role="log" aria-live="polite" aria-busy={isLoading}>
+      <div className="ph-no-capture flex-1 overflow-y-auto p-4 space-y-4" data-ph-mask="true" role="log" aria-live="polite" aria-busy={isLoading}>
         {messages.map((message, index) => (
           <div
             key={index}

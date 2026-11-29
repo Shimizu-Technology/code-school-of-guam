@@ -3,12 +3,12 @@ import { faqGroups } from "@/data/faq"
 import { buildSocialMetadata } from "@/lib/metadata"
 
 export const metadata: Metadata = {
-  title: "Coding Course and Bootcamp FAQs",
-  description: "Answers about Code School of Guam's focused courses, full bootcamp, enrollment status, and future updates.",
+  title: "Coding, AI Course & Bootcamp FAQs",
+  description: "Answers about Code School of Guam's Python Fundamentals, AI for Everyone, Advanced AI, For Teams workshops, and the bootcamp archive.",
   alternates: { canonical: "/faq" },
   ...buildSocialMetadata({
     title: "Courses and Bootcamp FAQs | Code School of Guam",
-    description: "Clear answers about Python Fundamentals and the bootcamp archive.",
+    description: "Clear answers about Python Fundamentals, AI for Everyone, Advanced AI, team workshops, and the bootcamp archive.",
     url: "/faq",
   }),
 }

@@ -6,7 +6,7 @@ export const SOCIAL_CARD_IMAGE = {
   url: SOCIAL_CARD_PATH,
   width: 1200,
   height: 630,
-  alt: "Code School of Guam — Learn to build software that matters",
+  alt: "Code School of Guam — Learn practical coding and AI from Guam engineers",
 } as const
 
 export function buildSocialMetadata({

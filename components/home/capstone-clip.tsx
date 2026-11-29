@@ -82,7 +82,8 @@ export function CapstoneClip() {
         src={CAPSTONE_CLIP.poster}
         alt=""
         fill
-        sizes="(min-width: 900px) 640px, 100vw"
+        loading="eager"
+        sizes="(min-width: 1400px) 750px, (min-width: 900px) 54vw, 100vw"
         quality={75}
         className="home-live-poster"
       />

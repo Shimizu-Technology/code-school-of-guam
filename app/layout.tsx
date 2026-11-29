@@ -8,21 +8,21 @@ import { SiteFooter } from "@/components/site-footer"
 import { Metadata, Viewport } from "next"
 import { ChatButton } from '@/components/chat-button'
 import { buildSocialMetadata } from '@/lib/metadata'
-import { PYTHON_STATUS } from "@/lib/python-offer"
+import { PYTHON_STATUS, SITE_PROMISE } from "@/lib/python-offer"
 
 export const metadata: Metadata = {
   title: {
-    default: "Code School of Guam - Coding Courses",
+    default: "Code School of Guam — Practical Coding & AI Courses",
     template: "%s | Code School of Guam"
   },
-  description: PYTHON_STATUS,
-  keywords: "Code School, Guam, Programming, Python, Learn to Code Guam",
+  description: `${SITE_PROMISE} ${PYTHON_STATUS}`,
+  keywords: "Code School, Guam, Programming, Python, AI Courses, AI for Everyone, Learn to Code Guam",
   authors: [{ name: "Code School of Guam" }],
   creator: "Leon Shimizu",
   metadataBase: new URL('https://codeschoolofguam.com'),
   ...buildSocialMetadata({
-    title: "Code School of Guam - Coding Courses",
-    description: PYTHON_STATUS,
+    title: "Code School of Guam — Practical Coding & AI Courses",
+    description: `${SITE_PROMISE} ${PYTHON_STATUS}`,
   }),
   robots: {
     index: true,
@@ -55,7 +55,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'EducationalOrganization',
   name: 'Code School of Guam',
-  description: "Coding courses taught from Guam.",
+  description: SITE_PROMISE,
   url: 'https://codeschoolofguam.com',
   logo: 'https://codeschoolofguam.com/CSG-Logo.png',
   image: 'https://codeschoolofguam.com/images/code-school-social-card.png',
@@ -72,18 +72,35 @@ const jsonLd = {
     '@type': 'Person',
     name: 'Leon Shimizu',
   },
-  sameAs: [
-    'https://shimizu-technology.com',
-    'https://learn.codeschoolofguam.com',
-  ],
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
-    name: 'Coding Courses',
+    name: 'Coding and AI Courses',
     itemListElement: [
       {
         '@type': 'Course',
         name: 'Python Fundamentals',
         description: PYTHON_STATUS,
+        url: 'https://codeschoolofguam.com/courses/python-fundamentals',
+        provider: {
+          '@type': 'Organization',
+          name: 'Code School of Guam',
+        },
+      },
+      {
+        '@type': 'Course',
+        name: 'AI for Everyone',
+        description: 'Short live classes on how AI works in plain language for adults, older adults, teachers, and kids (through schools or community hosts).',
+        url: 'https://codeschoolofguam.com/courses/ai-for-everyone',
+        provider: {
+          '@type': 'Organization',
+          name: 'Code School of Guam',
+        },
+      },
+      {
+        '@type': 'Course',
+        name: 'Advanced AI',
+        description: 'Four live labs with Leon Shimizu on practical AI workflows, automation, and human review.',
+        url: 'https://codeschoolofguam.com/courses/advanced-ai',
         provider: {
           '@type': 'Organization',
           name: 'Code School of Guam',

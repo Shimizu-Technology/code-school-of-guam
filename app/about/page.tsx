@@ -29,7 +29,7 @@ export default function AboutPage() {
           </div>
           <figure className="overflow-hidden border border-[#ded7c9] bg-white">
             <Image src="/images/uog-intro-to-ai.webp" alt="University of Guam staff attending an AI workshop" width={1280} height={960} priority quality={60} sizes="(min-width: 1200px) 500px, (min-width: 1024px) 42vw, 100vw" className="aspect-[4/3] w-full object-cover" />
-            <figcaption className="px-4 py-3 text-xs leading-relaxed text-slate-600">Leon teaching a University of Guam staff workshop, July 2025.</figcaption>
+            <figcaption className="px-4 py-3 text-xs leading-relaxed text-slate-600">Intro to AI for Staff Productivity — University of Guam staff workshop, July 9–10, 2025.</figcaption>
           </figure>
         </div>
       </section>
@@ -91,8 +91,11 @@ export default function AboutPage() {
 
       <section className="bg-ruby-700 py-16 text-white">
         <div className="container mx-auto flex flex-col gap-7 px-4 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
-          <div><p className="csg-label text-ruby-100">Find your path</p><h2 className="mt-3 max-w-2xl font-serif text-4xl font-semibold md:text-5xl">Start with a useful project.</h2><p className="mt-4 max-w-2xl text-ruby-100">Focused courses are being prepared. The March 2026 full bootcamp is closed to new students.</p></div>
-          <Link href="/courses" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-white px-6 py-3 font-semibold text-ruby-800">Explore courses <ArrowRight className="h-4 w-4" /></Link>
+          <div><p className="csg-label text-ruby-100">Find your path</p><h2 className="mt-3 max-w-2xl font-serif text-4xl font-semibold md:text-5xl">Learn practical coding and AI from Guam engineers.</h2><p className="mt-4 max-w-2xl text-ruby-100">Join the interest list for Python Fundamentals, AI for Everyone, or Advanced AI — or reach out for a school or team workshop.</p></div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/courses" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-white px-6 py-3 font-semibold text-ruby-800">Explore courses <ArrowRight className="h-4 w-4" /></Link>
+            <Link href="/for-teams" className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/60 px-6 py-3 font-semibold text-white hover:bg-white/10">For Teams</Link>
+          </div>
         </div>
       </section>
     </div>

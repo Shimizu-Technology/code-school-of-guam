@@ -1149,7 +1149,7 @@ export function HeroEditor({ staticExamples }: { staticExamples: Record<string, 
       </p>
 
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Scrollable output region must be keyboard focusable */}
-      <div ref={termRef} className="home-term" data-stale={outputStale ? "" : undefined} role="region" aria-label="Python program output" tabIndex={0}>
+      <div ref={termRef} className="home-term ph-no-capture" data-stale={outputStale ? "" : undefined} role="region" aria-label="Python program output" tabIndex={0}>
         <div className="home-term-bar">
           <span className="home-term-line">
             <span className="home-term-prompt">$</span> python {example.filename}
@@ -1192,9 +1192,9 @@ export function HeroEditor({ staticExamples }: { staticExamples: Record<string, 
           Python Fundamentals
         </Link>
         <span className="home-pill">Runs in your browser</span>
-        {exportPending ? <button type="button" disabled className="home-pill-ext">
+        {exportPending ? <button type="button" disabled className="home-pill-ext ph-no-capture">
           Open in Hafa Code <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </button> : <a href={hafaCodeLink.url} target="_blank" rel="noopener noreferrer" className="home-pill-ext">
+        </button> : <a href={hafaCodeLink.url} target="_blank" rel="noopener noreferrer" className="home-pill-ext ph-no-capture">
           Open in Hafa Code <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         </a>}
       </div>

@@ -31,8 +31,26 @@
       <input name="bot-field">
       <input name="name">
       <input type="email" name="email">
-      <input type="hidden" name="first_choice" value="Python Fundamentals">
-      <textarea name="goal"></textarea>
+      <input name="audience_role">
+      <input name="courses">
+      <input name="first_choice">
+      <select name="ai_audience">
+        <option value="">Select an option</option>
+        <option value="For adults">For adults</option>
+        <option value="For older adults">For older adults</option>
+        <option value="For teachers">For teachers</option>
+        <option value="For families with children or teens">For families with children or teens</option>
+        <option value="I'm flexible">I'm flexible</option>
+      </select>
+      <input name="learning_format">
+      <select name="preferred_timing">
+        <option value="">Select a preference</option>
+        <option value="Weekday daytime">Weekday daytime</option>
+        <option value="Weekday evening">Weekday evening</option>
+        <option value="Weekend">Weekend</option>
+        <option value="I'm flexible">I'm flexible</option>
+      </select>
+      <input type="hidden" name="consent_timestamp">
       <input type="checkbox" name="update_consent" value="yes">
     </form>
     <form name="partner-inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
@@ -42,9 +60,9 @@
       <input type="email" name="email">
       <input name="organization">
       <select name="partnership_type">
-        <option value="Schools &amp; Universities">Schools &amp; Universities</option>
-        <option value="Guam Employers &amp; Teams">Guam Employers &amp; Teams</option>
-        <option value="Workforce &amp; Community Organizations">Workforce &amp; Community Organizations</option>
+        <option value="Workplace AI session">Workplace AI session</option>
+        <option value="AI for Teachers PD">AI for Teachers PD</option>
+        <option value="Parent &amp; guardian night">Parent &amp; guardian night</option>
         <option value="Other">Other</option>
       </select>
       <textarea name="goal"></textarea>

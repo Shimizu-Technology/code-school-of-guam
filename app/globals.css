@@ -272,6 +272,13 @@ body {
   .csg-button-secondary {
     @apply csg-press inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-[#c8bfb0] px-5 py-3 font-bold text-slate-950 hover:bg-white active:bg-[#eee7da];
   }
+  .csg-button-secondary-dark {
+    @apply csg-press inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-white/35 px-5 py-3 font-bold text-white hover:bg-white/10 active:bg-white/20;
+  }
+  .csg-dark-band {
+    background-color: #17202b;
+    color: #ffffff;
+  }
   .csg-page-hero {
     @apply border-b border-[#ded7c9];
   }
@@ -281,6 +288,14 @@ body {
 .csg-page-hero h1 { font-size: clamp(2.5rem, 4.6vw, 4rem); line-height: 1.08; font-weight: 500; }
 .csg-page-hero .csg-grid { display: none; }
 a:focus-visible, button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible {
+  outline: 3px solid #9c292b; outline-offset: 4px;
+}
+.csg-dark-band :where(a, button, select, textarea, input):focus-visible,
+.home-cta :where(a, button, select, textarea, input):focus-visible,
+#root > footer a:focus-visible, #root > footer button:focus-visible {
+  outline: 3px solid #f2a7a2; outline-offset: 4px;
+}
+.csg-dark-band .csg-light-surface :where(a, button, select, textarea, input):focus-visible {
   outline: 3px solid #9c292b; outline-offset: 4px;
 }
 section[id] { scroll-margin-top: 6rem; }
