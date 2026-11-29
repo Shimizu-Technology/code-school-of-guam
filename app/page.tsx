@@ -10,16 +10,15 @@ import { PYTHON_EXAMPLES } from "@/lib/python-sample"
 import { LearningRoute } from "@/components/home/learning-route"
 import { CapstoneClip } from "@/components/home/capstone-clip"
 import { OpeningPhoto } from "@/components/home/opening-photo"
-import { StoryDeck } from "@/components/home/story-deck"
+import { PYTHON_STATUS, PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
 import { WeightedHeading } from "@/components/home/weighted-heading"
 import { RevealOnScroll } from "@/components/home/reveal-on-scroll"
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
   ...buildSocialMetadata({
-    title: "Code School of Guam - Focused Coding Classes & Full Program",
-    description:
-      "Start with focused coding classes — Python Fundamentals first, followed by Python Automation and SQL — taught from Guam with instructor review. Full bootcamp available by request.",
+    title: "Code School of Guam - Coding Courses",
+    description: PYTHON_STATUS,
     url: "https://codeschoolofguam.com",
   }),
 }
@@ -27,7 +26,7 @@ export const metadata: Metadata = {
 const HEADLINE_WORDS = ["Learn", "to", "build", "software", "that"]
 
 // Graduate counts come from /projects: Cohort 1 (6) and Cohort 2 (5), both completed in 2025.
-const STATS = [["11", "graduates"], ["100%", "completion"], ["2", "cohorts"]] as const
+const STATS = [["11", "graduates"], ["2", "cohorts"]] as const
 
 const PHOTOS = [
   {
@@ -68,7 +67,7 @@ const PARTNER_CALLOUTS = [
   {
     icon: Building2,
     title: "Guam Employers & Teams",
-    body: "We offer practical Python, SQL, and AI training for local teams. Cohort 1 graduate Alanna Cruz works in software at DMR, and students learn around real Shimizu Technology systems.",
+    body: "Talk to us about practical coding and AI training for your team. Cohort 1 graduate Alanna Cruz works in software at DMR, and students learn around real Shimizu Technology systems.",
   },
   {
     icon: Handshake,
@@ -100,14 +99,14 @@ export default function HomePage() {
               </span>
             </h1>
             <p className="home-fade mt-6 max-w-[34rem] text-lg leading-8 text-slate-600" style={{ ["--i" as string]: 1 }}>
-              Start with a focused class — Python Fundamentals first, then Python Automation and SQL — and finish a working project with instructor review. The full bootcamp remains available as a longer program by request.
+              Start with Python Fundamentals and finish a working project with instructor review.
             </p>
             <div className="home-fade mt-7 flex flex-wrap gap-3" style={{ ["--i" as string]: 2 }}>
-              <Link href="/courses" className="csg-button home-arrow">Explore focused courses <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-              <Link href="/programs" className="csg-button-secondary">Full program (by request)</Link>
+              <Link href={PYTHON_UPDATES_HREF} className="csg-button home-arrow">{PYTHON_UPDATES_LABEL} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              <Link href="/courses" className="csg-button-secondary">Explore focused courses</Link>
             </div>
             <p className="home-fade mt-4 max-w-lg text-sm leading-6 text-slate-600" style={{ ["--i" as string]: 3 }}>
-              Python runs here in your browser. Change it or pick another example, then press <strong>Run</strong>. The early 2027 Python pilot is for invited adults; public courses are being prepared.
+              Python runs here in your browser. Change it or pick another example, then press <strong>Run</strong>.
             </p>
           </div>
           <HeroEditor staticExamples={Object.fromEntries(PYTHON_EXAMPLES.map(example => [example.filename, <PythonCodeStatic key={example.filename} code={example.code} />]))} />
@@ -115,10 +114,7 @@ export default function HomePage() {
         <div className="border-t border-[#ded7c9]">
           <div className="container mx-auto flex flex-wrap gap-x-6 gap-y-1 px-4 py-4 text-sm leading-6 text-slate-600 sm:px-8">
             <strong className="text-ruby-800">Current status</strong>
-            <span>Early 2027 Python Fundamentals: invited pilot.</span>
-            <span>Python Automation &amp; SQL: in development.</span>
-            <span>March 2026 bootcamp: closed.</span>
-            <span>Future full program: by request / dates unannounced.</span>
+            <span>{PYTHON_STATUS}</span>
           </div>
         </div>
       </section>
@@ -127,8 +123,8 @@ export default function HomePage() {
         <div className="container mx-auto px-4 sm:px-8">
           <div className="max-w-3xl">
             <p className="csg-label text-ruby-700">How learning works here</p>
-            <h2 id="home-path-title" className="home-h2" data-reveal>One focused class, then the next.</h2>
-            <p className="home-lead" data-reveal>Start small, build something real, and get instructor review on your project. Add the next focused skill when you&apos;re ready.</p>
+            <h2 id="home-path-title" className="home-h2" data-reveal>Build one skill at a time.</h2>
+            <p className="home-lead" data-reveal>Start small, build something real, and get instructor review on your project.</p>
           </div>
           <LearningRoute />
         </div>
@@ -169,17 +165,11 @@ export default function HomePage() {
               <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
             ))}
           </dl>
-          <p className="mt-4 max-w-[52rem] text-[13px] leading-6 text-slate-600">Results from the first two cohorts, completed in 2025: everyone who started those cohorts completed the program. The March 2026 cohort is not included.</p>
+          <p className="mt-4 max-w-[52rem] text-[13px] leading-6 text-slate-600">Graduates from the first two cohorts, which finished in 2025.</p>
         </div>
       </section>
 
       <OpeningPhoto />
-
-      <section id="stories" className="home-section" aria-label="Graduate stories">
-        <div className="container mx-auto px-4 sm:px-8">
-          <StoryDeck />
-        </div>
-      </section>
 
       <section id="partners" className="home-section border-t border-[#ded7c9] bg-[#fffdf8]" aria-labelledby="home-partners-title">
         <div className="container mx-auto px-4 sm:px-8">
@@ -210,11 +200,10 @@ export default function HomePage() {
         <div className="container mx-auto px-4 sm:px-8">
           <p className="csg-label text-ruby-200">Next step</p>
           <WeightedHeading id="home-cta-title" text="Find your starting point." />
-          <p className="mt-6 max-w-[40rem] text-[17px] leading-7 text-slate-300">Start with our focused classes as they open — Python Fundamentals first, then Python Automation and SQL. Looking for a full program or a school/employer partnership? Reach out from one place.</p>
+          <p className="mt-6 max-w-[40rem] text-[17px] leading-7 text-slate-300">Join the Python Fundamentals updates list to hear when the self-paced course is ready.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/courses#course-interest" className="csg-button home-arrow">Focused course updates <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+            <Link href={PYTHON_UPDATES_HREF} className="csg-button home-arrow">{PYTHON_UPDATES_LABEL} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
             <Link href="/partners" className="csg-press inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-white/35 px-5 py-3 font-bold text-white hover:bg-white/10 active:bg-white/20">Partner with us</Link>
-            <Link href="/interest" className="csg-press inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-white/20 px-5 py-3 font-bold text-slate-200 hover:bg-white/10 active:bg-white/20">Full program updates</Link>
           </div>
           <p className="home-prompt" aria-hidden="true"><b>$</b> python start_here.py <span className="home-caret home-caret-cta" /></p>
         </div>

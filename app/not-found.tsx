@@ -12,7 +12,7 @@ export default function NotFound() {
               That page isn&apos;t here.
             </h1>
             <p className="mt-6 text-lg leading-8 text-slate-600">
-              The link may have moved or the address may have a typo. You can head back home, browse focused coding courses, or read about the full bootcamp.
+              The link may have moved or the address may have a typo. You can head back home, browse focused coding courses, or visit the bootcamp archive.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/" className="csg-button">
@@ -22,7 +22,7 @@ export default function NotFound() {
                 Focused courses
               </Link>
               <Link href="/programs" className="csg-button-secondary">
-                Full bootcamp
+                Bootcamp archive
               </Link>
             </div>
           </div>

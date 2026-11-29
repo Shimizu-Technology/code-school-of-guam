@@ -1,7 +1,7 @@
 {
   "name": "Code School of Guam",
   "short_name": "Code School",
-  "description": "Focused coding courses and a full software development bootcamp, taught from Guam.",
+  "description": "Coding courses from Code School of Guam. Get updates about Python Fundamentals.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",

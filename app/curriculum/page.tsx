@@ -40,7 +40,7 @@ export default function CurriculumPage() {
           <p className="csg-label text-ruby-700">The full bootcamp curriculum</p>
           <h1 className="mt-5 max-w-4xl font-serif text-5xl font-semibold leading-tight md:text-7xl">Fundamentals first. Then the full stack.</h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">The March 2026 bootcamp connected programming, web development, and AI through projects that grew in scope. This is the original curriculum outline for that closed cohort; a future cohort will publish its own schedule and terms.</p>
-          <Link href="/programs" className="mt-7 inline-flex items-center gap-2 font-semibold text-ruby-800 underline underline-offset-4">See the full bootcamp <ArrowRight className="h-4 w-4" /></Link>
+          <Link href="/programs" className="mt-7 inline-flex items-center gap-2 font-semibold text-ruby-800 underline underline-offset-4">See the bootcamp archive <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </section>
 

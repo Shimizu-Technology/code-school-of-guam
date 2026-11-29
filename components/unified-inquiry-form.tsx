@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react"
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react"
+import { PYTHON_STATUS, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
 
 export type InquiryMode = "course" | "bootcamp" | "partner"
 
@@ -29,25 +30,25 @@ const MODE_CONFIG: Record<
   }
 > = {
   course: {
-    chipLabel: "Focused courses",
+    chipLabel: "Python Fundamentals",
     formName: "focused-courses-interest",
-    ariaLabel: "Focused-course updates list",
-    heading: "Get focused-course updates",
-    intro: "Python Fundamentals first, followed by Python Automation, SQL, and other focused classes.",
-    submitLabel: "Get focused-course updates",
+    ariaLabel: "Python updates list",
+    heading: "Python Fundamentals updates",
+    intro: PYTHON_STATUS,
+    submitLabel: PYTHON_UPDATES_LABEL,
     successHeading: "We saved your course interest.",
     successBody:
-      "We'll email you when there is a real course update. Joining this list is free and does not reserve a seat or charge you.",
-    consentText: "I agree to receive email updates about Code School of Guam focused courses.",
+      "We'll email you with news about the self-paced course. Joining the list does not reserve a seat.",
+    consentText: "I agree to receive email updates about Python Fundamentals from Code School of Guam.",
     footerNote:
-      "Free updates list — does not reserve a seat. Course dates, prices, and written terms will be published before enrollment opens.",
+      "Joining the updates list does not reserve a seat.",
   },
   bootcamp: {
     chipLabel: "Full bootcamp",
     formName: "next-cohort-interest",
     ariaLabel: "Full bootcamp updates list",
     heading: "Get full bootcamp updates",
-    intro: "For the longer full-stack & AI program (by request; next cohort dates unannounced).",
+    intro: "The March 2026 bootcamp is closed. Join the list to hear if we schedule another cohort.",
     submitLabel: "Join full bootcamp updates",
     successHeading: "You're on the bootcamp updates list.",
     successBody:
@@ -221,27 +222,14 @@ export function UnifiedInquiryForm({
 
         {mode === "course" ? (
           <>
-            <label className="block text-sm font-bold text-slate-900">
-              Which course interests you first? <span className="font-normal text-slate-500">Optional</span>
-              <select name="first_choice" defaultValue="Python Fundamentals" className={selectClass}>
-                <option value="Python Fundamentals">Python Fundamentals (Next · Early 2027)</option>
-                <option value="Python Automation">Python Automation</option>
-                <option value="SQL and Data Basics">SQL and Data Basics</option>
-                <option value="Ruby Fundamentals">Ruby Fundamentals</option>
-                <option value="JavaScript Fundamentals">JavaScript Fundamentals</option>
-                <option value="Frontend with JavaScript">Frontend with JavaScript</option>
-                <option value="APIs with Ruby on Rails">APIs with Ruby on Rails</option>
-                <option value="AI Engineering with Python">AI Engineering with Python</option>
-                <option value="Agent Workflows for Developers">Agent Workflows for Developers</option>
-              </select>
-            </label>
+            <input type="hidden" name="first_choice" value="Python Fundamentals" />
             <label className="block text-sm font-bold text-slate-900">
               What would you like to build or learn? <span className="font-normal text-slate-500">Optional</span>
               <textarea
                 name="goal"
                 rows={3}
                 className={`${inputClass} resize-y`}
-                placeholder="Tell us about a project, another course you'd take, or where you're starting."
+                placeholder="Tell us about a project or where you're starting."
               />
             </label>
           </>
