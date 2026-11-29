@@ -86,9 +86,9 @@ const productionExamples = [
   {
     title: "Hafaloha Orders",
     type: "Shimizu client system",
-    description: "A live ordering and fulfillment platform that handled 850+ VIP orders during a concert launch.",
+    description: "An event ordering and fulfillment platform that handled 850+ VIP orders with 100% fulfillment during a concert launch.",
     image: "/images/hafaloha-hero.webp",
-    href: "https://hafaloha-orders.com/",
+    href: "https://shimizu-technology.com/work/",
     surface: "bg-slate-100",
   },
 ]
@@ -343,8 +343,8 @@ export default function ProjectsPage() {
             <Link href="/courses" className="csg-press inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 py-3 font-semibold text-ruby-800 hover:bg-ruby-50">
               Explore courses <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <Link href="/partners" className="csg-press inline-flex min-h-12 items-center rounded-md border border-white/60 px-5 py-3 font-semibold text-white hover:bg-white/10">
-              Partner with us
+            <Link href="/for-teams" className="csg-press inline-flex min-h-12 items-center rounded-md border border-white/60 px-5 py-3 font-semibold text-white hover:bg-white/10">
+              For Teams
             </Link>
           </div>
         </div>

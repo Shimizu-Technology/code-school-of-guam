@@ -6,24 +6,22 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ArrowRight, ArrowUpRight, Menu } from "lucide-react"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
+import { CSG_LEARN_URL, PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
 
 const primaryNavItems = [
   { href: "/courses", label: "Courses" },
-  { href: "/projects", label: "Student work" },
-  { href: "/partners", label: "Partners" },
+  { href: "/projects", label: "Student Work" },
   { href: "/about", label: "About" },
+  { href: "/for-teams", label: "For Teams" },
 ]
 
 const secondaryNavItems = [
+  { href: "/faq", label: "FAQ" },
   { href: "/programs", label: "Bootcamp archive" },
   { href: "/curriculum", label: "Bootcamp curriculum" },
   { href: "/internship", label: "Internship" },
-  { href: "/faq", label: "FAQ" },
   { href: "/interest", label: "Bootcamp updates" },
 ]
-
-const CSG_LEARN_URL = "https://learn.codeschoolofguam.com/"
 
 export function SiteHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -54,15 +52,15 @@ export function SiteHeader() {
   return (
     <header className={`sticky top-0 z-50 border-b border-[#ded7c9] bg-[#faf7f0]/95 text-slate-950 backdrop-blur-xl transition-shadow ${scrolled ? "shadow-lg shadow-slate-950/10" : ""}`}>
       <nav aria-label="Main navigation" className="container mx-auto px-4 sm:px-8">
-        <div className="flex h-[72px] items-center justify-between gap-5">
+        <div className="flex h-[72px] items-center justify-between gap-4">
           <Link ref={brandRef} href="/" className="flex min-h-11 min-w-0 items-center gap-3 py-1">
             <Image src="/CSG-Logo.png" alt="Code School of Guam" width={36} height={36} className="h-9 w-9 shrink-0 rounded-md object-contain" />
             <span className="truncate text-base font-bold tracking-tight sm:text-lg">Code School of Guam</span>
           </Link>
 
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-1 lg:flex">
             {primaryNavItems.map((item) => (
-              <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={`csg-press rounded-md px-3 py-2 text-sm font-semibold active:bg-[#e4dccd] ${isActive(item.href) ? "bg-[#eee7da] text-ruby-800" : "text-slate-600 hover:bg-[#eee7da] hover:text-slate-950"}`}>
+              <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={`csg-press whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold active:bg-[#e4dccd] ${isActive(item.href) ? "bg-[#eee7da] text-ruby-800" : "text-slate-600 hover:bg-[#eee7da] hover:text-slate-950"}`}>
                 {item.label}
               </Link>
             ))}
@@ -73,11 +71,11 @@ export function SiteHeader() {
               href={CSG_LEARN_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="csg-press inline-flex min-h-11 items-center gap-1 rounded-md px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-[#eee7da] hover:text-slate-950 active:bg-[#e4dccd]"
+              className="csg-press inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-[#eee7da] hover:text-slate-950 active:bg-[#e4dccd]"
             >
               Student Login <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
-            <Link href={PYTHON_UPDATES_HREF} className="csg-press inline-flex min-h-11 items-center gap-2 rounded-md bg-ruby-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-ruby-500 active:bg-ruby-800">
+            <Link href={PYTHON_UPDATES_HREF} className="csg-press inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md bg-ruby-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-ruby-500 active:bg-ruby-800">
               {PYTHON_UPDATES_LABEL} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -91,17 +89,17 @@ export function SiteHeader() {
             <SheetContent side="right" onCloseAutoFocus={(event) => { if (window.matchMedia("(min-width: 1024px)").matches) { event.preventDefault(); brandRef.current?.focus() } }} className="max-h-dvh w-[min(88vw,26rem)] overflow-y-auto border-[#ded7c9] bg-[#faf7f0] p-0 text-slate-950 lg:hidden">
               <SheetHeader className="border-b border-[#ded7c9] py-5 pl-6 pr-16 text-left">
                 <SheetTitle className="font-serif text-2xl text-slate-950">Explore Code School</SheetTitle>
-                <SheetDescription className="text-slate-600">Courses, student work, student login, and school information.</SheetDescription>
+                <SheetDescription className="text-slate-600">Courses, student work, team workshops, student login, and school information.</SheetDescription>
               </SheetHeader>
               <nav aria-label="Mobile navigation" className="space-y-1 px-4 py-5">
                 {primaryNavItems.map((item) => (
                   <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setMobileMenuOpen(false)} className={`block rounded-md px-4 py-3 transition-[background-color,color] duration-150 ease-out font-semibold active:bg-[#e4dccd] ${isActive(item.href) ? "bg-[#eee7da] text-ruby-800" : "text-slate-700 hover:bg-[#eee7da] hover:text-slate-950"}`}>{item.label}</Link>
                 ))}
                 <div className="my-4 border-t border-[#ded7c9] pt-4">
-                  {secondaryNavItems.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setMobileMenuOpen(false)} className={`block rounded-md px-4 py-3 transition-[background-color,color] duration-150 ease-out text-sm font-semibold active:bg-[#e4dccd] ${isActive(item.href) ? "bg-[#eee7da] text-ruby-800" : "text-slate-700 hover:bg-[#eee7da]"}`}>{item.label}</Link>)}
                   <a href={CSG_LEARN_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMobileMenuOpen(false)} className="flex min-h-11 items-center justify-between rounded-md px-4 py-3 text-sm font-semibold text-slate-700 transition-[background-color,color] duration-150 ease-out hover:bg-[#eee7da] active:bg-[#e4dccd]">
                     Student Login <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </a>
+                  {secondaryNavItems.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setMobileMenuOpen(false)} className={`block rounded-md px-4 py-3 transition-[background-color,color] duration-150 ease-out text-sm font-semibold active:bg-[#e4dccd] ${isActive(item.href) ? "bg-[#eee7da] text-ruby-800" : "text-slate-700 hover:bg-[#eee7da]"}`}>{item.label}</Link>)}
                 </div>
                 <Link href={PYTHON_UPDATES_HREF} onClick={() => setMobileMenuOpen(false)} className="csg-press mt-5 flex items-center justify-between rounded-md bg-ruby-600 px-4 py-3 font-bold text-white hover:bg-ruby-500 active:bg-ruby-800">{PYTHON_UPDATES_LABEL} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
               </nav>
@@ -109,7 +107,6 @@ export function SiteHeader() {
           </Sheet>
         </div>
       </nav>
-
     </header>
   )
 }

@@ -18,7 +18,7 @@ const STORAGE_KEY = "csg-chat-messages";
 const INITIAL_MESSAGE: Message = {
   role: "assistant",
   content:
-    "Hi! I'm the Code School of Guam assistant. I can answer questions about Python Fundamentals, course availability, and the bootcamp archive. How can I help you today?",
+    "Hi! I'm the Code School of Guam assistant. I can answer questions about Python Fundamentals, AI for Everyone, Advanced AI, team workshops, and the bootcamp archive. How can I help you today?",
 };
 
 function loadMessages(): Message[] {

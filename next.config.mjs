@@ -19,6 +19,8 @@ const nextConfig = {
     return [
       // No standalone policies page exists; written terms are described in the FAQ.
       { source: '/policies', destination: '/faq#tuition-and-policies', statusCode: 301 },
+      // Partners moved to For Teams; keep the old path working permanently.
+      { source: '/partners', destination: '/for-teams', statusCode: 301 },
     ];
   },
 };

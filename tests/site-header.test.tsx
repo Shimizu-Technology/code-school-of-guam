@@ -7,14 +7,26 @@ vi.mock('next/image', () => ({ default: (props: Record<string, unknown>) => <img
 
 afterEach(async () => { cleanup(); await new Promise((resolve) => setTimeout(resolve, 0)); vi.unstubAllGlobals() })
 
-test('navigation identifies the current learning path and closes an open menu at the desktop breakpoint', () => {
+test('navigation matches the approved menu order, identifies the current path, and closes an open menu at desktop', () => {
   let listener: (() => void) | undefined
   const media = { matches: false, addEventListener: vi.fn((_event, callback) => { listener = callback }), removeEventListener: vi.fn() }
   vi.stubGlobal('matchMedia', vi.fn(() => media))
   render(<SiteHeader />)
+
+  const navLinks = screen.getAllByRole('link').map((el) => el.textContent?.trim())
+  expect(navLinks).toEqual([
+    'Code School of Guam',
+    'Courses',
+    'Student Work',
+    'About',
+    'For Teams',
+    'Student Login',
+    'Get Python updates',
+  ])
+
   expect(screen.getByRole('link', { name: 'Courses' }).getAttribute('aria-current')).toBe('page')
-  expect(screen.getByRole('link', { name: 'Partners' }).getAttribute('href')).toBe('/partners')
-  expect(screen.getByRole('link', { name: 'Student work' }).getAttribute('aria-current')).toBeNull()
+  expect(screen.getByRole('link', { name: 'For Teams' }).getAttribute('href')).toBe('/for-teams')
+  expect(screen.getByRole('link', { name: 'Student Work' }).getAttribute('aria-current')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
   expect(screen.getByRole('dialog')).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Bootcamp curriculum' })).toBeTruthy()

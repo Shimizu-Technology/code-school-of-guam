@@ -1,8 +1,10 @@
 "use client"
 
-import { FormEvent, useState } from "react"
+import { FormEvent, Suspense, useCallback, useEffect, useState } from "react"
+import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react"
-import { PYTHON_STATUS, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
+import { COURSE_OPTIONS, type CourseKey } from "@/lib/python-offer"
 
 export type InquiryMode = "course" | "bootcamp" | "partner"
 
@@ -13,6 +15,27 @@ const inputClass =
 
 const selectClass =
   "mt-2 h-12 w-full rounded-md border border-slate-300 bg-white px-4 py-2 text-base font-normal text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ruby-700"
+
+const AUDIENCE_ROLES = [
+  "Myself (18 or older)",
+  "My child or teen (I'm their parent or guardian)",
+  "A school, team or community group",
+] as const
+
+const LEARNING_FORMATS = [
+  "In person on Guam",
+  "Live online, Guam time",
+  "At my own pace online",
+  "Any format",
+] as const
+
+const AI_AUDIENCES = [
+  "For adults",
+  "For older adults",
+  "For teachers",
+  "For families with children or teens",
+  "I'm flexible",
+] as const
 
 const MODE_CONFIG: Record<
   InquiryMode,
@@ -30,18 +53,18 @@ const MODE_CONFIG: Record<
   }
 > = {
   course: {
-    chipLabel: "Python Fundamentals",
+    chipLabel: "Courses interest list",
     formName: "focused-courses-interest",
-    ariaLabel: "Python updates list",
-    heading: "Python Fundamentals updates",
-    intro: PYTHON_STATUS,
-    submitLabel: PYTHON_UPDATES_LABEL,
-    successHeading: "We saved your course interest.",
+    ariaLabel: "Course interest list",
+    heading: "Get course updates",
+    intro:
+      "Choose the courses you're interested in. We'll email you when we have dates, pricing, or a class you can join. Enrollment opens separately.",
+    submitLabel: "Join the interest list",
+    successHeading: "You're on the list.",
     successBody:
-      "We'll email you with news about the self-paced course. Joining the list does not reserve a seat.",
-    consentText: "I agree to receive email updates about Python Fundamentals from Code School of Guam.",
-    footerNote:
-      "Joining the updates list does not reserve a seat.",
+      "We'll email you when we have dates or enrollment details for the courses you selected.",
+    consentText: "Email me updates about the courses I selected.",
+    footerNote: "Joining the interest list does not reserve a seat or charge you.",
   },
   bootcamp: {
     chipLabel: "Full bootcamp",
@@ -59,40 +82,96 @@ const MODE_CONFIG: Record<
       "Interest list only, not an application or seat reservation. Future full bootcamp dates, schedule, and tuition have not been announced.",
   },
   partner: {
-    chipLabel: "School / employer partner",
+    chipLabel: "School or team workshop",
     formName: "partner-inquiry",
-    ariaLabel: "Partner inquiry form",
-    heading: "Start a partner conversation",
-    intro: "For Guam schools, universities, employers, or community organizations exploring workshops or training.",
-    submitLabel: "Send partner inquiry",
-    successHeading: "We received your partnership inquiry.",
-    successBody: "Leon reads every partnership note personally and will follow up by email.",
-    consentText: "I agree to be contacted by Code School of Guam about this partnership inquiry.",
+    ariaLabel: "Team and school workshop inquiry form",
+    heading: "Tell us what your team needs",
+    intro: "For Guam schools, companies, or community organizations exploring workshops or group training.",
+    submitLabel: "Send team inquiry",
+    successHeading: "We received your inquiry.",
+    successBody: "Leon reads every note personally and will follow up by email.",
+    consentText: "I agree to be contacted by Code School of Guam about this inquiry.",
     footerNote: "Leon reads every note personally. Or email codeschoolofguam@gmail.com.",
   },
 }
 
-const MODES: readonly InquiryMode[] = ["course", "bootcamp", "partner"]
+const MODES: readonly InquiryMode[] = ["course", "partner", "bootcamp"]
+
+function normalizeCourseParam(raw: string | null): CourseKey | null {
+  if (!raw) return null
+  const value = raw.toLowerCase()
+  if (value === "python" || value === "python-fundamentals") return "Python Fundamentals"
+  if (value === "ai-for-everyone" || value === "ai") return "AI for Everyone"
+  if (value === "advanced-ai" || value === "ai-tools") return "Advanced AI"
+  return null
+}
+
+function QueryCourseSync({ onSelect }: { onSelect: (course: CourseKey) => void }) {
+  const searchParams = useSearchParams()
+  const raw = searchParams.get("course")
+
+  useEffect(() => {
+    const matched = normalizeCourseParam(raw)
+    if (matched) onSelect(matched)
+  }, [raw, onSelect])
+
+  return null
+}
 
 export function UnifiedInquiryForm({
   defaultMode = "course",
+  defaultCourses,
   showHeading = true,
+  readQueryCourse = false,
 }: {
   defaultMode?: InquiryMode
+  defaultCourses?: readonly CourseKey[]
   showHeading?: boolean
+  readQueryCourse?: boolean
 }) {
   const [mode, setMode] = useState<InquiryMode>(defaultMode)
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
+  const [audienceRole, setAudienceRole] = useState<string>(AUDIENCE_ROLES[0])
+  const [selectedCourses, setSelectedCourses] = useState<CourseKey[]>(() =>
+    defaultCourses?.length ? [...defaultCourses] : ["Python Fundamentals"],
+  )
+  const [selectedFormats, setSelectedFormats] = useState<string[]>([])
+  const [courseError, setCourseError] = useState("")
   const [consent, setConsent] = useState(false)
   const [submitState, setSubmitState] = useState<SubmitState>("idle")
   const [submittedMode, setSubmittedMode] = useState<InquiryMode | null>(null)
 
+  const handleQueryCourse = useCallback((course: CourseKey) => {
+    setMode("course")
+    setCourseError("")
+    setSelectedCourses([course])
+  }, [])
+
   const config = MODE_CONFIG[mode]
   const isSubmitting = submitState === "submitting"
+  const aiSelected = selectedCourses.includes("AI for Everyone")
+
+  function toggleCourse(course: CourseKey) {
+    setCourseError("")
+    setSelectedCourses((prev) =>
+      prev.includes(course) ? prev.filter((item) => item !== course) : [...prev, course],
+    )
+  }
+
+  function toggleFormat(format: string) {
+    setSelectedFormats((prev) =>
+      prev.includes(format) ? prev.filter((item) => item !== format) : [...prev, format],
+    )
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (mode === "course" && selectedCourses.length === 0) {
+      setCourseError("Please choose at least one course.")
+      return
+    }
+
     const targetMode = mode
     setSubmitState("submitting")
 
@@ -110,6 +189,10 @@ export function UnifiedInquiryForm({
       form.reset()
       setName("")
       setEmail("")
+      setAudienceRole(AUDIENCE_ROLES[0])
+      setSelectedCourses(defaultCourses?.length ? [...defaultCourses] : ["Python Fundamentals"])
+      setSelectedFormats([])
+      setCourseError("")
       setConsent(false)
       setSubmittedMode(targetMode)
       setSubmitState("success")
@@ -141,6 +224,11 @@ export function UnifiedInquiryForm({
 
   return (
     <div>
+      {readQueryCourse ? (
+        <Suspense fallback={null}>
+          <QueryCourseSync onSelect={handleQueryCourse} />
+        </Suspense>
+      ) : null}
       {showHeading ? (
         <div className="mb-5">
           <p className="csg-label text-ruby-700">I&apos;m interested in</p>
@@ -163,6 +251,7 @@ export function UnifiedInquiryForm({
                 if (item !== mode) {
                   setMode(item)
                   setConsent(false)
+                  setCourseError("")
                 }
                 setSubmitState("idle")
               }}
@@ -185,7 +274,7 @@ export function UnifiedInquiryForm({
         data-netlify="true"
         data-netlify-honeypot="bot-field"
         onSubmit={handleSubmit}
-        className="space-y-5"
+        className="ph-no-capture space-y-5"
       >
         <input type="hidden" name="form-name" value={config.formName} />
         <p className="hidden" aria-hidden="true">
@@ -207,7 +296,7 @@ export function UnifiedInquiryForm({
             />
           </label>
           <label className="block text-sm font-bold text-slate-900">
-            Email <span className="text-ruby-700">*</span>
+            Email address <span className="text-ruby-700">*</span>
             <input
               required
               type="email"
@@ -217,19 +306,156 @@ export function UnifiedInquiryForm({
               onChange={(event) => setEmail(event.target.value)}
               className={inputClass}
             />
+            {mode === "course" ? (
+              <span className="mt-1.5 block text-xs font-normal text-slate-600">
+                Use your own email address. Parents and guardians, please use your email.
+              </span>
+            ) : null}
           </label>
         </div>
 
         {mode === "course" ? (
           <>
-            <input type="hidden" name="first_choice" value="Python Fundamentals" />
+            <input type="hidden" name="audience_role" value={audienceRole} />
+            <input type="hidden" name="courses" value={selectedCourses.join(", ")} />
+            <input type="hidden" name="first_choice" value={selectedCourses[0] ?? ""} />
+            <input type="hidden" name="learning_format" value={selectedFormats.join(", ")} />
+            {!aiSelected ? <input type="hidden" name="ai_audience" value="" /> : null}
+
+            <fieldset>
+              <legend className="text-sm font-bold text-slate-900">
+                Who are you looking for? <span className="text-ruby-700">*</span>
+              </legend>
+              <div className="mt-2.5 space-y-2">
+                {AUDIENCE_ROLES.map((role) => (
+                  <label
+                    key={role}
+                    className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3.5 py-2.5 text-sm font-medium ${
+                      audienceRole === role
+                        ? "border-ruby-700 bg-[#f7eeeb] text-slate-950"
+                        : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      checked={audienceRole === role}
+                      onChange={() => setAudienceRole(role)}
+                      className="h-4 w-4 shrink-0 accent-ruby-700"
+                    />
+                    <span>{role}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="mt-2 text-xs leading-5 text-slate-600">
+                Under 18? Please ask a parent or guardian to join for you.
+              </p>
+              {audienceRole === "A school, team or community group" ? (
+                <p className="mt-2 rounded-md border border-[#ded7c9] bg-[#faf7f0] px-3.5 py-2.5 text-xs leading-5 text-slate-700">
+                  Planning a workshop for your organization? You can also{" "}
+                  <Link href="/for-teams#partner-inquiry" className="font-bold text-ruby-800 underline underline-offset-2">
+                    send a For Teams inquiry
+                  </Link>{" "}
+                  — or stay here to get individual course updates too.
+                </p>
+              ) : null}
+            </fieldset>
+
+            <fieldset>
+              <legend className="text-sm font-bold text-slate-900">
+                Which courses interest you? <span className="text-ruby-700">*</span>
+              </legend>
+              <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
+                {COURSE_OPTIONS.map((course) => {
+                  const checked = selectedCourses.includes(course)
+                  return (
+                    <label
+                      key={course}
+                      className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2.5 text-sm font-semibold ${
+                        checked
+                          ? "border-ruby-700 bg-[#f7eeeb] text-ruby-900"
+                          : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleCourse(course)}
+                        className="h-4 w-4 shrink-0 rounded border-slate-400 accent-ruby-700"
+                      />
+                      <span>{course}</span>
+                    </label>
+                  )
+                })}
+              </div>
+              {courseError ? (
+                <p className="mt-2 text-sm font-semibold text-red-700" role="alert">
+                  {courseError}
+                </p>
+              ) : null}
+            </fieldset>
+
+            {aiSelected ? (
+              <label className="block text-sm font-bold text-slate-900">
+                Which AI for Everyone session interests you? <span className="font-normal text-slate-500">Optional</span>
+                <select name="ai_audience" defaultValue="" className={selectClass}>
+                  <option value="">Select an option</option>
+                  {AI_AUDIENCES.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+
+            <fieldset>
+              <legend className="text-sm font-bold text-slate-900">
+                How would you prefer to learn? <span className="font-normal text-slate-500">Optional</span>
+              </legend>
+              <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                {LEARNING_FORMATS.map((format) => {
+                  const checked = selectedFormats.includes(format)
+                  return (
+                    <label
+                      key={format}
+                      className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2 text-sm font-medium ${
+                        checked
+                          ? "border-ruby-700 bg-[#f7eeeb] text-slate-950"
+                          : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleFormat(format)}
+                        className="h-4 w-4 shrink-0 rounded border-slate-400 accent-ruby-700"
+                      />
+                      <span>{format}</span>
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
+
+            <label className="block text-sm font-bold text-slate-900">
+              When can you usually attend a live class? <span className="font-normal text-slate-500">Optional</span>
+              <select name="preferred_timing" defaultValue="" className={selectClass}>
+                <option value="">Select a preference</option>
+                <option value="Weekday daytime">Weekday daytime</option>
+                <option value="Weekday evening">Weekday evening</option>
+                <option value="Weekend">Weekend</option>
+                <option value="I'm flexible">I&apos;m flexible</option>
+              </select>
+              <span className="mt-1.5 block text-xs font-normal text-slate-600">Times are in Guam time.</span>
+            </label>
+
             <label className="block text-sm font-bold text-slate-900">
               What would you like to build or learn? <span className="font-normal text-slate-500">Optional</span>
               <textarea
                 name="goal"
                 rows={3}
                 className={`${inputClass} resize-y`}
-                placeholder="Tell us about a project or where you're starting."
+                placeholder="Tell us about a task, project, or where you're starting."
               />
             </label>
           </>
@@ -283,46 +509,57 @@ export function UnifiedInquiryForm({
                 <input name="organization" autoComplete="organization" className={inputClass} placeholder="School, business, or agency name" />
               </label>
               <label className="block text-sm font-bold text-slate-900">
-                Partnership track <span className="font-normal text-slate-500">Optional</span>
-                <select name="partnership_type" defaultValue="Schools & Universities" className={selectClass}>
-                  <option value="Schools & Universities">Schools &amp; Universities</option>
-                  <option value="Guam Employers & Teams">Guam Employers &amp; Teams</option>
-                  <option value="Workforce & Community Organizations">Workforce &amp; Community Organizations</option>
-                  <option value="Other">Other partnership idea</option>
+                Workshop format <span className="font-normal text-slate-500">Optional</span>
+                <select name="partnership_type" defaultValue="Workplace AI session" className={selectClass}>
+                  <option value="Workplace AI session">Workplace AI session</option>
+                  <option value="AI for Teachers PD">AI for Teachers PD</option>
+                  <option value="Parent & guardian night">Parent &amp; guardian night</option>
+                  <option value="Youth or older-adult community session">Youth or older-adult community session</option>
+                  <option value="Introductory coding workshop">Introductory coding workshop</option>
+                  <option value="Other">Other</option>
                 </select>
               </label>
             </div>
             <label className="block text-sm font-bold text-slate-900">
-              How can we work together? <span className="font-normal text-slate-500">Optional</span>
+              Tell us what your team needs <span className="font-normal text-slate-500">Optional</span>
               <textarea
                 name="goal"
                 rows={3}
                 className={`${inputClass} resize-y`}
-                placeholder="Share a workshop idea, staff training goal, or group training question."
+                placeholder="Share your approximate group size, goals, and rough timeline."
               />
             </label>
           </>
         ) : null}
 
-        <label className="flex items-start gap-3 text-sm leading-6 text-slate-700">
-          <input
-            key={mode}
-            required
-            type="checkbox"
-            name="update_consent"
-            value="yes"
-            checked={consent}
-            onChange={(event) => setConsent(event.target.checked)}
-            className="mt-1 h-5 w-5 shrink-0 rounded border-slate-400 text-ruby-700 focus:ring-ruby-600"
-          />
-          <span>
-            {config.consentText} <span className="text-ruby-700">*</span>
-          </span>
-        </label>
+        <div className="space-y-1.5">
+          <label className="flex items-start gap-3 text-sm leading-6 text-slate-700">
+            <input
+              key={mode}
+              required
+              type="checkbox"
+              name="update_consent"
+              value="yes"
+              checked={consent}
+              onChange={(event) => setConsent(event.target.checked)}
+              className="mt-1 h-5 w-5 shrink-0 rounded border-slate-400 text-ruby-700 focus:ring-ruby-600"
+            />
+            <span>
+              {config.consentText} <span className="text-ruby-700">*</span>
+            </span>
+          </label>
+          <p className="pl-8 text-xs text-slate-600">
+            Read our{" "}
+            <Link href="/privacy" className="font-semibold text-ruby-800 underline underline-offset-2">
+              Privacy notice
+            </Link>
+            .
+          </p>
+        </div>
 
         {submitState === "error" ? (
           <div className="border-l-4 border-red-600 bg-red-50 p-4 text-sm text-red-800" role="alert">
-            We couldn&apos;t save your response. Please try again or email{" "}
+            We couldn&apos;t save your signup. Please try again or email{" "}
             <a className="font-bold underline" href="mailto:codeschoolofguam@gmail.com">
               codeschoolofguam@gmail.com
             </a>

@@ -1,3 +1,24 @@
+export const SITE_PROMISE = "Learn practical coding and AI from Guam engineers."
 export const PYTHON_STATUS = "Python Fundamentals starts with a small invitation-only group for adults. A self-paced version is coming."
 export const PYTHON_UPDATES_LABEL = "Get Python updates"
 export const PYTHON_UPDATES_HREF = "/courses/python-fundamentals#interest"
+export const COURSE_INTEREST_HREF = "/courses#course-interest"
+export const CSG_LEARN_URL = "https://learn.codeschoolofguam.com/"
+export const HAFA_CODE_URL = "https://code.shimizu-technology.com/"
+
+export const UOG_PROOF_SENTENCE =
+  'In July 2025, Leon led two introductory AI workshops ("Intro to AI for Staff Productivity", July 9–10, 2025) for University of Guam staff.'
+
+export const PYTHON_AI_VOICE_DISCLOSURE =
+  "Leon writes and checks every lesson. The lessons are narrated with an AI voice so he can make more of them and keep them current. Your questions and reviews always come from Leon and the CSG team."
+
+export const LESSON_FORMAT_SUMMARY =
+  "Recorded lessons come in 6–8 minute parts, 12 minutes at most, with word captions and adjustable playback speed."
+
+export type CourseKey = "Python Fundamentals" | "AI for Everyone" | "Advanced AI"
+
+export const COURSE_OPTIONS: readonly CourseKey[] = [
+  "Python Fundamentals",
+  "AI for Everyone",
+  "Advanced AI",
+] as const

@@ -4,10 +4,26 @@ import { useEffect, useRef } from "react"
 import { motionAllowedNow, useMotionOK } from "./use-motion-ok"
 
 export const LEARNING_STEPS = [
-  { title: "Write your first lines", body: "Learn Python basics in your browser. No setup to fight with before you start.", tag: "Python Fundamentals" },
-  { title: "Build something useful", body: "Turn the basics into a small program you can explain, like a summary of your expenses.", tag: "Guided project" },
-  { title: "Bring your questions", body: "Get feedback in a weekly private Zoom hour, so you understand what you built.", tag: "Weekly check-in" },
-  { title: "Keep practicing", body: "Use what you learned to solve another problem in Python.", tag: "Independent practice" },
+  {
+    title: "Follow lessons in CSG Learn",
+    body: "Work through 6–8 minute lesson parts (12 minutes at most) with word captions, adjustable speed, and clear learning goals.",
+    tag: "CSG Learn",
+  },
+  {
+    title: "Practice in Hafa Code",
+    body: "Write and run real Python right in your browser with nothing to install, pausing at practice checkpoints before moving on.",
+    tag: "Hafa Code",
+  },
+  {
+    title: "Get real review from Guam engineers",
+    body: "Submit your project or workflow in CSG Learn and get practical, human feedback from Leon and the CSG team.",
+    tag: "Guam engineers",
+  },
+  {
+    title: "Explain and reuse what you built",
+    body: "Finish a real expense-and-budget program or AI workflow you can check, fix, and explain in your own words.",
+    tag: "Working project",
+  },
 ] as const
 
 const SVG_NS = "http://www.w3.org/2000/svg"

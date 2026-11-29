@@ -4,7 +4,23 @@ const path = require('node:path')
 const test = require('node:test')
 const { JSDOM } = require('jsdom')
 
-const routes = ['/', '/courses', '/courses/python-fundamentals', '/partners', '/programs', '/curriculum', '/projects', '/internship', '/about', '/faq', '/interest', '/flappy-bird']
+const routes = [
+  '/',
+  '/courses',
+  '/courses/python-fundamentals',
+  '/courses/ai-for-everyone',
+  '/courses/advanced-ai',
+  '/for-teams',
+  '/privacy',
+  '/programs',
+  '/curriculum',
+  '/projects',
+  '/internship',
+  '/about',
+  '/faq',
+  '/interest',
+  '/flappy-bird',
+]
 const pages = new Map(routes.map((route) => {
   const file = route === '/' ? 'index.html' : `${route.slice(1)}.html`
   return [route, fs.readFileSync(path.join('.next/server/app', file), 'utf8')]
@@ -42,12 +58,22 @@ for (const [route, html] of pages) {
   })
 }
 
-test('published routes agree on Python availability and keep historical tuition in the bootcamp archive', () => {
+test('published routes enforce offer accuracy, no prices or launch months, and Python-only AI-voice disclosure', () => {
   const status = 'Python Fundamentals starts with a small invitation-only group for adults. A self-paced version is coming.'
+  const aiDisclosure = 'Leon writes and checks every lesson. The lessons are narrated with an AI voice so he can make more of them and keep them current. Your questions and reviews always come from Leon and the CSG team.'
+
   for (const [route, html] of pages) {
     const doc = new JSDOM(html).window.document
-    const publicCopy = [doc.title, doc.querySelector('main').textContent, ...Array.from(doc.querySelectorAll('meta[content]'), (tag) => tag.getAttribute('content'))].join(' ')
-    assert.doesNotMatch(publicCopy, /early 2027|Guam.s first|100% completion|Python Automation|SQL and Data Basics|Ruby Fundamentals|JavaScript Fundamentals|AI Engineering with Python|Agent Workflows for Developers/i, route)
+    const mainText = doc.querySelector('main').textContent
+    const publicCopy = [doc.title, mainText, ...Array.from(doc.querySelectorAll('meta[content]'), (tag) => tag.getAttribute('content'))].join(' ')
+
+    assert.doesNotMatch(
+      publicCopy,
+      /early 2027|January 2027|April 2027|Guam.s first|100% completion|Python Automation|SQL and Data Basics|Ruby Fundamentals|JavaScript Fundamentals|AI Engineering with Python|Agent Workflows for Developers|Who teaches|98 distinct|98 attendees|wonderful seminar/i,
+      route,
+    )
+    assert.doesNotMatch(publicCopy, /\$149|\$199|\$249|\$299|\$350|\$575|\$600|\$750|\$925|\$1,500/, route)
+
     if (route !== '/curriculum') assert.doesNotMatch(publicCopy, /Rails APIs/i, route)
     if (route === '/programs') {
       assert.match(publicCopy, /Bootcamp Archive/i)
@@ -55,6 +81,7 @@ test('published routes agree on Python availability and keep historical tuition 
     } else {
       assert.doesNotMatch(publicCopy, /\$7,500/, route)
     }
+
     if (['/', '/courses', '/courses/python-fundamentals', '/faq'].includes(route)) {
       assert.ok(publicCopy.includes(status), `missing Python status: ${route}`)
     }
@@ -63,23 +90,44 @@ test('published routes agree on Python availability and keep historical tuition 
       assert.ok(Array.from(hero.querySelectorAll('a')).some((a) => a.textContent.trim() === 'Get Python updates'), route)
       assert.equal(hero.querySelector('a[href="/programs"]'), null, route)
     }
+
+    // AI-voice disclosure appears ONLY on the Python Fundamentals course page.
+    if (route === '/courses/python-fundamentals') {
+      assert.ok(mainText.includes('How this course is made'), 'Python page missing "How this course is made" heading')
+      assert.ok(mainText.includes(aiDisclosure), 'Python page missing exact AI-voice disclosure')
+    } else {
+      assert.doesNotMatch(mainText, /narrated with an AI voice/i, `${route}: AI-voice disclosure must appear only on Python Fundamentals`)
+    }
   }
 
   const doc = new JSDOM(pages.get('/')).window.document
   const schema = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)
-  assert.deepEqual(schema.hasOfferCatalog.itemListElement.map(({ name, description }) => ({ name, description })), [
-    { name: 'Python Fundamentals', description: status },
+  assert.deepEqual(schema.hasOfferCatalog.itemListElement.map(({ name }) => name), [
+    'Python Fundamentals',
+    'AI for Everyone',
+    'Advanced AI',
   ])
+  assert.equal(schema.hasOfferCatalog.itemListElement[0].description, status)
   assert.equal(schema.address.addressRegion, 'GU')
   assert.equal(schema.telephone, '+1-671-483-0219')
   assert.equal(schema.areaServed, 'Guam')
 })
 
-test('CSG Learn naming is consistent and the header identifies Student Login', () => {
+test('CSG Learn naming is consistent and header nav matches the approved menu', () => {
   const projectsText = new JSDOM(pages.get('/projects')).window.document.querySelector('main').textContent
   assert.doesNotMatch(projectsText, /CSG Learning Hub/)
   assert.match(projectsText, /CSG Learn/)
   const homeDoc = new JSDOM(pages.get('/')).window.document
+  const headerLinks = Array.from(homeDoc.querySelectorAll('header nav a')).map((a) => a.textContent.trim())
+  assert.deepEqual(headerLinks, [
+    'Code School of Guam',
+    'Courses',
+    'Student Work',
+    'About',
+    'For Teams',
+    'Student Login',
+    'Get Python updates',
+  ])
   assert.equal(homeDoc.querySelector('header a[href="https://learn.codeschoolofguam.com/"]')?.textContent.trim(), 'Student Login')
   assert.ok(homeDoc.querySelector('footer a[href="https://learn.codeschoolofguam.com/"]'), 'missing CSG Learn link in footer')
 })
@@ -95,7 +143,6 @@ test('/faq emits FAQPage structured data and /flappy-bird has clean single-chrom
   assert.equal(flappyDoc.querySelectorAll('header').length, 1)
   assert.equal(flappyDoc.querySelectorAll('footer').length, 1)
   assert.doesNotMatch(flappyDoc.body.textContent, /2025 Code School/)
-  // Heading levels inside main must not skip from h1 directly to h3.
   const headings = Array.from(flappyDoc.querySelectorAll('main h1, main h2, main h3, main h4')).map((el) => Number(el.tagName[1]))
   assert.equal(headings[0], 1)
   for (let i = 1; i < headings.length; i++) {
@@ -154,7 +201,7 @@ test('built CSS resolves every form <select> to an explicit >= 48px height for W
     return null
   }
 
-  for (const route of ['/interest', '/courses/python-fundamentals', '/partners']) {
+  for (const route of ['/courses', '/courses/python-fundamentals', '/courses/ai-for-everyone', '/courses/advanced-ai', '/for-teams', '/interest']) {
     const doc = new JSDOM(pages.get(route)).window.document
     const selects = Array.from(doc.querySelectorAll('select'))
     assert.ok(selects.length > 0, `${route}: expected select fields`)
@@ -165,27 +212,34 @@ test('built CSS resolves every form <select> to an explicit >= 48px height for W
   }
 })
 
-test('/policies permanently redirects to the FAQ tuition and policies section', () => {
+test('/policies and /partners permanently redirect to their canonical destinations', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join('.next', 'routes-manifest.json'), 'utf8'))
-  const redirect = manifest.redirects.find((entry) => entry.source === '/policies')
-  assert.ok(redirect, 'missing /policies redirect')
-  assert.equal(redirect.statusCode, 301)
-  const destination = new URL(redirect.destination, 'https://codeschoolofguam.com')
+
+  const policiesRedirect = manifest.redirects.find((entry) => entry.source === '/policies')
+  assert.ok(policiesRedirect, 'missing /policies redirect')
+  assert.equal(policiesRedirect.statusCode, 301)
+  const destination = new URL(policiesRedirect.destination, 'https://codeschoolofguam.com')
   assert.equal(destination.pathname, '/faq')
   const faq = new JSDOM(pages.get('/faq')).window.document
   const section = faq.getElementById(destination.hash.slice(1))
-  assert.ok(section, `missing anchor ${redirect.destination}`)
+  assert.ok(section, `missing anchor ${policiesRedirect.destination}`)
   assert.match(section.textContent, /Tuition and policies/)
   assert.match(section.textContent, /What did the March 2026 bootcamp cost\?/)
-  assert.doesNotMatch(faq.querySelector('main').textContent, /Why is the tuition set/)
+
+  const partnersRedirect = manifest.redirects.find((entry) => entry.source === '/partners')
+  assert.ok(partnersRedirect, 'missing /partners redirect')
+  assert.equal(partnersRedirect.statusCode, 301)
+  assert.equal(partnersRedirect.destination, '/for-teams')
 })
 
 test('each interest form is introduced by a heading that names its offer', () => {
   const expectations = [
-    ['/courses', 'focused-courses-interest', /Python Fundamentals updates/i],
+    ['/courses', 'focused-courses-interest', /Get course updates/i],
     ['/courses/python-fundamentals', 'python-fundamentals-interest', /Python Fundamentals updates/],
+    ['/courses/ai-for-everyone', 'focused-courses-interest', /Get course updates/i],
+    ['/courses/advanced-ai', 'focused-courses-interest', /Get course updates/i],
     ['/interest', 'next-cohort-interest', /full bootcamp updates/i],
-    ['/partners', 'partner-inquiry', /partner conversation/i],
+    ['/for-teams', 'partner-inquiry', /Tell us what your team needs/i],
   ]
   for (const [route, formName, heading] of expectations) {
     const doc = new JSDOM(pages.get(route)).window.document
@@ -208,23 +262,27 @@ test('the /courses hero offers a course-updates action that is visible on phones
   assert.ok(doc.getElementById('course-interest'))
 })
 
-test('the homepage keeps reviewed claims, real media, and no concept-review aids', () => {
+test('the homepage keeps reviewed claims, real media, updated hero promise, and no testimonials', () => {
   const doc = new JSDOM(pages.get('/')).window.document
   const main = doc.querySelector('main')
   const text = main.textContent
-  // Graduate teaching line must stay consistent with the chatbot's reviewed knowledge.
+
+  assert.match(text, /Learn practical coding and AI from Guam engineers/i)
+  assert.match(text, /Write your first useful Python program\./i)
+  assert.match(text, /No experience, nothing to install/i)
+  assert.match(text, /change one number and press Run/i)
+
   const about = fs.readFileSync(path.join('data/knowledge/about.md'), 'utf8')
   assert.match(about, /Audreana Crane is a CSG graduate who teaches introductory coding at Father Dueñas Memorial School/)
   assert.match(text, /Audreana, a Cohort 1 graduate, now teaches a beginner version of the course at Father Dueñas Memorial School\./)
-  // Static stats match /projects (6 + 5 graduates across two 2025 cohorts).
+
   const projects = new JSDOM(pages.get('/projects')).window.document.querySelector('main').textContent
   assert.match(projects, /11 graduates across Cohorts 1 and 2/)
   for (const stat of ['11', '2']) assert.ok(Array.from(main.querySelectorAll('.home-stats dd')).some((dd) => dd.textContent === stat), `missing stat ${stat}`)
   assert.doesNotMatch(text, /100%|everyone who started/i)
   assert.equal(main.querySelector('#stories, blockquote, .home-qcard'), null)
-  // Review aids from the concept mockup are not shipped.
   assert.doesNotMatch(text, /Concept|Motion on|Notes on|mockup/i)
-  // The clip is muted, inline, metadata-preloaded with underlying poster image, and its media exists.
+
   const video = main.querySelector('video')
   assert.ok(video, 'missing capstone clip')
   assert.ok(video.hasAttribute('loop') && video.hasAttribute('playsinline'))
@@ -237,24 +295,35 @@ test('the homepage keeps reviewed claims, real media, and no concept-review aids
   for (const src of [posterAsset, video.querySelector('source').getAttribute('src')]) {
     assert.ok(fs.existsSync(path.join('public', src)), `missing media ${src}`)
   }
-  // Every image has alt text; photos of people are described, decorative avatars are empty.
+
   for (const img of main.querySelectorAll('img')) assert.ok(img.hasAttribute('alt'), `image without alt: ${img.getAttribute('src')}`)
-  // Each section the header or CTAs link to exists.
-  for (const id of ['path', 'work', 'teaching', 'partners', 'start']) assert.ok(doc.getElementById(id), `missing #${id}`)
-  // On-demand Python Web Worker exists in public/workers/.
+  for (const id of ['courses', 'path', 'work', 'teaching', 'partners', 'home-faq', 'start']) assert.ok(doc.getElementById(id), `missing #${id}`)
   assert.ok(fs.existsSync(path.join('public', 'workers', 'python-runner.js')), 'missing public/workers/python-runner.js')
 })
 
-test('/partners and /projects ship verified Guam proof and named graduate capstones', () => {
-  const partnersDoc = new JSDOM(pages.get('/partners')).window.document
-  const partnersMain = partnersDoc.querySelector('main')
-  const partnersText = partnersMain.textContent
-  for (const proof of ['University of Guam', 'Audreana Crane', 'Father Dueñas', 'Alanna Cruz', 'DMR', 'Shimizu Technology', '11 graduates', 'CSG Learn tracks Cohort 3 onward', 'September 2026']) {
-    assert.ok(partnersText.includes(proof), `/partners missing verified proof: ${proof}`)
+test('/for-teams and /projects ship verified Guam proof and named graduate capstones', () => {
+  const teamsDoc = new JSDOM(pages.get('/for-teams')).window.document
+  const teamsMain = teamsDoc.querySelector('main')
+  const teamsText = teamsMain.textContent
+  for (const proof of [
+    'University of Guam',
+    'Intro to AI for Staff Productivity',
+    'July 9–10, 2025',
+    'Tell us what your team needs',
+    'By inquiry',
+    'Audreana Crane',
+    'Father Dueñas',
+    'Alanna Cruz',
+    'DMR',
+    'Shimizu Technology',
+    '11 graduates',
+    'CSG Learn tracks Cohort 3 onward',
+    'September 2026',
+  ]) {
+    assert.ok(teamsText.includes(proof), `/for-teams missing verified proof: ${proof}`)
   }
-  assert.doesNotMatch(partnersText, /sponsored seats|1–2 business days|direct introductions/i)
-  // Never ship Father Dueñas student photos.
-  for (const img of partnersMain.querySelectorAll('img')) {
+  assert.doesNotMatch(teamsText, /sponsored seats|1–2 business days|direct introductions/i)
+  for (const img of teamsMain.querySelectorAll('img')) {
     assert.doesNotMatch(img.getAttribute('src') || '', /fd|father-duenas/i)
     assert.doesNotMatch(img.getAttribute('alt') || '', /father dueñas|fd students/i)
   }
@@ -273,7 +342,6 @@ test('/partners and /projects ship verified Guam proof and named graduate capsto
     assert.ok(projectLinks.includes(href), `/projects missing timestamp link ${href}`)
   }
 
-  // Server-rendered /courses/python-fundamentals Hafa Code link must encode the real Python sample (not a client proxy).
   const pyDoc = new JSDOM(pages.get('/courses/python-fundamentals')).window.document
   const hafaLink = Array.from(pyDoc.querySelectorAll('a')).find((a) => /Open in Hafa Code/i.test(a.textContent || ''))
   assert.ok(hafaLink, '/courses/python-fundamentals missing Open in Hafa Code link')
