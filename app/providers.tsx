@@ -19,6 +19,7 @@ const ALLOWED_PAGEVIEW_PARAMS = new Set([
 const URL_PROPERTY_KEYS = [
   '$current_url',
   '$session_entry_url',
+  '$session_entry_referrer',
   '$referrer',
   '$initial_current_url',
   '$initial_referrer',
@@ -34,6 +35,10 @@ export function sanitizeAnalyticsUrl(rawUrl: string): string {
   }
   if (trimmed.startsWith('#')) {
     return ''
+  }
+  // PostHog records direct traffic as the literal sentinel "$direct".
+  if (trimmed === '$direct') {
+    return trimmed
   }
 
   const isRelative = trimmed.startsWith('/') && !trimmed.startsWith('//')

@@ -103,4 +103,25 @@ describe('PostHogProvider', () => {
     )
     expect(maskReplayAttribute('class', 'home-pill-ext')).toBe('home-pill-ext')
   })
+
+  it('strips query strings from referrer fields and keeps the $direct sentinel', async () => {
+    const { sanitizePostHogEvent } = await import('@/app/providers')
+    const event = {
+      event: '$pageview',
+      properties: {
+        $referrer: 'https://codeschoolofguam.com/courses?email=secret@example.com&course=python',
+        $session_entry_referrer: 'https://codeschoolofguam.com/courses?email=secret@example.com',
+      },
+    } as unknown as CaptureResult
+    const cleaned = sanitizePostHogEvent(event)
+    expect(cleaned?.properties.$referrer).toBe('https://codeschoolofguam.com/courses?course=python')
+    expect(cleaned?.properties.$session_entry_referrer).toBe('https://codeschoolofguam.com/courses')
+
+    const direct = sanitizePostHogEvent({
+      event: '$pageview',
+      properties: { $referrer: '$direct', $session_entry_referrer: '$direct' },
+    } as unknown as CaptureResult)
+    expect(direct?.properties.$referrer).toBe('$direct')
+    expect(direct?.properties.$session_entry_referrer).toBe('$direct')
+  })
 })

@@ -88,7 +88,8 @@ const productionExamples = [
     type: "Shimizu client system",
     description: "An event ordering and fulfillment platform that handled 850+ VIP orders with 100% fulfillment during a concert launch.",
     image: "/images/hafaloha-hero.webp",
-    href: "https://shimizu-technology.com/work/",
+    href: "https://shimizu-technology.com/work/hafaloha-orders/",
+    linkLabel: "Read the case study",
     surface: "bg-slate-100",
   },
 ]
@@ -298,7 +299,7 @@ export default function ProjectsPage() {
                     rel="noopener noreferrer"
                     className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-ruby-700 underline underline-offset-4"
                   >
-                    Visit the product <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    {project.linkLabel ?? "Visit the product"} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </a>
                 </div>
               </article>

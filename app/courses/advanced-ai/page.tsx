@@ -153,7 +153,7 @@ export default function AdvancedAiPage() {
               Hear when Advanced AI opens.
             </h2>
             <p className="mt-4 max-w-lg leading-7 text-slate-300">
-              Advanced AI is preselected below. Share your preferred live schedule in Guam time and the kind of recurring work you&apos;d like to streamline.
+              Advanced AI is preselected below. Share your preferred live schedule in Guam time.
             </p>
             <p className="mt-4 text-sm leading-6 text-slate-300">
               Bringing a whole workplace team?{" "}
