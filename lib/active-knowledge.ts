@@ -1,25 +1,25 @@
 // Only reviewed, current sources are eligible for new chatbot embeddings.
 // Bump this immutable version whenever a source changes. The embedding script
 // refuses to overwrite a published version.
-export const ACTIVE_KNOWLEDGE_VERSION = '2026-11-website-redesign-v2';
+export const ACTIVE_KNOWLEDGE_VERSION = '2027-01-course-launch-v1';
 // SHA-256 of each listed filename, NUL, file bytes, NUL in list order.
 // Recompute and change this with every reviewed source update. The upload script
 // refuses a mismatched bundle; different revisions cannot publish one manifest.
-export const ACTIVE_KNOWLEDGE_SOURCE_SHA256 = '68b4366b84a5a3df39a72f0750c866a385677c715296174e910ab089b2d161ac';
+export const ACTIVE_KNOWLEDGE_SOURCE_SHA256 = '7924b9e6097602aa40c85f0b19f05d6a5714c8887c4824ba0d0236aef78d1134';
 export const ACTIVE_KNOWLEDGE_MANIFEST_ID = `${ACTIVE_KNOWLEDGE_VERSION}::${ACTIVE_KNOWLEDGE_SOURCE_SHA256}::manifest`;
 
 export const ACTIVE_KNOWLEDGE_FILES = [
   'about.md',
-  'current-offers-2026-09.md',
+  'current-offers-2027-01.md',
 ] as const;
 
 // Keep the public chatbot useful while a new version of the index is populated.
 // This contains only reviewed current facts; older policy files are not a fallback.
 export const ACTIVE_KNOWLEDGE_FALLBACK = `Code School of Guam was founded by Leon Shimizu in 2024 to teach practical coding and AI from Guam engineers. Lessons and feedback live in CSG Learn (https://learn.codeschoolofguam.com/), browser coding runs in Hafa Code (https://code.shimizu-technology.com/), and real review comes from Leon and the CSG team.
-Three courses share one interest list at https://codeschoolofguam.com/courses#course-interest (public enrollment is closed; no prices or dates announced yet; joining does not reserve a seat):
-- Python Fundamentals: starts with a small invitation-only group for adults, with a self-paced version coming. No experience or software install required. Learners build and explain an expense-and-budget program in Hafa Code. Recorded lessons come in 6–8 minute parts (12 minutes at most) with captions and adjustable speed. Leon writes and checks every lesson; the recorded Python lessons are narrated with an AI voice, and questions and reviews always come from Leon and the CSG team. Updates: https://codeschoolofguam.com/courses/python-fundamentals#interest.
-- AI for Everyone: short live classes for adults, older adults, teachers, and kids (only through schools or community hosts with guardian consent). Always taught live in Leon's own voice. Hands-on: try it, catch it being wrong, check it against a real source, and learn what to keep private. Details: https://codeschoolofguam.com/courses/ai-for-everyone.
-- Advanced AI: 4 live labs taught by Leon on camera showing how he actually works with AI tools like T3, Codex, and Claude to automate repeat work with logs and human review. Details: https://codeschoolofguam.com/courses/advanced-ai.
+All three January 2027 courses share one interest list at https://codeschoolofguam.com/courses#course-interest. Dates are planned Guam dates, and learners choose when to start once a course opens. Public enrollment is closed. Joining the list does not reserve a seat.
+- Python Fundamentals is self-paced for adults new to coding. Planned opening: Saturday, January 16, 2027 (Guam time). The one-time adult price is $229, including one written review of the completed project. Learners work through 12 short captioned videos, practice in Hafa Code and build and test an expense report. Leon writes and checks every lesson. The recorded Python lessons are narrated with an AI voice. Questions and reviews come from Leon and the CSG team. Details: https://codeschoolofguam.com/courses/python-fundamentals. Updates: https://codeschoolofguam.com/courses?course=python#course-interest.
+- AI for Everyone is a self-paced course for adults new to AI, including older adults. Planned opening: Saturday, January 23, 2027 (Guam time). The $59 adult course has six captioned videos with Leon on camera, printable cards and one written response to a completed fact-check card. Learners practice an everyday task, verify a claim against two sources and practice responding to scams. Teachers and senior-center organizers can ask about separate options through https://codeschoolofguam.com/for-teams. Details: https://codeschoolofguam.com/courses/ai-for-everyone. Updates: https://codeschoolofguam.com/courses?course=ai-for-everyone#course-interest.
+- Advanced AI is a planned self-paced course for working adults who already use chat AI. Planned opening: Saturday, January 30, 2027 (Guam time). Turn a repeating task into a workflow with clear instructions and a human review step. Details coming. Updates: https://codeschoolofguam.com/courses?course=advanced-ai#course-interest.
 For Teams: In July 2025, Leon led two introductory AI workshops ("Intro to AI for Staff Productivity", July 9–10, 2025) for University of Guam staff. Workplace AI sessions, AI for Teachers PD, and Parent & guardian nights are scoped and quoted by inquiry at https://codeschoolofguam.com/for-teams. Hosted older-adult or supervised youth sessions are scoped separately by inquiry.
 The March 2026 full bootcamp began March 2 and is closed to new students. Enrolled students continue on individual completion or restart schedules. The historical tuition and curriculum are in the bootcamp archive at https://codeschoolofguam.com/programs. CSG has not announced another cohort.
 Alanna Cruz is a CSG graduate who now works at DMR. Audreana Crane is a CSG graduate who teaches introductory coding at Father Dueñas Memorial School.

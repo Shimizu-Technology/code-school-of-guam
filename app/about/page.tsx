@@ -91,7 +91,7 @@ export default function AboutPage() {
 
       <section className="bg-ruby-700 py-16 text-white">
         <div className="container mx-auto flex flex-col gap-7 px-4 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
-          <div><p className="csg-label text-ruby-100">Find your path</p><h2 className="mt-3 max-w-2xl font-serif text-4xl font-semibold md:text-5xl">Learn practical coding and AI from Guam engineers.</h2><p className="mt-4 max-w-2xl text-ruby-100">Join the interest list for Python Fundamentals, AI for Everyone, or Advanced AI — or reach out for a school or team workshop.</p></div>
+          <div><p className="csg-label text-ruby-100">Find your path</p><h2 className="mt-3 max-w-2xl font-serif text-4xl font-semibold md:text-5xl">Learn practical coding and AI from Guam engineers.</h2><p className="mt-4 max-w-2xl text-ruby-100">Join the interest list for our January self-paced courses, or reach out for a school or team workshop.</p></div>
           <div className="flex flex-wrap gap-3">
             <Link href="/courses" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-white px-6 py-3 font-semibold text-ruby-800">Explore courses <ArrowRight className="h-4 w-4" /></Link>
             <Link href="/for-teams" className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/60 px-6 py-3 font-semibold text-white hover:bg-white/10">For Teams</Link>

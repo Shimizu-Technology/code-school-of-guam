@@ -109,6 +109,7 @@ for (const [mode, formName, ariaLabel, expectedRequired] of unifiedModes) {
       expect(select.className).toContain('text-base')
     }
     const consent = form.querySelector<HTMLInputElement>('[name="update_consent"]')!
+    expect(consent.checked).toBe(false)
     expect(consent.className).toContain('shrink-0')
     expect(consent.className).toContain('h-5')
     expect(consent.className).toContain('w-5')
@@ -120,7 +121,7 @@ for (const [mode, formName, ariaLabel, expectedRequired] of unifiedModes) {
     } else {
       fireEvent.change(form.querySelector('[name="name"]')!, { target: { value: 'Guam Learner' } })
     }
-    fireEvent.change(form.querySelector('[name="email"]')!, { target: { value: 'learner@example.invalid' } })
+    fireEvent.change(form.querySelector('[name="email"]')!, { target: { value: 'Learner@Example.Invalid' } })
     fireEvent.click(form.querySelector('[name="update_consent"]')!)
     expect(form.checkValidity()).toBe(true)
     fireEvent.submit(form)
@@ -130,7 +131,8 @@ for (const [mode, formName, ariaLabel, expectedRequired] of unifiedModes) {
     const body = new URLSearchParams(String(options.body))
     expect(body.get('form-name')).toBe(formName)
     if (mode === 'course') {
-      expect(body.get('first_choice')).toBe('Python Fundamentals')
+      expect([...body.keys()].sort()).toEqual(['ai_audience', 'audience_role', 'bot-field', 'consent_timestamp', 'courses', 'email', 'form-name', 'update_consent'])
+      expect(body.get('email')).toBe('learner@example.invalid')
       expect(body.get('courses')).toBe('Python Fundamentals')
       expect(body.get('audience_role')).toBe('Myself (18 or older)')
       expect(body.get('consent_timestamp')).toMatch(/^\d{4}-\d{2}-\d{2}T/)
@@ -190,14 +192,15 @@ test('UnifiedInquiryForm preserves typed Name and Email when switching chips, an
   const emailInput = () => container.querySelector<HTMLInputElement>('input[name="email"]')!
   const consentBox = () => container.querySelector<HTMLInputElement>('input[name="update_consent"]')!
 
-  fireEvent.change(nameInput(), { target: { value: 'Maria Santos' } })
+  expect(nameInput()).toBeNull()
   fireEvent.change(emailInput(), { target: { value: 'maria@example.invalid' } })
   fireEvent.click(consentBox())
   expect(consentBox().checked).toBe(true)
 
   fireEvent.click(screen.getByRole('button', { name: 'School or team workshop' }))
   expect(screen.getByRole('form', { name: 'Team and school workshop inquiry form' }).getAttribute('name')).toBe('partner-inquiry')
-  expect(nameInput().value).toBe('Maria Santos')
+  expect(nameInput().value).toBe('')
+  fireEvent.change(nameInput(), { target: { value: 'Maria Santos' } })
   expect(emailInput().value).toBe('maria@example.invalid')
   expect(consentBox().checked).toBe(false)
 
@@ -248,7 +251,7 @@ test('UnifiedInquiryForm disables topic chips mid-submit and shows success for t
 
   finish({ ok: true })
   await waitFor(() => expect(screen.getByRole('status')).toBeTruthy())
-  expect(screen.getByRole('status').textContent).toContain("You're on the list.")
+  expect(screen.getByRole('status').textContent).toContain("You’re on the list.")
 })
 
 test('UnifiedInquiryForm bootcamp mode collects availability without suggesting a start date', () => {
@@ -256,4 +259,22 @@ test('UnifiedInquiryForm bootcamp mode collects availability without suggesting 
   expect(container.textContent).toContain('dates, schedule, and tuition have not been announced')
   expect(container.textContent).not.toMatch(/January|February|2027/)
   expect(Array.from(container.querySelectorAll('select[name="preferred_timing"] option')).map((option) => option.textContent)).toEqual(['Select a preference', 'Weekday daytime', 'Weekday evenings', 'Weekends', "I'm flexible"])
+})
+
+test('a new preselection after success opens a fresh course form with consent cleared', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }))
+  mockSearch = 'course=python'
+  const { rerender } = render(<UnifiedInquiryForm readQueryCourse />)
+  const form = screen.getByRole('form', { name: 'Course interest list' })
+  fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
+  fireEvent.change(form.querySelector('[name="email"]')!, { target: { value: 'learner@example.invalid' } })
+  fireEvent.click(form.querySelector('[name="update_consent"]')!)
+  fireEvent.submit(form)
+  await waitFor(() => expect(screen.getByRole('status')).toBeTruthy())
+
+  mockSearch = 'course=advanced-ai'
+  rerender(<UnifiedInquiryForm readQueryCourse />)
+  expect(screen.queryByRole('status')).toBeNull()
+  expect((screen.getByLabelText('Advanced AI') as HTMLInputElement).checked).toBe(true)
+  expect((screen.getByRole('button', { name: 'Join the interest list' }) as HTMLButtonElement).disabled).toBe(true)
 })

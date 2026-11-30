@@ -3,6 +3,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, Code2, Cpu, Sparkles } from "lucide-react"
 import "./home.css"
+import { COURSE_LAUNCH } from "@/lib/course-launch"
 import { buildSocialMetadata } from "@/lib/metadata"
 import { HeroEditor } from "@/components/home/hero-editor"
 import { PythonCodeStatic } from "@/components/home/python-code-static"
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   ...buildSocialMetadata({
     title: "Code School of Guam — Practical Coding & AI Courses",
-    description: `${SITE_PROMISE} ${PYTHON_STATUS}`,
+    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings in January 2027.`,
     url: "https://codeschoolofguam.com",
   }),
 }
@@ -37,39 +38,9 @@ const HEADLINE_ACCENT_WORDS = ["learns", "to"]
 const STATS = [["11", "graduates"], ["2", "cohorts"]] as const
 
 const COURSES = [
-  {
-    icon: Code2,
-    badge: "Invitation-only group first · Self-paced coming",
-    title: "Python Fundamentals",
-    summary:
-      "New to coding? Write Python in your browser and build a program that adds up expenses, groups them by category, and checks them against a budget.",
-    detail:
-      "Recorded in 6–8 minute parts (12 minutes at most) with captions, adjustable speed, practice checkpoints, and feedback.",
-    href: "/courses/python-fundamentals",
-    cta: "See Python Fundamentals",
-  },
-  {
-    icon: Sparkles,
-    badge: "Short live classes · Interest list open",
-    title: "AI for Everyone",
-    summary:
-      "Learn how AI works in plain language. Hands-on: try an everyday task, catch it being wrong, check it against a real source, and learn what to keep private.",
-    detail:
-      "For adults, older adults, teachers, and kids (only through schools or community hosts). Always taught live in Leon's own voice.",
-    href: "/courses/ai-for-everyone",
-    cta: "See AI for Everyone",
-  },
-  {
-    icon: Cpu,
-    badge: "4 live labs · Interest list open",
-    title: "Advanced AI",
-    summary:
-      "Already use AI at work? Four live labs on how Leon actually works with AI — giving tools a clear brief, automating repeat work, and reviewing background jobs.",
-    detail:
-      "Leon on camera in Guam time, with hands-on checkpoints and workflow feedback.",
-    href: "/courses/advanced-ai",
-    cta: "See Advanced AI",
-  },
+  { ...COURSE_LAUNCH.python, icon: Code2 },
+  { ...COURSE_LAUNCH["ai-for-everyone"], icon: Sparkles },
+  { ...COURSE_LAUNCH["advanced-ai"], icon: Cpu },
 ] as const
 
 const PHOTOS = [
@@ -109,11 +80,11 @@ const QUICK_FAQS = [
   },
   {
     q: "Can I enroll right now?",
-    a: `${PYTHON_STATUS} All three courses share one interest list while dates and formats are finalized — no checkout or prices are live yet.`,
+    a: "Public enrollment is closed. Join the interest list for dates and enrollment updates.",
   },
   {
     q: "How are lessons structured?",
-    a: "Recorded coding lessons come in 6–8 minute parts (12 minutes at most) with captions and adjustable speed. Every course includes practice checkpoints and real feedback.",
+    a: "Recorded coding lessons come in 6–8 minute parts (12 minutes at most) with captions and adjustable speed. Python includes one written project review. AI for Everyone includes a written reply to your fact-check card.",
   },
   {
     q: "Can my school or company book a workshop?",
@@ -192,7 +163,7 @@ export default function HomePage() {
         <div className="border-t border-[#ded7c9]">
           <div className="container mx-auto flex flex-wrap gap-x-6 gap-y-1 px-4 py-4 text-sm leading-6 text-slate-600 sm:px-8">
             <strong className="text-ruby-800">Current status</strong>
-            <span>{PYTHON_STATUS}</span>
+            <span>Python Fundamentals · {PYTHON_STATUS}</span>
           </div>
         </div>
       </section>
@@ -203,12 +174,12 @@ export default function HomePage() {
             <div>
               <p className="csg-label text-ruby-700">Courses</p>
               <h2 id="home-courses-title" className="home-h2" data-reveal>
-                Learn AI and Python with Code School of Guam.
+                Learn Python and AI with Code School of Guam.
               </h2>
             </div>
             <div data-reveal>
               <p className="text-lg leading-8 text-slate-600">
-                Start with a practical task and build from there. All three courses share one interest list while dates and formats are finalized — public enrollment is closed for now.
+                Start with a practical task and build from there. These three self-paced courses are planned for January 2027. Join the interest list for updates on the courses you choose.
               </p>
               <Link href={COURSE_INTEREST_HREF} className="mt-3 inline-flex min-h-11 items-center gap-2 font-bold text-ruby-800 underline underline-offset-4">
                 Join the interest list <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -217,26 +188,28 @@ export default function HomePage() {
           </div>
 
           <div className="mt-12 grid gap-6 lg:grid-cols-3">
-            {COURSES.map(({ icon: Icon, badge, title, summary, detail, href, cta }) => (
+            {COURSES.map(({ icon: Icon, format, title, opening, offer, audience, summary, href, interestHref, updateLabel }) => (
               <article
                 key={title}
                 className="flex flex-col rounded-2xl border border-[#ded7c9] bg-[#faf7f0] p-7"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="rounded-full bg-[#f7eeeb] px-3 py-1 text-xs font-bold text-ruby-800">
-                    {badge}
+                    {format}
                   </span>
                   <Icon className="h-5 w-5 shrink-0 text-ruby-700" aria-hidden="true" />
                 </div>
                 <h3 className="mt-5 font-serif text-3xl font-medium text-slate-950">{title}</h3>
+                <p className="mt-2 text-sm font-semibold leading-6 text-slate-800">{opening} (Guam time)<br />{offer}</p>
                 <p className="mt-3 text-sm leading-6 text-slate-700">{summary}</p>
-                <p className="mt-3 text-xs leading-5 text-slate-600">{detail}</p>
+                <p className="mt-3 text-sm leading-6 text-slate-600">{audience}</p>
                 <Link
-                  href={href}
+                  href={interestHref}
                   className="mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-sm font-bold text-ruby-800 underline underline-offset-4 hover:text-ruby-700"
                 >
-                  {cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  {updateLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
+                <Link href={href} className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-700 underline underline-offset-4">See {title}</Link>
               </article>
             ))}
           </div>
@@ -388,7 +361,7 @@ export default function HomePage() {
           <p className="csg-label text-ruby-200">Next step</p>
           <WeightedHeading id="home-cta-title" text="Start with one useful skill." />
           <p className="mt-6 max-w-[40rem] text-[17px] leading-7 text-slate-300">
-            Join the course interest list for Python Fundamentals, AI for Everyone, or Advanced AI. We&apos;ll email you when dates or enrollment open.
+            Join the course interest list for Python Fundamentals, AI for Everyone, or Advanced AI. We&apos;ll email you dates and enrollment updates for the courses you pick.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href={PYTHON_UPDATES_HREF} className="csg-button home-arrow">

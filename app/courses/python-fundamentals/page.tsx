@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowDown, ArrowRight, ArrowUpRight, Captions, Check, Clock3, Code2, PlayCircle, Users } from "lucide-react"
-import { UnifiedInquiryForm } from "@/components/unified-inquiry-form"
+import { ArrowDown, ArrowRight, ArrowUpRight, Captions, Check, Clock3, Code2, PlayCircle } from "lucide-react"
+import { COURSE_LAUNCH, courseDescription } from "@/lib/course-launch"
 import { DEFAULT_PYTHON_CODE, HERO_STARTER_KEY } from "@/lib/python-sample"
 import { buildHafaCodePythonUrl } from "@/lib/hafa-code-link"
 import { buildSocialMetadata } from "@/lib/metadata"
@@ -11,7 +11,6 @@ import {
   LESSON_FORMAT_SUMMARY,
   PYTHON_AI_VOICE_DISCLOSURE,
   PYTHON_STATUS,
-  PYTHON_UPDATES_LABEL,
 } from "@/lib/python-offer"
 
 const HAFA_CODE_EXPENSE_URL = buildHafaCodePythonUrl(DEFAULT_PYTHON_CODE, {
@@ -20,13 +19,15 @@ const HAFA_CODE_EXPENSE_URL = buildHafaCodePythonUrl(DEFAULT_PYTHON_CODE, {
   starterKey: HERO_STARTER_KEY,
 })
 
+const course = COURSE_LAUNCH.python
+
 export const metadata: Metadata = {
   title: "Python Fundamentals Course",
-  description: PYTHON_STATUS,
+  description: courseDescription(course),
   alternates: { canonical: "/courses/python-fundamentals" },
   ...buildSocialMetadata({
     title: "Python Fundamentals | Code School of Guam",
-    description: PYTHON_STATUS,
+    description: courseDescription(course),
     url: "/courses/python-fundamentals",
   }),
 }
@@ -63,17 +64,18 @@ export default function PythonFundamentalsPage() {
               Write your first useful Python program.
             </h1>
             <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-600">
-              No experience, nothing to install. Write Python in your browser and build an expense-and-budget program you can explain yourself.
+              {course.audience}. {course.summary}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#interest" className="csg-button">
-                {PYTHON_UPDATES_LABEL} <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </a>
+            <p className="mt-5 text-sm font-semibold leading-6 text-slate-800">{course.opening} (Guam time)<br />{course.offer}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href={course.interestHref} className="csg-button">
+                {course.updateLabel} <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </Link>
               <a href="#course-map" className="csg-button-secondary">
                 See what you&apos;ll build <ArrowDown className="h-5 w-5" aria-hidden="true" />
               </a>
             </div>
-            <p className="mt-5 text-sm text-slate-600">{PYTHON_STATUS} Public enrollment is closed.</p>
+            <p className="mt-5 text-sm text-slate-600">Start at your own pace after opening. Public enrollment is closed.</p>
           </div>
           <div className="border border-white/15 bg-[#111c2c] p-5 shadow-[8px_8px_0_rgba(128,18,36,0.23)] sm:p-7 sm:shadow-[18px_18px_0_rgba(128,18,36,0.23)]" aria-label="Sample Python expense summary output">
             <div className="flex items-center justify-between border-b border-white/10 pb-4 text-xs text-slate-400">
@@ -130,7 +132,7 @@ export default function PythonFundamentalsPage() {
             <div>
               <p className="csg-label text-ruby-700">Course availability</p>
               <h2 id="study-options-title" className="mt-4 font-serif text-4xl font-semibold leading-tight text-slate-950 md:text-5xl">
-                A small invited group first, then self-paced.
+                Learn at your own pace.
               </h2>
             </div>
             <p className="max-w-prose leading-7 text-slate-700">
@@ -139,20 +141,12 @@ export default function PythonFundamentalsPage() {
           </div>
           <div className="mt-10 grid gap-px border border-slate-300 bg-slate-300 md:grid-cols-2">
             <article className="bg-white p-7 sm:p-9">
-              <Users className="h-7 w-7 text-ruby-700" aria-hidden="true" />
-              <p className="csg-label mt-5 text-ruby-700">First release</p>
-              <h3 className="mt-2 font-serif text-3xl font-semibold text-slate-950">Invitation-only group</h3>
-              <p className="mt-4 leading-7 text-slate-700">
-                Python Fundamentals starts with a small invitation-only group for adults so we can refine every exercise and checkpoint with real beginners.
-              </p>
+              <h3 className="font-serif text-3xl font-semibold text-slate-950">Study on your schedule</h3>
+              <p className="mt-4 leading-7 text-slate-700">Try three weeks at 3–5 hours a week. Work through 12 short captioned videos and exercises in CSG Learn, and write and run Python in Hafa Code.</p>
             </article>
             <article className="bg-[#fbfaf7] p-7 sm:p-9">
-              <PlayCircle className="h-7 w-7 text-ruby-700" aria-hidden="true" />
-              <p className="csg-label mt-5 text-ruby-700">Coming next</p>
-              <h3 className="mt-2 font-serif text-3xl font-semibold text-slate-950">Self-paced online</h3>
-              <p className="mt-4 leading-7 text-slate-700">
-                Work through the recorded lessons in CSG Learn on your own schedule, practice in Hafa Code, and submit your expense-and-budget project for review.
-              </p>
+              <h3 className="font-serif text-3xl font-semibold text-slate-950">Get one written project review</h3>
+              <p className="mt-4 leading-7 text-slate-700">Submit your complete expense report in CSG Learn during your support window. We’ll share access, support and refund terms before enrollment opens.</p>
             </article>
           </div>
         </div>
@@ -217,7 +211,7 @@ export default function PythonFundamentalsPage() {
               [Clock3, "6–8 minute parts (12 minutes at most)", LESSON_FORMAT_SUMMARY],
               [Captions, "Captions and adjustable playback speed", "Every recorded lesson includes word captions and speed controls so you can slow down or review any step."],
               [Code2, "Practice checkpoints in Hafa Code", "Try each new idea right in your browser before moving to the next part. Local setup and GitHub stay optional."],
-              [Check, "Feedback from Guam engineers", "Every course includes practice checkpoints and real review from Leon and the CSG team."],
+              [Check, "Feedback from Guam engineers", "Submit your completed project for one written review from Leon and the CSG team."],
             ].map(([Icon, title, detail]) => {
               const ItemIcon = Icon as typeof Clock3
               return (
@@ -251,24 +245,12 @@ export default function PythonFundamentalsPage() {
       </section>
 
       <section id="interest" className="csg-dark-band scroll-mt-24 py-16 md:py-24">
-        <div className="container mx-auto grid gap-8 px-4 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-          <div className="order-2 lg:order-1">
-            <p className="csg-label text-ruby-200">Course updates</p>
-            <h2 className="mt-3 font-serif text-4xl font-semibold leading-tight text-white md:text-5xl">
-              Hear when self-paced Python is ready.
-            </h2>
-            <p className="mt-4 max-w-lg leading-7 text-slate-300">
-              Join the list for news about the self-paced course. Signing up does not reserve a seat in the invitation-only group.
-            </p>
-            <ul className="mt-6 space-y-2.5 text-sm leading-6 text-slate-200">
-              <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" /> Complete beginners are welcome.</li>
-              <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" /> Python runs in your browser; nothing to install.</li>
-              <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" /> Separate from the closed full-stack bootcamp.</li>
-            </ul>
-          </div>
-          <div className="csg-light-surface order-1 border-t-4 border-ruby-600 bg-white p-6 text-slate-950 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.55)] sm:p-8 lg:order-2">
-            <UnifiedInquiryForm defaultMode="course" defaultCourses={["Python Fundamentals"]} />
-          </div>
+        <div className="container mx-auto px-4 sm:px-8">
+          <h2 className="font-serif text-4xl font-semibold text-white">Get Python updates</h2>
+          <p className="mt-4 max-w-lg leading-7 text-slate-300">Join the shared course interest list for dates and enrollment updates.</p>
+          <Link href={course.interestHref} className="csg-button mt-6">
+            {course.updateLabel} <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </Link>
         </div>
       </section>
     </div>

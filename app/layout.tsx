@@ -8,21 +8,22 @@ import { SiteFooter } from "@/components/site-footer"
 import { Metadata, Viewport } from "next"
 import { ChatButton } from '@/components/chat-button'
 import { buildSocialMetadata } from '@/lib/metadata'
-import { PYTHON_STATUS, SITE_PROMISE } from "@/lib/python-offer"
+import { COURSE_LAUNCH, courseDescription } from "@/lib/course-launch"
+import { SITE_PROMISE } from "@/lib/python-offer"
 
 export const metadata: Metadata = {
   title: {
     default: "Code School of Guam — Practical Coding & AI Courses",
     template: "%s | Code School of Guam"
   },
-  description: `${SITE_PROMISE} ${PYTHON_STATUS}`,
+  description: `${SITE_PROMISE} Explore three self-paced courses with planned openings in January 2027.`,
   keywords: "Code School, Guam, Programming, Python, AI Courses, AI for Everyone, Learn to Code Guam",
   authors: [{ name: "Code School of Guam" }],
   creator: "Leon Shimizu",
   metadataBase: new URL('https://codeschoolofguam.com'),
   ...buildSocialMetadata({
     title: "Code School of Guam — Practical Coding & AI Courses",
-    description: `${SITE_PROMISE} ${PYTHON_STATUS}`,
+    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings in January 2027.`,
   }),
   robots: {
     index: true,
@@ -79,7 +80,7 @@ const jsonLd = {
       {
         '@type': 'Course',
         name: 'Python Fundamentals',
-        description: PYTHON_STATUS,
+        description: courseDescription(COURSE_LAUNCH.python),
         url: 'https://codeschoolofguam.com/courses/python-fundamentals',
         provider: {
           '@type': 'Organization',
@@ -89,7 +90,7 @@ const jsonLd = {
       {
         '@type': 'Course',
         name: 'AI for Everyone',
-        description: 'Short live classes on how AI works in plain language for adults, older adults, teachers, and kids (through schools or community hosts).',
+        description: courseDescription(COURSE_LAUNCH["ai-for-everyone"]),
         url: 'https://codeschoolofguam.com/courses/ai-for-everyone',
         provider: {
           '@type': 'Organization',
@@ -99,7 +100,7 @@ const jsonLd = {
       {
         '@type': 'Course',
         name: 'Advanced AI',
-        description: 'Four live labs with Leon Shimizu on practical AI workflows, automation, and human review.',
+        description: courseDescription(COURSE_LAUNCH["advanced-ai"]),
         url: 'https://codeschoolofguam.com/courses/advanced-ai',
         provider: {
           '@type': 'Organization',
