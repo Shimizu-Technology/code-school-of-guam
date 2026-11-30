@@ -19,7 +19,7 @@ GitHub Quality runs the complete gate on pull requests and main. Verify the curr
 
 ## Public content contracts
 
-Python Fundamentals starts with a small invitation-only group for adults. A self-paced version is coming. Public enrollment is closed. Keep dates, tuition, and pilot logistics private and leave unannounced courses out of the public lineup. The March 2026 full bootcamp is closed. Its $7,500 tuition and original schedule belong in the bootcamp archive at `/programs`. Enrolled learners use individual completion or restart arrangements. Future full bootcamp dates, tuition, and schedule are unannounced. Interest lists do not reserve seats.
+The January 2027 self-paced courses use one public interest list and planned Guam opening dates. Python Fundamentals is $229 with one written project review, AI for Everyone is $59 per adult with teacher and senior-center options by inquiry, and Advanced AI is a teaser. Public enrollment is closed. The March 2026 full bootcamp is closed. Its $7,500 tuition and original schedule belong in the bootcamp archive at `/programs`. Enrolled learners use individual completion or restart arrangements. Future full bootcamp dates, tuition, and schedule are unannounced. Interest lists do not reserve seats.
 
 Keep all Netlify form names (`focused-courses-interest`, `python-fundamentals-interest`, `next-cohort-interest`, `partner-inquiry`), fields, consent, honeypots, and discovery HTML synchronized. Preserve routes and the chatbot's reviewed-source allowlist. Any knowledge source edit requires a new immutable version/hash and matching current fallback; external publication is separate and must not silently call paid providers. A missing manifest safely uses the reviewed fallback.
 

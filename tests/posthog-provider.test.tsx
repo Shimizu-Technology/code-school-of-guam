@@ -48,12 +48,20 @@ describe('PostHogProvider', () => {
         disable_session_recording: false,
         session_recording: expect.objectContaining({
           maskAllInputs: true,
+          blockSelector: ".ph-no-capture, .ph-no-record",
           maskTextSelector: '.cm-content, .home-term, .csg-chat-window, [data-ph-mask]',
           maskAttributeFn: maskReplayAttribute,
         }),
         before_send: sanitizePostHogEvent,
       }),
     )
+
+    const replay = initMock.mock.calls[0][1].session_recording
+    expect(replay.maskCapturedNetworkRequestFn({
+      name: `${window.origin}/__forms.html`,
+      method: 'POST',
+      requestBody: 'email=private@example.invalid',
+    })).toBeNull()
 
     // Pageview forwards only allowlisted params (course, utm_*), never email/token.
     expect(captureMock).toHaveBeenCalledWith('$pageview', {

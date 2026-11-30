@@ -58,8 +58,12 @@ for (const [route, html] of pages) {
   })
 }
 
-test('published routes enforce offer accuracy, no prices or launch months, and Python-only AI-voice disclosure', () => {
-  const status = 'Python Fundamentals starts with a small invitation-only group for adults. A self-paced version is coming.'
+test('published routes enforce January offer accuracy and Python-only AI-voice disclosure', () => {
+  const offers = [
+    ['/courses/python-fundamentals', 'python', 'January 16, 2027', '$229'],
+    ['/courses/ai-for-everyone', 'ai-for-everyone', 'January 23, 2027', '$59'],
+    ['/courses/advanced-ai', 'advanced-ai', 'January 30, 2027', 'Details coming'],
+  ]
   const aiDisclosure = 'Leon writes and checks every lesson. The lessons are narrated with an AI voice so he can make more of them and keep them current. Your questions and reviews always come from Leon and the CSG team.'
 
   for (const [route, html] of pages) {
@@ -69,7 +73,7 @@ test('published routes enforce offer accuracy, no prices or launch months, and P
 
     assert.doesNotMatch(
       publicCopy,
-      /early 2027|January 2027|April 2027|Guam.s first|100% completion|Python Automation|SQL and Data Basics|Ruby Fundamentals|JavaScript Fundamentals|AI Engineering with Python|Agent Workflows for Developers|Who teaches|98 distinct|98 attendees|wonderful seminar/i,
+      /April 2027|invitation.only|four live labs|4 live labs|short live classes|Guam.s first|100% completion|Python Automation|SQL and Data Basics|Ruby Fundamentals|JavaScript Fundamentals|AI Engineering with Python|Agent Workflows for Developers|Who teaches|98 distinct|98 attendees|wonderful seminar/i,
       route,
     )
     assert.doesNotMatch(publicCopy, /\$149|\$199|\$249|\$299|\$350|\$575|\$600|\$750|\$925|\$1,500/, route)
@@ -82,9 +86,19 @@ test('published routes enforce offer accuracy, no prices or launch months, and P
       assert.doesNotMatch(publicCopy, /\$7,500/, route)
     }
 
-    if (['/', '/courses', '/courses/python-fundamentals', '/faq'].includes(route)) {
-      assert.ok(publicCopy.includes(status), `missing Python status: ${route}`)
+    for (const [courseRoute, selection, date, offer] of offers) {
+      if (route !== courseRoute && route !== '/' && route !== '/courses') continue
+      assert.ok(mainText.includes(date), `${route}: missing ${date}`)
+      assert.ok(mainText.includes(offer), `${route}: missing ${offer}`)
+      assert.ok(doc.querySelector(`main a[href="/courses?course=${selection}#course-interest"]`), route)
+      assert.equal(doc.querySelector('main a[href*="checkout"]'), null, route)
+      if (route === courseRoute) {
+        assert.ok(doc.getElementById('interest'), `${route}: legacy interest anchor`)
+        assert.equal(doc.querySelector('form[name="focused-courses-interest"]'), null)
+        assert.ok(doc.querySelector('meta[property="og:description"]').content.includes(date))
+      }
     }
+    if (route === '/courses/advanced-ai') assert.doesNotMatch(mainText, /\$\d/)
     if (['/', '/courses', '/courses/python-fundamentals'].includes(route)) {
       const hero = doc.querySelector('main section')
       assert.ok(Array.from(hero.querySelectorAll('a')).some((a) => a.textContent.trim() === 'Get Python updates'), route)
@@ -107,7 +121,7 @@ test('published routes enforce offer accuracy, no prices or launch months, and P
     'AI for Everyone',
     'Advanced AI',
   ])
-  assert.equal(schema.hasOfferCatalog.itemListElement[0].description, status)
+  assert.match(schema.hasOfferCatalog.itemListElement[0].description, /January 16, 2027.*\$229/)
   assert.equal(schema.address.addressRegion, 'GU')
   assert.equal(schema.telephone, '+1-671-483-0219')
   assert.equal(schema.areaServed, 'Guam')
@@ -201,7 +215,7 @@ test('built CSS resolves every form <select> to an explicit >= 48px height for W
     return null
   }
 
-  for (const route of ['/courses', '/courses/python-fundamentals', '/courses/ai-for-everyone', '/courses/advanced-ai', '/for-teams', '/interest']) {
+  for (const route of ['/for-teams', '/interest']) {
     const doc = new JSDOM(pages.get(route)).window.document
     const selects = Array.from(doc.querySelectorAll('select'))
     assert.ok(selects.length > 0, `${route}: expected select fields`)
@@ -235,9 +249,6 @@ test('/policies and /partners permanently redirect to their canonical destinatio
 test('each interest form is introduced by a heading that names its offer', () => {
   const expectations = [
     ['/courses', 'focused-courses-interest', /Get course updates/i],
-    ['/courses/python-fundamentals', 'focused-courses-interest', /Get course updates/i],
-    ['/courses/ai-for-everyone', 'focused-courses-interest', /Get course updates/i],
-    ['/courses/advanced-ai', 'focused-courses-interest', /Get course updates/i],
     ['/interest', 'next-cohort-interest', /full bootcamp updates/i],
     ['/for-teams', 'partner-inquiry', /Tell us what your team needs/i],
   ]
@@ -255,7 +266,7 @@ test('each interest form is introduced by a heading that names its offer', () =>
 test('the /courses hero offers a course-updates action that is visible on phones', () => {
   const doc = new JSDOM(pages.get('/courses')).window.document
   const hero = doc.querySelector('main section')
-  const cta = Array.from(hero.querySelectorAll('a')).find((a) => a.getAttribute('href') === '#course-interest')
+  const cta = Array.from(hero.querySelectorAll('a')).find((a) => a.getAttribute('href') === '/courses?course=python#course-interest')
   assert.ok(cta, 'missing hero course-updates link')
   assert.match(cta.textContent, /Get Python updates/)
   assert.doesNotMatch(cta.className + ' ' + cta.parentElement.className, /(^|\s)hidden(\s|$)/)
@@ -277,7 +288,7 @@ test('the homepage keeps reviewed claims, real media, updated hero promise, and 
   assert.equal(heroCtas[0]?.textContent.trim(), 'Explore courses')
   assert.equal(heroCtas[0]?.getAttribute('href'), '/courses')
   assert.equal(heroCtas[1]?.textContent.trim(), 'Get Python updates')
-  assert.equal(heroCtas[1]?.getAttribute('href'), '/courses/python-fundamentals#interest')
+  assert.equal(heroCtas[1]?.getAttribute('href'), '/courses?course=python#course-interest')
   assert.match(text, /change one number and press Run/i)
   assert.match(text, /Get real feedback from our team/)
   assert.match(text, /Turn in your project or workflow in CSG Learn, and our team will tell you what's working and what to fix next\./)
@@ -316,7 +327,7 @@ test('the homepage keeps reviewed claims, real media, updated hero promise, and 
     const sections = routeDoc.querySelectorAll('main > div > section')
     const closing = sections[sections.length - 1]
     assert.ok(closing?.classList.contains('csg-dark-band'), `${route}: closing CTA should use csg-dark-band`)
-    if (route !== '/courses') {
+    if (route === '/for-teams') {
       assert.ok(closing.querySelector('.csg-light-surface form'), `${route}: embedded form card should use csg-light-surface`)
     }
   }
@@ -403,4 +414,16 @@ test('built / ships highlighted hero code with no editor JavaScript, and the laz
   assert.ok(lazy.length > 0, 'lazy editor chunk not found')
   const gzipped = lazy.reduce((sum, f) => sum + zlib.gzipSync(fs.readFileSync(f), { level: 9 }).length, 0)
   assert.ok(gzipped <= 150 * 1024, `lazy editor chunks are ${(gzipped / 1024).toFixed(1)} KB gzipped (budget 150 KB)`)
+})
+
+test('the privacy notice describes January signup delivery and the course form links to it', () => {
+  const courses = new JSDOM(pages.get('/courses')).window.document
+  const form = courses.querySelector('form[name="focused-courses-interest"]')
+  assert.ok(form?.closest('.ph-no-capture.ph-no-record'))
+  assert.equal(form.querySelector('a[href="/privacy"]')?.textContent, 'Course interest privacy notice')
+
+  const privacy = new JSDOM(pages.get('/privacy')).window.document.querySelector('main').textContent
+  for (const disclosure of ['Netlify Forms', 'IP address', 'browser user agent', 'Gmail inbox', 'unsubscribe', 'delete your signup', 'excluded from PostHog recording and analytics']) {
+    assert.ok(privacy.includes(disclosure), `missing privacy disclosure: ${disclosure}`)
+  }
 })

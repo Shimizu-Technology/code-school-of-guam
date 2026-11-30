@@ -76,7 +76,7 @@ To deploy:
 - Responsive design
 - AI chatbot for admissions and program questions
 - Flappy Bird game demo
-- Separate Netlify interest forms for focused courses, Python, and future bootcamp updates
+- Shared Netlify interest form for January courses and a separate future bootcamp list
 - FAQ accordion
 
 ## Contributing
@@ -94,3 +94,10 @@ Run `npm run check` for lint, types, knowledge and mocked form tests, production
 Netlify builds and GitHub Quality use Node.js 24. The application runtime remains Next.js 15. Standalone ESLint 9 runs TypeScript, React, hooks, accessibility, and Next source rules. The Next 14 static plugin is retained because newer plugins depend on an unpatched braces package; generated route checks and the runtime build also validate the Next 15 app. Tailwind 4 requires Safari 16.4+, Chrome 111+, or Firefox 128+. Existing published routes, current-offer facts, forms, and chat API remain the application contract.
 
 Manrope and Newsreader are served locally from `public/fonts`; their SIL Open Font License files are included beside them. Purpose-sized WebP copies are used for referenced photos and product imagery; source originals remain available.
+
+
+## January course interest list operations
+
+Netlify Forms stores each signup as a dated submission and sends a copy to the CSG Gmail inbox. Before public collection, assign one CSG staff owner for the list. Before sending updates, group submissions by trimmed, lowercased email and use the newest valid consent record and course selections for each address. Keep the dated consent with that record. Keep the suppression list in restricted CSG storage and exclude unsubscribed addresses and QA records from every send. Record new unsubscribe requests before preparing the next send.
+
+Handle deletion requests in Netlify, the notification inbox, and any export or working list. Keep only the email needed to honor any opt-out. Review retention 90 days after the final January opening and remove campaign records no longer needed. Rehearse this workflow and confirm the owner and retention schedule before the first public signup. Never import older submissions unless their recorded consent covers the January course updates.
