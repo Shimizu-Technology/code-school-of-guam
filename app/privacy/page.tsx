@@ -36,7 +36,7 @@ export default function PrivacyPage() {
           <div>
             <h2 className="font-serif text-3xl font-semibold text-slate-950">January course interest list</h2>
             <p className="mt-3 leading-7">
-              Code School of Guam uses Netlify Forms to collect your email address, adult role, selected courses, optional AI for Everyone preference, and the date and time you consented. Authorized Code School of Guam staff use these details to email you dates and enrollment updates for the courses you selected. Netlify stores signups and sends a copy to our school’s Gmail inbox.
+              Code School of Guam uses Netlify Forms to collect your email address, adult role, selected courses, optional AI for Everyone preference, and the date and time you consented. Authorized Code School of Guam staff use these details to email you dates and enrollment updates for the courses you selected. Netlify stores signups and records request details, including your IP address, browser user agent, and the page you came from. Netlify also sends a signup notification to our school’s Gmail inbox.
             </p>
             <p className="mt-3 leading-7">
               You can unsubscribe or ask us to delete your signup at any time by replying to an update email or writing to{" "}
