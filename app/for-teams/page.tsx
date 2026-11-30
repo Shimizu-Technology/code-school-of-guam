@@ -141,7 +141,7 @@ export default function ForTeamsPage() {
             ))}
           </div>
           <p className="mt-8 max-w-3xl text-sm leading-6 text-slate-600">
-            Ask us about a facilitator-led AI for Everyone option for senior centers. You can also use the inquiry form below to ask about a separate workshop for older adults or a supervised youth group.
+            Ask us about the self-paced AI for Everyone teacher edition or a facilitator-led option for senior centers. You can also use the inquiry form below to ask about a separate workshop for older adults or a supervised youth group.
           </p>
         </div>
       </section>
