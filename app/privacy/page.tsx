@@ -34,9 +34,9 @@ export default function PrivacyPage() {
       <section className="py-16 md:py-24">
         <div className="container mx-auto max-w-3xl space-y-10 px-4 text-slate-700 sm:px-8">
           <div>
-            <h2 className="font-serif text-3xl font-semibold text-slate-950">Course interest lists &amp; inquiries</h2>
+            <h2 className="font-serif text-3xl font-semibold text-slate-950">January course interest list</h2>
             <p className="mt-3 leading-7">
-              When you join a course interest list or send a team workshop inquiry, we collect the details you submit (such as your name, email address, selected courses, optional schedule preferences, and your email consent) through Netlify Forms. We use this information only to email you about the courses you chose or to respond to your inquiry. We do not sell your information.
+              Code School of Guam uses Netlify Forms to collect your email address, adult role, selected courses, optional AI for Everyone preference, and the date and time you consented. Authorized Code School of Guam staff use these details to email you dates and enrollment updates for the courses you selected. Netlify stores signups and sends a copy to our school’s Gmail inbox.
             </p>
             <p className="mt-3 leading-7">
               You can unsubscribe or ask us to delete your signup at any time by replying to an update email or writing to{" "}
@@ -45,19 +45,27 @@ export default function PrivacyPage() {
               </a>
               .
             </p>
+            <p className="mt-3 leading-7">
+              We keep signup records while we send updates and handle requests about your signup. If you unsubscribe, we keep your email address on a list of addresses we skip when sending updates.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="font-serif text-3xl font-semibold text-slate-950">Bootcamp updates and team inquiries</h2>
+            <p className="mt-3 leading-7">We use Netlify Forms to collect the contact details, preferences, and consent you submit on these forms. We use them to send bootcamp updates you request or to respond to your inquiry.</p>
           </div>
 
           <div>
             <h2 className="font-serif text-3xl font-semibold text-slate-950">Youth and families</h2>
             <p className="mt-3 leading-7">
-              Our interest lists are intended for adults (18 or older), including parents, guardians, and educators. If you are under 18, please ask a parent or guardian to join for you using their own email address. Youth AI sessions are offered only through schools or community hosts with guardian consent.
+              Our interest lists are intended for adults (18 or older), including parents, guardians, and educators. If you are under 18, please ask a parent or guardian to join for you using their own email address. A parent or guardian can ask about hosted youth workshops through For Teams.
             </p>
           </div>
 
           <div>
             <h2 className="font-serif text-3xl font-semibold text-slate-950">Analytics and browser tools</h2>
             <p className="mt-3 leading-7">
-              We use PostHog to understand page visits and diagnose site issues. Form fields and code typed into the homepage Python editor are masked or excluded from session recordings. Python code you run on the homepage executes locally inside your own browser using WebAssembly.
+              We use PostHog to understand page visits and diagnose site issues. The course interest form and its submission are excluded from PostHog recording and analytics. Code typed into the homepage Python editor is masked in session recordings. Python code you run on the homepage executes locally inside your own browser using WebAssembly.
             </p>
           </div>
 

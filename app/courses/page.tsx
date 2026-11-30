@@ -1,72 +1,30 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, Check, Code2, Cpu, GraduationCap, Sparkles, Users } from "lucide-react"
+import { ArrowRight, Code2, Cpu, GraduationCap, Sparkles, Users } from "lucide-react"
 import { UnifiedInquiryForm } from "@/components/unified-inquiry-form"
+import { COURSE_LAUNCH } from "@/lib/course-launch"
 import { buildSocialMetadata } from "@/lib/metadata"
 import {
-  LESSON_FORMAT_SUMMARY,
-  PYTHON_STATUS,
   PYTHON_UPDATES_LABEL,
+  PYTHON_UPDATES_HREF,
   SITE_PROMISE,
 } from "@/lib/python-offer"
 
 export const metadata: Metadata = {
   title: "Courses — Python & AI",
-  description: `${SITE_PROMISE} ${PYTHON_STATUS}`,
+  description: `${SITE_PROMISE} Explore three self-paced courses with planned openings in January 2027.`,
   alternates: { canonical: "/courses" },
   ...buildSocialMetadata({
     title: "Courses | Code School of Guam",
-    description: `${SITE_PROMISE} ${PYTHON_STATUS}`,
+    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings in January 2027.`,
     url: "/courses",
   }),
 }
 
 const COURSE_LINEUP = [
-  {
-    icon: Code2,
-    tag: "Invitation-only group first · Self-paced coming",
-    title: "Python Fundamentals",
-    audience: "Adults new to coding · No experience, nothing to install",
-    summary:
-      "Write Python in your browser with Hafa Code and build an expense-and-budget program that totals expenses, groups them by category, and checks them against a budget.",
-    highlights: [
-      LESSON_FORMAT_SUMMARY,
-      "Practice checkpoints in Hafa Code and feedback from Leon and the CSG team.",
-    ],
-    href: "/courses/python-fundamentals",
-    interestHref: "/courses?course=python#course-interest",
-    cta: "See Python Fundamentals",
-  },
-  {
-    icon: Sparkles,
-    tag: "Short live classes · Always Leon's own voice",
-    title: "AI for Everyone",
-    audience: "Adults, older adults, teachers, and kids (only through schools or community hosts)",
-    summary:
-      "Learn how AI works in plain language. Every session is hands-on: try an everyday task, catch it being wrong, check it against a real source, and learn what to keep private.",
-    highlights: [
-      "Always taught live in Leon's own voice.",
-      "Built-in practice checkpoints and live feedback during class.",
-    ],
-    href: "/courses/ai-for-everyone",
-    interestHref: "/courses?course=ai-for-everyone#course-interest",
-    cta: "See AI for Everyone",
-  },
-  {
-    icon: Cpu,
-    tag: "4 live labs · Leon on camera",
-    title: "Advanced AI",
-    audience: "Working adults who already use AI at work",
-    summary:
-      "Four live labs on how Leon actually works with AI — turning a repeating task into a clear brief, automating repeat work, logging what ran, and pausing for human review.",
-    highlights: [
-      "Leon on camera in Guam time, demonstrating real workflows with tools like T3, Codex, and Claude.",
-      "Practice checkpoints between labs and direct review on your workflow.",
-    ],
-    href: "/courses/advanced-ai",
-    interestHref: "/courses?course=advanced-ai#course-interest",
-    cta: "See Advanced AI",
-  },
+  { ...COURSE_LAUNCH.python, icon: Code2 },
+  { ...COURSE_LAUNCH["ai-for-everyone"], icon: Sparkles },
+  { ...COURSE_LAUNCH["advanced-ai"], icon: Cpu },
 ] as const
 
 export default function CoursesPage() {
@@ -80,19 +38,19 @@ export default function CoursesPage() {
               Learn practical coding and AI from Guam engineers.
             </h1>
             <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-600">
-              Start with a practical task and build from there. Join one interest list for course dates, formats, and enrollment updates.
+              Start with a practical task and build from there. Join one interest list for dates and enrollment updates.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#course-interest" className="csg-button">
+              <Link href={PYTHON_UPDATES_HREF} className="csg-button">
                 {PYTHON_UPDATES_LABEL} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              </Link>
               <Link href="/courses/python-fundamentals" className="csg-button-secondary">
                 See Python Fundamentals
               </Link>
             </div>
           </div>
           <div className="border-l-2 border-ruby-500 pl-6 text-sm leading-7 text-slate-600 sm:text-base">
-            <p>{PYTHON_STATUS} Public enrollment is closed until each course is ready.</p>
+            <p>Three self-paced courses are planned for January 2027. Public enrollment is closed.</p>
           </div>
         </div>
       </section>
@@ -105,12 +63,12 @@ export default function CoursesPage() {
               Three practical courses on one interest list.
             </h2>
             <p className="mt-4 text-lg leading-8 text-slate-600">
-              No prices or public checkout yet. Pick the course that fits where you are starting and join the list below.
+              Pick a course and join the list for dates and enrollment updates.
             </p>
           </div>
 
           <div className="mt-12 space-y-6">
-            {COURSE_LINEUP.map(({ icon: Icon, tag, title, audience, summary, highlights, href, interestHref, cta }) => (
+            {COURSE_LINEUP.map(({ icon: Icon, format, title, audience, summary, opening, offer, href, interestHref, updateLabel }) => (
               <article
                 key={title}
                 className="grid gap-8 rounded-2xl border border-[#ded7c9] bg-[#faf7f0] p-7 sm:p-9 lg:grid-cols-[1.15fr_0.85fr] lg:items-center"
@@ -118,31 +76,21 @@ export default function CoursesPage() {
                 <div>
                   <div className="flex flex-wrap items-center gap-3">
                     <Icon className="h-5 w-5 text-ruby-700" aria-hidden="true" />
-                    <span className="csg-label text-ruby-700">{tag}</span>
+                    <span className="csg-label text-ruby-700">{format}</span>
                   </div>
                   <h3 className="mt-4 font-serif text-3xl font-semibold text-slate-950 sm:text-4xl">{title}</h3>
                   <p className="mt-2 text-sm font-semibold text-slate-700">{audience}</p>
-                  <p className="mt-4 max-w-2xl leading-7 text-slate-600">{summary}</p>
+                  <p className="mt-3 text-sm font-semibold leading-6 text-slate-800">{opening} (Guam time)<br />{offer}</p>
                   <div className="mt-6 flex flex-wrap gap-3">
-                    <Link href={href} className="csg-button">
-                      {cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <Link href={interestHref} className="csg-button">
+                      {updateLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
-                    <Link href={interestHref} className="csg-button-secondary">
-                      Join interest list
+                    <Link href={href} className="csg-button-secondary">
+                      See {title}
                     </Link>
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#ded7c9] bg-white p-6">
-                  <p className="csg-label text-slate-500">Format &amp; feedback</p>
-                  <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-700">
-                    {highlights.map((item) => (
-                      <li key={item} className="flex gap-3">
-                        <Check className="mt-1 h-4 w-4 shrink-0 text-ruby-700" aria-hidden="true" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <p className="rounded-xl border border-[#ded7c9] bg-white p-6 leading-7 text-slate-700">{summary}</p>
               </article>
             ))}
           </div>
@@ -157,11 +105,11 @@ export default function CoursesPage() {
               Get course updates.
             </h2>
             <p className="mt-5 max-w-lg leading-7 text-slate-600">
-              Choose the courses you&apos;re interested in — Python Fundamentals, AI for Everyone, or Advanced AI. We&apos;ll email you when we have dates, pricing, or a class you can join.
+              Choose the courses you&apos;re interested in — Python Fundamentals, AI for Everyone, or Advanced AI. We&apos;ll email you dates and enrollment updates for your selections.
             </p>
           </div>
           <div className="border-t-4 border-ruby-700 bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.08)] sm:p-8">
-            <UnifiedInquiryForm defaultMode="course" readQueryCourse />
+            <UnifiedInquiryForm defaultMode="course" readQueryCourse showHeading={false} showModePicker={false} />
           </div>
         </div>
       </section>
