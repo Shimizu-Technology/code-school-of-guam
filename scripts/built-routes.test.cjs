@@ -415,3 +415,15 @@ test('built / ships highlighted hero code with no editor JavaScript, and the laz
   const gzipped = lazy.reduce((sum, f) => sum + zlib.gzipSync(fs.readFileSync(f), { level: 9 }).length, 0)
   assert.ok(gzipped <= 150 * 1024, `lazy editor chunks are ${(gzipped / 1024).toFixed(1)} KB gzipped (budget 150 KB)`)
 })
+
+test('the privacy notice describes January signup delivery and the course form links to it', () => {
+  const courses = new JSDOM(pages.get('/courses')).window.document
+  const form = courses.querySelector('form[name="focused-courses-interest"]')
+  assert.ok(form?.closest('.ph-no-capture.ph-no-record'))
+  assert.equal(form.querySelector('a[href="/privacy"]')?.textContent, 'Course interest privacy notice')
+
+  const privacy = new JSDOM(pages.get('/privacy')).window.document.querySelector('main').textContent
+  for (const disclosure of ['Netlify Forms', 'IP address', 'browser user agent', 'Gmail inbox', 'unsubscribe', 'delete your signup', 'excluded from PostHog recording and analytics']) {
+    assert.ok(privacy.includes(disclosure), `missing privacy disclosure: ${disclosure}`)
+  }
+})

@@ -136,27 +136,18 @@ export function UnifiedInquiryForm({
   const statusHeadingRef = useRef<HTMLHeadingElement>(null)
   const firstCourseRef = useRef<HTMLInputElement>(null)
   const queryCourseRef = useRef<CourseKey | null>(null)
-  const modeRef = useRef<InquiryMode>(defaultMode)
-  modeRef.current = mode
+  const queryRevision = useRef(0)
 
   const handleQueryCourse = useCallback(
     (course: CourseKey | null) => {
-      if (course) {
-        queryCourseRef.current = course
-        setSubmitState((state) => state === "submitting" ? state : "idle")
-        setConsent(false)
-        if (modeRef.current !== "course") {
-          setMode("course")
-        }
-        setCourseError("")
-        setSelectedCourses([course])
-      } else if (queryCourseRef.current) {
-        queryCourseRef.current = null
-        setSubmitState((state) => state === "submitting" ? state : "idle")
-        setConsent(false)
-        setCourseError("")
-        setSelectedCourses(initialCoursesKey.split("|") as CourseKey[])
-      }
+      if (course === queryCourseRef.current) return
+      queryCourseRef.current = course
+      queryRevision.current += 1
+      setSubmitState((state) => state === "submitting" ? state : "idle")
+      setConsent(false)
+      setCourseError("")
+      if (course) setMode("course")
+      setSelectedCourses(course ? [course] : initialCoursesKey.split("|") as CourseKey[])
     },
     [initialCoursesKey],
   )
@@ -188,6 +179,7 @@ export function UnifiedInquiryForm({
     }
 
     const targetMode = mode
+    const submittedQueryRevision = queryRevision.current
     setSubmitState("submitting")
 
     const form = event.currentTarget
@@ -205,6 +197,10 @@ export function UnifiedInquiryForm({
         body: body.toString(),
       })
       if (!response.ok) throw new Error("Submission failed")
+      if (submittedQueryRevision !== queryRevision.current) {
+        setSubmitState("idle")
+        return
+      }
       form.reset()
       setName("")
       setEmail("")
@@ -215,7 +211,7 @@ export function UnifiedInquiryForm({
       setSubmittedMode(targetMode)
       setSubmitState("success")
     } catch {
-      setSubmitState("error")
+      setSubmitState(submittedQueryRevision === queryRevision.current ? "error" : "idle")
     }
   }
 
@@ -291,7 +287,7 @@ export function UnifiedInquiryForm({
         data-netlify="true"
         data-netlify-honeypot="bot-field"
         onSubmit={handleSubmit}
-        className="ph-no-capture ph-no-record space-y-5"
+        className="space-y-5"
       >
         <input type="hidden" name="form-name" value={config.formName} />
         <p className="hidden" aria-hidden="true">
@@ -564,13 +560,13 @@ export function UnifiedInquiryForm({
   )
 
   return (
-    <>
+    <div className="ph-no-capture ph-no-record">
       {readQueryCourse ? (
         <Suspense fallback={null}>
           <QueryCourseSync onQueryChange={handleQueryCourse} />
         </Suspense>
       ) : null}
       {success ?? form}
-    </>
+    </div>
   )
 }

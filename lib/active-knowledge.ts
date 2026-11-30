@@ -1,11 +1,11 @@
 // Only reviewed, current sources are eligible for new chatbot embeddings.
 // Bump this immutable version whenever a source changes. The embedding script
 // refuses to overwrite a published version.
-export const ACTIVE_KNOWLEDGE_VERSION = '2027-01-course-launch-v1';
+export const ACTIVE_KNOWLEDGE_VERSION = '2027-01-course-launch-v2';
 // SHA-256 of each listed filename, NUL, file bytes, NUL in list order.
 // Recompute and change this with every reviewed source update. The upload script
 // refuses a mismatched bundle; different revisions cannot publish one manifest.
-export const ACTIVE_KNOWLEDGE_SOURCE_SHA256 = '7924b9e6097602aa40c85f0b19f05d6a5714c8887c4824ba0d0236aef78d1134';
+export const ACTIVE_KNOWLEDGE_SOURCE_SHA256 = '3dffdbdb9e84d175c46c1ef523be316fa640a591be7b59cdb0582b15c6d4d9b2';
 export const ACTIVE_KNOWLEDGE_MANIFEST_ID = `${ACTIVE_KNOWLEDGE_VERSION}::${ACTIVE_KNOWLEDGE_SOURCE_SHA256}::manifest`;
 
 export const ACTIVE_KNOWLEDGE_FILES = [

@@ -4,7 +4,7 @@ This file is the current offer summary. Older program, tuition, admissions, and 
 
 ## Mission and learning model
 
-Code School of Guam teaches practical coding and AI from Guam engineers. Lessons and feedback live in CSG Learn (https://learn.codeschoolofguam.com/), coding practice runs in Hafa Code (https://code.shimizu-technology.com/) in the browser with nothing to install, and real review comes from Leon Shimizu and the CSG team. Recorded coding lessons come in 6–8 minute parts (12 minutes at most) with captions and adjustable playback speed,.
+Code School of Guam teaches practical coding and AI from Guam engineers. Lessons and feedback live in CSG Learn (https://learn.codeschoolofguam.com/), coding practice runs in Hafa Code (https://code.shimizu-technology.com/) in the browser with nothing to install, and real review comes from Leon Shimizu and the CSG team. Recorded coding lessons come in 6–8 minute parts (12 minutes at most) with captions and adjustable playback speed.
 
 ## January 2027 courses
 

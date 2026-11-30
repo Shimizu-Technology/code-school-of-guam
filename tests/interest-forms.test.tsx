@@ -9,7 +9,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(mockSearch),
 }))
 
-afterEach(() => { cleanup(); mockSearch = ''; vi.unstubAllGlobals() })
+afterEach(() => { cleanup(); mockSearch = ''; vi.unstubAllGlobals(); vi.useRealTimers() })
 
 function fillRequiredFields(form: HTMLFormElement) {
   const nameInput = form.querySelector<HTMLInputElement>('[name="name"]')
@@ -90,7 +90,9 @@ for (const [mode, formName, ariaLabel, expectedRequired] of unifiedModes) {
     const { container } = render(<UnifiedInquiryForm defaultMode={mode} />)
     const form = screen.getByRole('form', { name: ariaLabel }) as HTMLFormElement
     expect(form.getAttribute('name')).toBe(formName)
-    expect(form.className).toContain('ph-no-capture')
+    const protectedRegion = form.closest('.ph-no-capture.ph-no-record')
+    expect(protectedRegion).not.toBeNull()
+    expect(protectedRegion?.contains(screen.getByRole('group', { name: 'Choose inquiry topic' }))).toBe(true)
 
     const discovery = new DOMParser().parseFromString(readFileSync('public/__forms.html', 'utf8'), 'text/html').querySelector(`form[name="${formName}"]`)!
     const names = (el: Element) => Array.from(new Set(Array.from(el.querySelectorAll('[name]')).map((input) => input.getAttribute('name')))).sort()
@@ -127,6 +129,7 @@ for (const [mode, formName, ariaLabel, expectedRequired] of unifiedModes) {
     fireEvent.submit(form)
     await waitFor(() => expect(screen.getByRole('status')).toBeTruthy())
     expect(document.activeElement?.tagName).toBe('H3')
+    expect(screen.getByRole('status').closest('.ph-no-capture.ph-no-record')).toBe(protectedRegion)
     const [, options] = request.mock.calls[0] as [string, RequestInit]
     const body = new URLSearchParams(String(options.body))
     expect(body.get('form-name')).toBe(formName)
@@ -277,4 +280,80 @@ test('a new preselection after success opens a fresh course form with consent cl
   expect(screen.queryByRole('status')).toBeNull()
   expect((screen.getByLabelText('Advanced AI') as HTMLInputElement).checked).toBe(true)
   expect((screen.getByRole('button', { name: 'Join the interest list' }) as HTMLButtonElement).disabled).toBe(true)
+})
+
+test('course signup retains consent and inputs through HTTP and network failures and retries with a new timestamp', async () => {
+  const request = vi.fn()
+    .mockResolvedValueOnce({ ok: false })
+    .mockRejectedValueOnce(new Error('Network failure'))
+    .mockResolvedValueOnce({ ok: true })
+  vi.stubGlobal('fetch', request)
+  render(<UnifiedInquiryForm defaultCourses={['AI for Everyone']} />)
+
+  const form = screen.getByRole('form', { name: 'Course interest list' }) as HTMLFormElement
+  const button = screen.getByRole('button', { name: 'Join the interest list' }) as HTMLButtonElement
+  const audience = form.querySelector<HTMLSelectElement>('[name="ai_audience"]')!
+  const email = form.querySelector<HTMLInputElement>('[name="email"]')!
+  const consent = form.querySelector<HTMLInputElement>('[name="update_consent"]')!
+  expect(consent.checked).toBe(false)
+  expect(button.disabled).toBe(true)
+  expect(audience.classList.contains('h-12')).toBe(true)
+  expect(audience.classList.contains('text-base')).toBe(true)
+
+  fillRequiredFields(form)
+  fireEvent.change(audience, { target: { value: 'For a senior center' } })
+  fireEvent.click(screen.getByLabelText('Advanced AI'))
+
+  for (const time of ['2026-11-30T03:00:00.000Z', '2026-11-30T03:01:00.000Z']) {
+    vi.setSystemTime(new Date(time))
+    fireEvent.submit(form)
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent?.trim()).toBe('We couldn’t save your signup. Please try again.')
+    expect(consent.checked).toBe(true)
+    expect(email.value).toBe('learner@example.invalid')
+    expect(audience.value).toBe('For a senior center')
+    expect((screen.getByLabelText('Myself (18 or older)') as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByLabelText('AI for Everyone') as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByLabelText('Advanced AI') as HTMLInputElement).checked).toBe(true)
+  }
+
+  vi.setSystemTime(new Date('2026-11-30T03:02:00.000Z'))
+  fireEvent.submit(form)
+  expect(await screen.findByRole('status')).toBeTruthy()
+  expect(request).toHaveBeenCalledTimes(3)
+  expect(request.mock.calls.map(([, options]) => Object.fromEntries(new URLSearchParams(options.body))))
+    .toEqual(['03:00', '03:01', '03:02'].map((time) => ({
+      'form-name': 'focused-courses-interest',
+      'bot-field': '',
+      courses: 'AI for Everyone, Advanced AI',
+      consent_timestamp: `2026-11-30T${time}:00.000Z`,
+      audience_role: 'Myself (18 or older)',
+      ai_audience: 'For a senior center',
+      email: 'learner@example.invalid',
+      update_consent: 'yes',
+    })))
+})
+
+test.each([true, false])('a navigation during a pending signup keeps the new selection after ok=%s', async (ok) => {
+  let finish!: (response: { ok: boolean }) => void
+  const request = vi.fn(() => new Promise((resolve) => { finish = resolve }))
+  vi.stubGlobal('fetch', request)
+  mockSearch = 'course=python'
+  const { rerender } = render(<UnifiedInquiryForm readQueryCourse />)
+  const form = screen.getByRole('form', { name: 'Course interest list' }) as HTMLFormElement
+  fillRequiredFields(form)
+  fireEvent.submit(form)
+
+  mockSearch = 'course=advanced-ai'
+  rerender(<UnifiedInquiryForm readQueryCourse />)
+  fireEvent.click(form.querySelector('[name="update_consent"]')!)
+  fireEvent.submit(form)
+  expect(request).toHaveBeenCalledTimes(1)
+
+  finish({ ok })
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Join the interest list' })).toBeTruthy())
+  expect(screen.queryByRole('status')).toBeNull()
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect((screen.getByLabelText('Advanced AI') as HTMLInputElement).checked).toBe(true)
+  expect((form.querySelector('[name="email"]') as HTMLInputElement).value).toBe('learner@example.invalid')
 })
