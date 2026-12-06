@@ -16,14 +16,14 @@ export const metadata: Metadata = {
     default: "Code School of Guam — Practical Coding & AI Courses",
     template: "%s | Code School of Guam"
   },
-  description: `${SITE_PROMISE} Explore three self-paced courses with planned openings in January 2027.`,
+  description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from February to March 2027.`,
   keywords: "Code School, Guam, Programming, Python, AI Courses, AI for Everyone, Learn to Code Guam",
   authors: [{ name: "Code School of Guam" }],
   creator: "Leon Shimizu",
   metadataBase: new URL('https://codeschoolofguam.com'),
   ...buildSocialMetadata({
     title: "Code School of Guam — Practical Coding & AI Courses",
-    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings in January 2027.`,
+    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from February to March 2027.`,
   }),
   robots: {
     index: true,
