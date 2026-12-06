@@ -12,11 +12,11 @@ import {
 
 export const metadata: Metadata = {
   title: "Courses — Python & AI",
-  description: `${SITE_PROMISE} Explore three self-paced courses with planned openings in January 2027.`,
+  description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from February to March 2027.`,
   alternates: { canonical: "/courses" },
   ...buildSocialMetadata({
     title: "Courses | Code School of Guam",
-    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings in January 2027.`,
+    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from February to March 2027.`,
     url: "/courses",
   }),
 }
@@ -50,7 +50,7 @@ export default function CoursesPage() {
             </div>
           </div>
           <div className="border-l-2 border-ruby-500 pl-6 text-sm leading-7 text-slate-600 sm:text-base">
-            <p>Three self-paced courses are planned for January 2027. Public enrollment is closed.</p>
+            <p>Three self-paced courses are planned for February and March 2027. Public enrollment is closed.</p>
           </div>
         </div>
       </section>

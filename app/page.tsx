@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   ...buildSocialMetadata({
     title: "Code School of Guam — Practical Coding & AI Courses",
-    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings in January 2027.`,
+    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from February to March 2027.`,
     url: "https://codeschoolofguam.com",
   }),
 }
@@ -179,7 +179,7 @@ export default function HomePage() {
             </div>
             <div data-reveal>
               <p className="text-lg leading-8 text-slate-600">
-                Start with a practical task and build from there. These three self-paced courses are planned for January 2027. Join the interest list for updates on the courses you choose.
+                Start with a practical task and build from there. These three self-paced courses are planned for February and March 2027. Join the interest list for updates on the courses you choose.
               </p>
               <Link href={COURSE_INTEREST_HREF} className="mt-3 inline-flex min-h-11 items-center gap-2 font-bold text-ruby-800 underline underline-offset-4">
                 Join the interest list <ArrowRight className="h-4 w-4" aria-hidden="true" />

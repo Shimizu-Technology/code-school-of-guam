@@ -58,11 +58,11 @@ for (const [route, html] of pages) {
   })
 }
 
-test('published routes enforce January offer accuracy and Python-only AI-voice disclosure', () => {
+test('published routes enforce offer accuracy and Python-only AI-voice disclosure', () => {
   const offers = [
-    ['/courses/python-fundamentals', 'python', 'January 16, 2027', '$229'],
-    ['/courses/ai-for-everyone', 'ai-for-everyone', 'January 23, 2027', '$59'],
-    ['/courses/advanced-ai', 'advanced-ai', 'January 30, 2027', 'Details coming'],
+    ['/courses/python-fundamentals', 'python', 'February 6, 2027', '$229'],
+    ['/courses/ai-for-everyone', 'ai-for-everyone', 'February 27, 2027', '$59'],
+    ['/courses/advanced-ai', 'advanced-ai', 'March 27, 2027', 'Details coming'],
   ]
   const aiDisclosure = 'Leon writes and checks every lesson. The lessons are narrated with an AI voice so he can make more of them and keep them current. Your questions and reviews always come from Leon and the CSG team.'
 
@@ -121,7 +121,7 @@ test('published routes enforce January offer accuracy and Python-only AI-voice d
     'AI for Everyone',
     'Advanced AI',
   ])
-  assert.match(schema.hasOfferCatalog.itemListElement[0].description, /January 16, 2027.*\$229/)
+  assert.match(schema.hasOfferCatalog.itemListElement[0].description, /February 6, 2027.*\$229/)
   assert.equal(schema.address.addressRegion, 'GU')
   assert.equal(schema.telephone, '+1-671-483-0219')
   assert.equal(schema.areaServed, 'Guam')
@@ -416,7 +416,7 @@ test('built / ships highlighted hero code with no editor JavaScript, and the laz
   assert.ok(gzipped <= 150 * 1024, `lazy editor chunks are ${(gzipped / 1024).toFixed(1)} KB gzipped (budget 150 KB)`)
 })
 
-test('the privacy notice describes January signup delivery and the course form links to it', () => {
+test('the privacy notice describes signup delivery and the course form links to it', () => {
   const courses = new JSDOM(pages.get('/courses')).window.document
   const form = courses.querySelector('form[name="focused-courses-interest"]')
   assert.ok(form?.closest('.ph-no-capture.ph-no-record'))

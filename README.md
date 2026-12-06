@@ -76,7 +76,7 @@ To deploy:
 - Responsive design
 - AI chatbot for admissions and program questions
 - Flappy Bird game demo
-- Shared Netlify interest form for January courses and a separate future bootcamp list
+- Shared Netlify interest form for the 2027 courses and a separate future bootcamp list
 - FAQ accordion
 
 ## Contributing
@@ -96,8 +96,8 @@ Netlify builds and GitHub Quality use Node.js 24. The application runtime remain
 Manrope and Newsreader are served locally from `public/fonts`; their SIL Open Font License files are included beside them. Purpose-sized WebP copies are used for referenced photos and product imagery; source originals remain available.
 
 
-## January course interest list operations
+## Course interest list operations
 
 Netlify Forms stores each signup as a dated submission and sends a copy to the CSG Gmail inbox. Before public collection, assign one CSG staff owner for the list. Before sending updates, group submissions by trimmed, lowercased email and use the newest valid consent record and course selections for each address. Keep the dated consent with that record. Keep the suppression list in restricted CSG storage and exclude unsubscribed addresses and QA records from every send. Record new unsubscribe requests before preparing the next send.
 
-Handle deletion requests in Netlify, the notification inbox, and any export or working list. Keep only the email needed to honor any opt-out. Review retention 90 days after the final January opening and remove campaign records no longer needed. Rehearse this workflow and confirm the owner and retention schedule before the first public signup. Never import older submissions unless their recorded consent covers the January course updates.
+Handle deletion requests in Netlify, the notification inbox, and any export or working list. Keep only the email needed to honor any opt-out. Review retention 90 days after the final course opening (March 27, 2027) and remove campaign records no longer needed. Rehearse this workflow and confirm the owner and retention schedule before the first public signup. Never import older submissions unless their recorded consent covers these course updates.

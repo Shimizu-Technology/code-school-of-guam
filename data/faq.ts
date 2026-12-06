@@ -27,7 +27,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "What courses is Code School of Guam offering?",
-        answer: "Three self-paced courses are planned for January 2027: Python Fundamentals for beginner coding, AI for Everyone for checking chatbot answers, and Advanced AI for repeatable workflows. Join the course interest list for updates.",
+        answer: "Three self-paced courses are planned for February and March 2027: Python Fundamentals for beginner coding, AI for Everyone for checking chatbot answers, and Advanced AI for repeatable workflows. Join the course interest list for updates.",
         links: [{ label: "course interest list", href: COURSE_INTEREST_HREF }],
       },
       {
@@ -54,16 +54,16 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "What is the difference between these courses and the full bootcamp?",
-        answer: "The January courses focus on individual skills. The March 2026 full bootcamp covered frontend, backend, databases, and AI over larger multi-month projects. That cohort is closed, and its details live in the bootcamp archive.",
+        answer: "The 2027 courses focus on individual skills. The March 2026 full bootcamp covered frontend, backend, databases, and AI over larger multi-month projects. That cohort is closed, and its details live in the bootcamp archive.",
         links: [{ label: "bootcamp archive", href: "/programs" }],
       },
       {
         question: "Is there an age requirement?",
-        answer: "The January interest list is for adults 18 or older. If you’re under 18, ask a parent or guardian to sign up using their own email address.",
+        answer: "The course interest list is for adults 18 or older. If you’re under 18, ask a parent or guardian to sign up using their own email address.",
       },
       {
         question: "Can I take a course from outside Guam?",
-        answer: "The January courses are self-paced online. The planned opening dates are Guam dates. Once a course opens, you can choose when to start.",
+        answer: "The 2027 courses are self-paced online. The planned opening dates are Guam dates. Once a course opens, you can choose when to start.",
       },
       {
         question: "When is self-paced Python planned to open?",
@@ -91,7 +91,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Are classes held in-person or online?",
-        answer: "The January courses are self-paced online. Schools, workplaces, and community groups can ask about live workshops through For Teams.",
+        answer: "The 2027 courses are self-paced online. Schools, workplaces, and community groups can ask about live workshops through For Teams.",
       },
       {
         question: "How do I log in if I'm already a student or alumnus?",
