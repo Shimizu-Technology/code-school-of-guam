@@ -37,8 +37,8 @@ for (const [route, html] of pages) {
     assert.ok(doc.querySelector('nav[aria-label="Main navigation"]'))
     const ogImage = doc.querySelector('meta[property="og:image"]')?.getAttribute('content')
     const twitterImage = doc.querySelector('meta[name="twitter:image"]')?.getAttribute('content')
-    assert.match(ogImage || '', /\/images\/code-school-social-card\.png$/, `${route}: missing og:image`)
-    assert.match(twitterImage || '', /\/images\/code-school-social-card\.png$/, `${route}: missing twitter:image`)
+    assert.match(ogImage || '', /\/images\/csg-courses-social-card\.png$/, `${route}: missing og:image`)
+    assert.match(twitterImage || '', /\/images\/csg-courses-social-card\.png$/, `${route}: missing twitter:image`)
     for (const a of doc.querySelectorAll('a[href^="/"]')) {
       const href = a.getAttribute('href')
       if (href.startsWith('//')) continue

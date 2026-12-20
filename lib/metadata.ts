@@ -1,12 +1,12 @@
 import type { Metadata } from "next"
 
-export const SOCIAL_CARD_PATH = "/images/code-school-social-card.png"
+export const SOCIAL_CARD_PATH = "/images/csg-courses-social-card.png"
 
 export const SOCIAL_CARD_IMAGE = {
   url: SOCIAL_CARD_PATH,
   width: 1200,
   height: 630,
-  alt: "Code School of Guam — Learn practical coding and AI from Guam engineers",
+  alt: "Code School of Guam — Self-paced courses from Guam: Python Fundamentals, AI for Everyone, and Advanced AI",
 } as const
 
 export function buildSocialMetadata({
