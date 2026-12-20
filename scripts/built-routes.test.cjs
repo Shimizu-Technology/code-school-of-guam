@@ -441,7 +441,20 @@ test('the privacy notice describes signup delivery and the course form links to 
   assert.equal(form.querySelector('a[href="/privacy"]')?.textContent, 'Course interest privacy notice')
 
   const privacy = new JSDOM(pages.get('/privacy')).window.document.querySelector('main').textContent
-  for (const disclosure of ['Netlify Forms', 'IP address', 'browser user agent', 'Gmail inbox', 'unsubscribe', 'delete your signup', 'excluded from PostHog recording and analytics']) {
+  for (const disclosure of [
+    'Netlify Forms',
+    'Resend',
+    'Code School of Guam address',
+    'unsubscribe link',
+    'replies go to codeschoolofguam@gmail.com',
+    'every 90 days',
+    'IP address',
+    'browser user agent',
+    'Gmail inbox',
+    'unsubscribe',
+    'delete your signup',
+    'excluded from PostHog recording and analytics',
+  ]) {
     assert.ok(privacy.includes(disclosure), `missing privacy disclosure: ${disclosure}`)
   }
 })

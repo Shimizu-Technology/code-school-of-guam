@@ -98,6 +98,18 @@ Manrope and Newsreader are served locally from `public/fonts`; their SIL Open Fo
 
 ## Course interest list operations
 
-Netlify Forms stores each signup as a dated submission and sends a copy to the CSG Gmail inbox. Before public collection, assign one CSG staff owner for the list. Before sending updates, group submissions by trimmed, lowercased email and use the newest valid consent record and course selections for each address. Keep the dated consent with that record. Keep the suppression list in restricted CSG storage and exclude unsubscribed addresses and QA records from every send. Record new unsubscribe requests before preparing the next send.
+Netlify Forms stores each signup as a dated submission and sends a notification copy to the CSG Gmail inbox (`codeschoolofguam@gmail.com`). Course interest emails are sent with Resend from a Code School of Guam address, with an unsubscribe link in every email and replies routed to `codeschoolofguam@gmail.com`.
 
-Handle deletion requests in Netlify, the notification inbox, and any export or working list. Keep only the email needed to honor any opt-out. Review retention 90 days after the final course opening (April 10, 2027) and remove campaign records no longer needed. Rehearse this workflow and confirm the owner and retention schedule before the first public signup. Never import older submissions unless their recorded consent covers these course updates.
+Before public collection, assign one CSG staff owner for the list. Before sending updates, group submissions by trimmed, lowercased email and use the newest valid consent record and course selections for each address. Keep the dated consent with that record. Exclude unsubscribed addresses and QA records from every send, and record new unsubscribe requests before preparing the next send. Never import older submissions unless their recorded consent covers these course updates.
+
+### Finding and removing a person everywhere
+
+When someone asks to be deleted (or when cleaning up a test signup or expired records during the 90-day review), search for their trimmed, lowercased email address and remove it from all three places:
+
+1. **Netlify Forms:** Open the site in Netlify -> **Forms** -> `focused-courses-interest` (and check `next-cohort-interest`, `python-fundamentals-interest`, and `partner-inquiry` if they submitted another form). Search for the email address, open every matching submission (including any under **Spam**), and delete each one. Confirm a fresh search returns no matches.
+2. **CSG Gmail notification inbox (`codeschoolofguam@gmail.com`):** Search `in:anywhere <email>` to find every Netlify form notification copy and any related thread. Delete those messages and empty them from **Trash** so no copy remains. Confirm `in:anywhere <email>` returns no matches.
+3. **Resend list:** Open Resend -> **Audiences** (Contacts) and search for the email address. If the person asked for full deletion, delete the contact from the CSG interest audience (and remove them from any local export or working CSV). If the person asked only to unsubscribe rather than be deleted, mark them unsubscribed / keep only the address needed on the suppression list so they are skipped on future sends. Confirm a fresh search in Resend shows the expected state (gone for deletion, or unsubscribed for opt-out).
+
+### 90-day retention review
+
+Review the interest list every 90 days (including 90 days after the final planned course opening on April 10, 2027) and remove addresses and campaign records we no longer need using the three-place removal checklist above. Rehearse this workflow and confirm the owner before the first public signup.

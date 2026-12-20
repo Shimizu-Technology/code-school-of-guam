@@ -39,14 +39,21 @@ export default function PrivacyPage() {
               Code School of Guam uses Netlify Forms to collect your email address, adult role, selected courses, optional AI for Everyone preference, and the date and time you consented. Authorized Code School of Guam staff use these details to email you dates and enrollment updates for the courses you selected.
             </p>
             <p className="mt-3 leading-7">
-              You can unsubscribe or ask us to delete your signup at any time by replying to an update email or writing to{" "}
+              We send interest-list emails with Resend from a Code School of Guam address. Every list email has an unsubscribe link, and replies go to{" "}
               <a href="mailto:codeschoolofguam@gmail.com" className="font-semibold text-ruby-800 underline underline-offset-4">
                 codeschoolofguam@gmail.com
               </a>
               .
             </p>
             <p className="mt-3 leading-7">
-              We keep signup records while we send updates and handle requests about your signup. If you unsubscribe, we keep your email address on a list of addresses we skip when sending updates.
+              You can unsubscribe at any time using the unsubscribe link in any list email, or ask us to delete your signup by replying to an update email or writing to{" "}
+              <a href="mailto:codeschoolofguam@gmail.com" className="font-semibold text-ruby-800 underline underline-offset-4">
+                codeschoolofguam@gmail.com
+              </a>
+              .
+            </p>
+            <p className="mt-3 leading-7">
+              We review the list every 90 days and delete addresses we no longer need. If you unsubscribe, we keep your email address on a list of addresses we skip when sending updates.
             </p>
           </div>
 
