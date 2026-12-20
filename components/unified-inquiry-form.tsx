@@ -155,43 +155,51 @@ export function UnifiedInquiryForm({
 
   const hydrating = useSyncExternalStore(subscribeToNothing, () => false, () => true)
   const [earlyAnswers] = useState(() => (hydrating ? readEarlyAnswers(MODE_CONFIG[defaultMode].formName) : null))
+  const changedCoursesEarly =
+    defaultMode === "course" && earlyAnswers !== null && earlyAnswers.courses.join("|") !== initialCoursesKey
 
   const statusHeadingRef = useRef<HTMLHeadingElement>(null)
   const statusRef = useRef<HTMLDivElement>(null)
   const firstCourseRef = useRef<HTMLInputElement>(null)
   const queryCourseRef = useRef<CourseKey | null>(null)
   const queryRevision = useRef(0)
+  // Courses the person changed while the page loaded win over the link's first course.
+  const keepEarlyCourses = useRef(changedCoursesEarly)
 
   const handleQueryCourse = useCallback(
     (course: CourseKey | null) => {
+      const keepCourses = keepEarlyCourses.current
+      keepEarlyCourses.current = false
       if (course === queryCourseRef.current) return
       queryCourseRef.current = course
       queryRevision.current += 1
       setSubmitState((state) => state === "submitting" ? state : "idle")
-      setConsent(false)
       setCourseError("")
       if (course) setMode("course")
+      if (keepCourses) return
+      setConsent(false)
       setSelectedCourses(course ? [course] : initialCoursesKey.split("|") as CourseKey[])
     },
     [initialCoursesKey],
   )
 
-  // Runs after QueryCourseSync, so courses the person already changed win.
   useEffect(() => {
     if (!earlyAnswers) return
     if (earlyAnswers.name) setName(earlyAnswers.name)
     if (earlyAnswers.email) setEmail(earlyAnswers.email)
     if (earlyAnswers.audienceRole) setAudienceRole(earlyAnswers.audienceRole)
-    if (defaultMode === "course" && earlyAnswers.courses.join("|") !== initialCoursesKey) {
-      setSelectedCourses(earlyAnswers.courses)
-    }
-  }, [earlyAnswers, defaultMode, initialCoursesKey])
+    if (changedCoursesEarly) setSelectedCourses(earlyAnswers.courses)
+  }, [earlyAnswers, changedCoursesEarly])
 
   useEffect(() => {
     if (submitState === "success") {
       statusHeadingRef.current?.focus({ preventScroll: true })
-      // Focus alone leaves the heading behind the sticky header.
-      statusRef.current?.scrollIntoView?.({ block: "nearest" })
+      // Focus alone can leave the heading behind the sticky header. Move only if part is hidden.
+      const panel = statusRef.current?.getBoundingClientRect()
+      const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0
+      if (panel && (panel.top < headerBottom || panel.bottom > window.innerHeight)) {
+        statusRef.current?.scrollIntoView?.({ block: "nearest" })
+      }
     }
   }, [submitState])
 
