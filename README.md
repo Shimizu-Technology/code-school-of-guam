@@ -98,63 +98,79 @@ Manrope and Newsreader are served locally from `public/fonts`; their SIL Open Fo
 
 ## Course interest list operations
 
-Netlify Forms stores each `focused-courses-interest` signup as a dated submission and sends a submission notification email to the CSG Gmail inbox (`codeschoolofguam@gmail.com`). No course-update emails have been sent yet. When CSG begins sending course updates, emails will be sent with Resend from a Code School of Guam address, with an unsubscribe link in every email and replies routed to `codeschoolofguam@gmail.com`.
+Assign one CSG staff member as list owner, and rehearse these steps with a test signup, before collecting real signups.
 
-Before public collection, assign one CSG staff owner for the list. Addresses are copied from Netlify Forms into Resend **Contacts** (and assigned to the course-interest **Segment**) only when preparing to send updates — so a person who joined recently may not exist in Resend yet. Before any import or send:
+**Where a signup lives**
 
-- Group `focused-courses-interest` submissions by trimmed, lowercased email and use the newest valid consent record and course selections for each address. Keep the dated consent with that record.
-- Exclude every address on the list owner's private do-not-email record, every **Unsubscribed** Contact in Resend, and all QA test signups.
-- Never import older submissions unless their recorded consent covers these course updates.
+| Place | What's there |
+| --- | --- |
+| Netlify Forms, `focused-courses-interest` | Every signup, dated. Suspected spam sits in a separate **Spam** list. |
+| Gmail, `codeschoolofguam@gmail.com` | A notification copy of each signup. |
+| Resend **Contacts**, in the course-interest **Segment** | Only people we've copied over to send an update to. No course-update emails have been sent yet, so most people won't be here. |
+| Private do-not-email record | The address and request date, nothing else, for anyone who unsubscribed or asked to be deleted. The list owner keeps it outside Git. |
+| Local exports | Any CSV used to prepare a send. Delete it after the send. |
 
-**Private do-not-email record:** The CSG list owner keeps one private do-not-email file outside Git (in CSG's private operations drive, restricted to authorized staff). To keep a person who unsubscribed or asked for deletion from being re-added by a later export or import, record only the trimmed, lowercased email address and the date of the request — do not keep their name, role, course selections, or message copies.
+**Rules for every step below**
 
-**Resend terminology ([Manage Contacts](https://resend.com/docs/dashboard/contacts/manage-contacts)):** In the Resend Dashboard, individual recipients live in the **Contacts** view and groupings live in **Segments**. Removing a Contact from a **Segment** only removes them from that group — it does **not** delete the Contact. **Unsubscribed** is a separate status on the Contact that opts them out of Broadcasts without deleting the Contact.
+- **Match addresses** after trimming spaces and lowercasing, in every place. The same person may have signed up twice with different capitals.
+- **Change only course-interest records.** Leave the other forms (`next-cohort-interest`, `partner-inquiry`, the older `python-fundamentals-interest`), student mail and other conversations alone. Procedure 3 is the one exception.
+- **In Gmail, work on single messages.** Gmail can group several people's notifications into one conversation. Open it, delete only this person's message with **Delete this message**, then delete it from **Trash**.
+- **Check for other Segments before touching a Resend Contact.** A Contact is shared by every Resend list we have. **Unsubscribed** stops all Broadcasts, and **Delete contact** removes the person from every list. Removing a Contact from a Segment only takes them off that list ([Resend docs](https://resend.com/docs/dashboard/contacts/manage-contacts)).
+  - **Only in the course-interest Segment:** change the Contact as the procedure says.
+  - **Also in another Segment we still send to:** take the Contact out of the course-interest Segment and change nothing else. Then check that the other Segment is still there.
 
-### 1. Unsubscribe only (stop course-update emails)
+### Before each import or send
 
-Use this when someone clicks the unsubscribe link in an email or asks to stop receiving course updates without asking for deletion.
+1. Group the `focused-courses-interest` signups by address. Use each person's newest valid signup for their consent and course choices.
+2. Leave out QA tests, everyone on the do-not-email record, and every **Unsubscribed** Contact.
+3. Use an older signup only if its recorded consent covers these updates.
 
-- **Scope:** Course-interest updates (`focused-courses-interest` and Resend **Contacts** / course-interest **Segment**). Leave unrelated workshop (`partner-inquiry`), bootcamp (`next-cohort-interest`), student, and other Gmail threads untouched.
-- **Resend:** Go to the **Contacts** Dashboard view and search for the trimmed, lowercased email address.
-  - If the Contact exists, click **More options** -> **Edit contact**, set their status to **Unsubscribed** (do not merely remove them from a Segment), and click **Save**.
-  - If the person was never added to Resend, note that no Contact exists and move to the next step.
-- **Do-not-email record:** Add the trimmed, lowercased email address and request date (nothing else) to the list owner's private do-not-email record so future Netlify exports and imports skip them.
-- **Check it worked:** Search Resend **Contacts** for the email address and confirm it either shows **Unsubscribed** or returns 0 matches (if never imported), and confirm the address appears in the private do-not-email record.
+**When someone on the do-not-email record signs up again:** the form alone isn't enough, because anyone can type an address. Reply once to their signup from the CSG Gmail account and ask if they want course updates again. If they say yes, take them off the record, set their Contact (if there is one) back to subscribed, and keep the date of their reply with the signup. If they don't answer, leave them off.
+
+### 1. Unsubscribe from course updates
+
+Use this when someone asks in writing to stop course updates. If they clicked the link in an email, Resend has already marked them **Unsubscribed** from all Broadcasts; leave that as it is and do step 2.
+
+1. Find the Contact in Resend. If it exists, follow the other-Segments rule: set it to **Unsubscribed**, or take it out of the course-interest Segment.
+2. Add the address and date to the do-not-email record.
+
+**Check:** the Contact is **Unsubscribed**, out of the course-interest Segment, or was never there, and the address is on the record.
 
 ### 2. Delete a course-interest signup
 
-Use this when someone asks to delete their course-interest signup, or when removing a QA test signup from `focused-courses-interest`.
+Use this when someone asks us to delete their course signup, and for QA tests.
 
-- **Scope:** Only the `focused-courses-interest` Netlify form, only Netlify submission notification emails for `focused-courses-interest` in `codeschoolofguam@gmail.com`, and the Resend Contact (if present and not used for another active list). Leave unrelated workshop (`partner-inquiry`), bootcamp (`next-cohort-interest`), legacy `python-fundamentals-interest`, student, and other Gmail mail untouched.
-- **Netlify Forms:** Open the site in Netlify -> **Forms** -> `focused-courses-interest`. Search for the trimmed, lowercased email address in both verified submissions and **Spam**, and delete every matching submission.
-- **CSG Gmail (`codeschoolofguam@gmail.com`):** Search specifically for `focused-courses-interest` notification copies for that address (for example `in:anywhere "focused-courses-interest" "<email>"`). Confirm each selected message is a course-interest form notification — leaving workshop, bootcamp, and unrelated threads alone — delete those messages, and permanently delete them from **Trash**.
-- **Resend:** Go to the **Contacts** Dashboard view and search for the email address.
-  - If the Contact exists, click **More options** -> **Delete contact** and confirm the deletion. (Do not only remove them from a **Segment** or toggle **Unsubscribed**; neither deletes the Contact.)
-  - If the person was never added to Resend, confirm 0 matches and continue.
-- **Local files and do-not-email record:** Remove the row from any local working CSV or export. For a real person's deletion request (not a QA test), keep only the trimmed, lowercased email address and request date in the list owner's private do-not-email record so a later import cannot re-add them.
-- **Check it worked:** Confirm fresh searches return 0 matches in Netlify `focused-courses-interest` (including **Spam**), in Gmail (`in:anywhere "focused-courses-interest" "<email>"`), in Resend **Contacts**, and in local working CSVs. For a real person, confirm only their email address and request date appear in the private do-not-email record.
+1. **Netlify:** delete every `focused-courses-interest` submission from that address, including in **Spam**.
+2. **Gmail:** search `in:anywhere "focused-courses-interest" "<email>"` and delete each matching notification.
+3. **Resend:** if there's a Contact, follow the other-Segments rule: delete it, or take it out of the course-interest Segment.
+4. **Local exports:** remove the row.
+5. **Do-not-email record:** add a real person's address and request date. Don't add QA tests.
 
-### 3. Delete everything we hold about a person
+**Check:** no matches are left in the `focused-courses-interest` form, its **Spam** list, the Gmail search or local exports. The Contact is gone, or it's only in its other Segments.
 
-Use this only when a person explicitly asks CSG to delete all website form submissions, messages, and contact records held for their email address.
+### 3. Delete everything from our website forms and email
 
-- **Scope:** All four website Netlify forms (`focused-courses-interest`, `python-fundamentals-interest`, `next-cohort-interest`, `partner-inquiry`), all matching messages for that exact email address in `codeschoolofguam@gmail.com`, any local working CSVs or exports, and the Resend Contact (if present). Match strictly on the exact trimmed, lowercased email address so unrelated mail for other people, workshops, or bootcamps is left untouched.
-- **Netlify Forms:** Check all four forms (`focused-courses-interest`, `python-fundamentals-interest`, `next-cohort-interest`, `partner-inquiry`), including **Spam** in each form, and delete every submission matching the exact email address.
-- **CSG Gmail (`codeschoolofguam@gmail.com`):** Search `in:anywhere "<email>"`, inspect the matching threads to confirm they belong only to that person, delete them, and permanently delete them from **Trash**.
-- **Resend:** Go to the **Contacts** Dashboard view and search for the exact email address.
-  - If the Contact exists, click **More options** -> **Delete contact** and confirm the deletion (removing from a **Segment** or setting **Unsubscribed** does not delete the Contact).
-  - If the person was never added to Resend, confirm 0 matches and continue.
-- **Local files and do-not-email record:** Remove matching rows from any local exports or working CSVs. Record only the trimmed, lowercased email address and request date in the list owner's private do-not-email record so a later import cannot re-add them (unless the person also asks not to be kept on a do-not-email list, in which case omit them there too).
-- **Check it worked:** Confirm fresh searches return 0 matches across all four Netlify forms (including **Spam**), in Gmail (`in:anywhere "<email>"`), in Resend **Contacts**, and in local exports. Confirm the private do-not-email record holds at most the email address and request date (or nothing if they asked not to be listed there).
+Use this only when someone asks us to delete everything we hold about them. First confirm the request came from that address.
 
-### 4. 90-day retention cleanup
+1. **Netlify:** delete every submission from that address in all four forms, including **Spam**.
+2. **Gmail:** search `in:anywhere "<email>"` and delete this person's messages one at a time. If a message is also about someone else, ask the list owner before deleting it, and tell the person what we kept and why.
+3. **Resend Contact:** delete it, even if it's in other Segments.
+4. **Emails already sent:** Resend keeps them for up to 30 days on its standard plans, and there's no button to delete one. If we've sent this person anything in that time, email Resend from the account's address, say it's an erasure request, and include the email IDs from the **Emails** page ([Resend's steps](https://resend.com/security/gdpr)).
+5. **Local exports:** remove the rows.
+6. **Do-not-email record:** add the address and date, unless they asked us not to keep even that.
 
-Review the course interest list every 90 days (including 90 days after the final planned course opening on April 10, 2027) and remove expired course-interest signups and QA test records we no longer need. Rehearse this workflow and confirm the list owner before the first public signup.
+This covers the website forms and the school inbox. If the person is also a student, send the request to the list owner, because student records live in CSG Learn.
 
-- **Scope:** Only `focused-courses-interest` submissions in Netlify Forms, only `focused-courses-interest` notification emails in `codeschoolofguam@gmail.com`, course-interest **Contacts** in Resend, and local working CSVs. Leave unrelated workshop (`partner-inquiry`), bootcamp (`next-cohort-interest`), student, and other Gmail threads untouched.
-- **Steps:**
-  1. Identify expired `focused-courses-interest` signups, QA test records, and unsubscribed Contacts whose course-interest details no longer need to stay in Resend (once their email and request date are saved in the private do-not-email record).
-  2. For each address to remove, delete its matching submissions in Netlify `focused-courses-interest` (including **Spam**) and its matching `focused-courses-interest` notification emails in Gmail (`in:anywhere "focused-courses-interest" "<email>"`, then permanently delete from **Trash**).
-  3. In Resend **Contacts**, delete each matching Contact via **More options** -> **Delete contact** (or select multiple Contacts and click **Delete** in the bulk actions bar). Remember that removing Contacts from a **Segment** does not delete them. Skip any address that was never added to Resend.
-  4. Delete obsolete local exports or working CSVs, and purge expired QA test addresses from the private do-not-email record while keeping real opt-out/deletion entries needed to prevent accidental re-import.
-- **Check it worked:** Spot-check removed addresses in Netlify `focused-courses-interest` (including **Spam**), scoped Gmail search (`in:anywhere "focused-courses-interest" "<email>"`), and Resend **Contacts** to confirm 0 matches, confirm old CSV exports are deleted, and log the 90-day review date with the list owner.
+**Check:** no matches in any form, **Spam**, Resend **Contacts** or local exports, and nothing in Gmail except a message the list owner decided to keep.
+
+### 4. Review the list every 90 days
+
+Work through **signups, not addresses**: someone with an old signup may also have a newer one we still need.
+
+1. Group all `focused-courses-interest` signups by address.
+2. Mark a signup for deletion if it's a QA test, an older copy of a newer signup from the same person, from someone who unsubscribed (once they're on the do-not-email record), or only for courses that opened more than 90 days ago.
+3. Delete each marked submission in Netlify, then the Gmail notification with the same date and time. Leave the signups you're keeping.
+4. Delete a Contact only if none of that person's signups are left, and follow the other-Segments rule.
+5. Delete old local exports. Keep real entries on the do-not-email record.
+
+**Check:** every marked signup is gone, every signup you kept is still in Netlify, and every kept person who was in Resend is still there. Write down the date of the review.
