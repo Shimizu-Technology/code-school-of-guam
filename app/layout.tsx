@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import { Metadata, Viewport } from "next"
 import { ChatButton } from '@/components/chat-button'
-import { buildSocialMetadata } from '@/lib/metadata'
+import { buildSocialMetadata, SOCIAL_CARD_PATH } from '@/lib/metadata'
 import { COURSE_LAUNCH, COURSE_LAUNCH_WINDOW, courseDescription } from "@/lib/course-launch"
 import { SITE_PROMISE } from "@/lib/python-offer"
 
@@ -59,7 +59,7 @@ const jsonLd = {
   description: SITE_PROMISE,
   url: 'https://codeschoolofguam.com',
   logo: 'https://codeschoolofguam.com/CSG-Logo.png',
-  image: 'https://codeschoolofguam.com/images/code-school-social-card.png',
+  image: `https://codeschoolofguam.com${SOCIAL_CARD_PATH}`,
   telephone: '+1-671-483-0219',
   email: 'codeschoolofguam@gmail.com',
   areaServed: 'Guam',
