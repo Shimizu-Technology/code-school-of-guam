@@ -53,10 +53,16 @@ export default function PrivacyPage() {
               .
             </p>
             <p className="mt-3 leading-7">
-              If you unsubscribe, we keep your email address marked unsubscribed in Resend (if it was added there) and keep your email address and request date on a private do-not-email list so future sends and imports skip it. If you ask us to delete your course-interest signup, we remove your matching Netlify Forms submission, its Gmail notification copy, and your Resend contact if one was created, and we keep only your email address and request date on our private do-not-email list so a later import does not add you back. If you ask us to delete everything we hold from our website forms and email, we remove all matching form submissions, email threads, and any Resend contact, keeping only that minimal do-not-email record unless you ask us not to.
+              If you unsubscribe, we stop sending you course updates and keep your email address and the date on a private do-not-email list, so we don’t add you back by mistake. If you sign up again later, we’ll email you once to confirm before we send updates.
             </p>
             <p className="mt-3 leading-7">
-              We will review the course interest list every 90 days and delete signups and contacts we no longer need.
+              If you ask us to delete your course signup, we delete it from Netlify Forms and Gmail, and from Resend if we added you there. If you also get other emails from Code School, we only take you off the course list in Resend. We keep your email address and the date of your request on the do-not-email list.
+            </p>
+            <p className="mt-3 leading-7">
+              You can also ask us to delete everything we hold about you from our website forms and email. We may need to keep a message that’s also about someone else, and we’ll tell you if we do. Emails we already sent can stay in Resend’s records for up to 30 days. We keep your address on the do-not-email list unless you ask us not to.
+            </p>
+            <p className="mt-3 leading-7">
+              We will review the course interest list every 90 days and delete signups and contacts we no longer need, such as signups for courses that opened more than 90 days ago.
             </p>
           </div>
 
