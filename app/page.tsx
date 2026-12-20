@@ -84,7 +84,7 @@ const QUICK_FAQS = [
   },
   {
     q: "How are lessons structured?",
-    a: `Python Fundamentals has ${COURSE_LAUNCH.python.partsSummary} (6–8 minute parts, 12 minutes at most) plus one written review of your finished project. AI for Everyone has ${COURSE_LAUNCH["ai-for-everyone"].partsSummary}, with one written reply to a finished check card.`,
+    a: "Python Fundamentals includes 13 short captioned videos (6–8 minutes each, 12 minutes at most), a short intro from Leon, and one written review of your finished project. AI for Everyone has eight short captioned parts with Leon on camera, a free intro, printable cards, and one written reply to a finished check card.",
   },
   {
     q: "Can my school or company book a workshop?",
