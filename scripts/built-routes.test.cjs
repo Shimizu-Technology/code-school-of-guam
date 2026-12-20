@@ -443,10 +443,13 @@ test('the privacy notice describes signup delivery and the course form links to 
   const privacy = new JSDOM(pages.get('/privacy')).window.document.querySelector('main').textContent
   for (const disclosure of [
     'Netlify Forms',
-    'Resend',
+    'We have not started sending course-update emails yet',
+    'When we start sending course updates, we will use Resend',
     'Code School of Guam address',
     'unsubscribe link',
-    'replies go to codeschoolofguam@gmail.com',
+    'replies to codeschoolofguam@gmail.com',
+    'copy your email address from Netlify Forms into Resend only when we prepare to send updates',
+    'private do-not-email list',
     'every 90 days',
     'IP address',
     'browser user agent',

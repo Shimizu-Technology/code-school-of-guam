@@ -36,24 +36,27 @@ export default function PrivacyPage() {
           <div>
             <h2 className="font-serif text-3xl font-semibold text-slate-950">Course interest list</h2>
             <p className="mt-3 leading-7">
-              Code School of Guam uses Netlify Forms to collect your email address, adult role, selected courses, optional AI for Everyone preference, and the date and time you consented. Authorized Code School of Guam staff use these details to email you dates and enrollment updates for the courses you selected.
+              Code School of Guam uses Netlify Forms to collect your email address, adult role, selected courses, optional AI for Everyone preference, and the date and time you consented. Authorized Code School of Guam staff will use these details to email you dates and enrollment updates for the courses you selected.
             </p>
             <p className="mt-3 leading-7">
-              We send interest-list emails with Resend from a Code School of Guam address. Every list email has an unsubscribe link, and replies go to{" "}
+              We have not started sending course-update emails yet. When we start sending course updates, we will use Resend from a Code School of Guam address, with an unsubscribe link in every email and replies to{" "}
+              <a href="mailto:codeschoolofguam@gmail.com" className="font-semibold text-ruby-800 underline underline-offset-4">
+                codeschoolofguam@gmail.com
+              </a>
+              . We will copy your email address from Netlify Forms into Resend only when we prepare to send updates, excluding anyone who has already unsubscribed or asked to be deleted.
+            </p>
+            <p className="mt-3 leading-7">
+              You can unsubscribe at any time using the unsubscribe link in any course update email, or ask us to unsubscribe you or delete your signup by replying to an update email or writing to{" "}
               <a href="mailto:codeschoolofguam@gmail.com" className="font-semibold text-ruby-800 underline underline-offset-4">
                 codeschoolofguam@gmail.com
               </a>
               .
             </p>
             <p className="mt-3 leading-7">
-              You can unsubscribe at any time using the unsubscribe link in any list email, or ask us to delete your signup by replying to an update email or writing to{" "}
-              <a href="mailto:codeschoolofguam@gmail.com" className="font-semibold text-ruby-800 underline underline-offset-4">
-                codeschoolofguam@gmail.com
-              </a>
-              .
+              If you unsubscribe, we keep your email address marked unsubscribed in Resend (if it was added there) and keep your email address and request date on a private do-not-email list so future sends and imports skip it. If you ask us to delete your course-interest signup, we remove your matching Netlify Forms submission, its Gmail notification copy, and your Resend contact if one was created, and we keep only your email address and request date on our private do-not-email list so a later import does not add you back. If you ask us to delete everything we hold from our website forms and email, we remove all matching form submissions, email threads, and any Resend contact, keeping only that minimal do-not-email record unless you ask us not to.
             </p>
             <p className="mt-3 leading-7">
-              We review the list every 90 days and delete addresses we no longer need. If you unsubscribe, we keep your email address on a list of addresses we skip when sending updates.
+              We will review the course interest list every 90 days and delete signups and contacts we no longer need.
             </p>
           </div>
 
