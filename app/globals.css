@@ -252,12 +252,20 @@ body {
 }
 
 @layer components {
-  /* Chat window: fades and scales in from the launcher corner; resizing is instant. */
+  /* Chat window: anchored under the mobile header (< lg) and above the desktop launcher (lg+). */
   .csg-chat-window {
-    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4rem);
-    height: min(500px, calc(100dvh - 6rem - env(safe-area-inset-bottom) - env(safe-area-inset-top)));
-    transform-origin: bottom right;
+    top: calc(4.5rem + env(safe-area-inset-top) + 0.5rem);
+    height: min(500px, calc(100dvh - 5.5rem - env(safe-area-inset-bottom) - env(safe-area-inset-top)));
+    transform-origin: top right;
     animation: csg-pop-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @media (min-width: 1024px) {
+    .csg-chat-window {
+      top: auto;
+      bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.5rem);
+      height: min(500px, calc(100dvh - 6rem - env(safe-area-inset-bottom) - env(safe-area-inset-top)));
+      transform-origin: bottom right;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .csg-chat-window { animation-name: csg-fade-in; }
