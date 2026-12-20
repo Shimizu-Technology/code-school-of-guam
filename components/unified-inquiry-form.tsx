@@ -1,6 +1,6 @@
 "use client"
 
-import { FormEvent, Suspense, useCallback, useEffect, useRef, useState } from "react"
+import { FormEvent, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react"
@@ -97,6 +97,26 @@ function normalizeCourseParam(raw: string | null): CourseKey | null {
   return null
 }
 
+type EarlyAnswers = { name: string; email: string; audienceRole: string; courses: CourseKey[] }
+
+// On a slow connection, people can start the form before React takes over, and
+// React would clear those answers. Read them first. Consent isn't kept: the
+// course in the link can still change what they'd be agreeing to.
+function readEarlyAnswers(formName: string): EarlyAnswers | null {
+  if (typeof document === "undefined") return null
+  const form = document.querySelector<HTMLFormElement>(`form[name="${formName}"]`)
+  if (!form) return null
+  const input = (selector: string) => form.querySelector<HTMLInputElement>(selector)
+  return {
+    name: input('input[name="name"]')?.value ?? "",
+    email: input('input[name="email"]')?.value ?? "",
+    audienceRole: input('input[name="audience_role"]:checked')?.value ?? "",
+    courses: COURSE_OPTIONS.filter((course) => input(`input[type="checkbox"][value="${course}"]`)?.checked),
+  }
+}
+
+const subscribeToNothing = () => () => {}
+
 function QueryCourseSync({ onQueryChange }: { onQueryChange: (course: CourseKey | null) => void }) {
   const searchParams = useSearchParams()
   const raw = searchParams.get("course")
@@ -133,7 +153,11 @@ export function UnifiedInquiryForm({
   const [submitState, setSubmitState] = useState<SubmitState>("idle")
   const [submittedMode, setSubmittedMode] = useState<InquiryMode | null>(null)
 
+  const hydrating = useSyncExternalStore(subscribeToNothing, () => false, () => true)
+  const [earlyAnswers] = useState(() => (hydrating ? readEarlyAnswers(MODE_CONFIG[defaultMode].formName) : null))
+
   const statusHeadingRef = useRef<HTMLHeadingElement>(null)
+  const statusRef = useRef<HTMLDivElement>(null)
   const firstCourseRef = useRef<HTMLInputElement>(null)
   const queryCourseRef = useRef<CourseKey | null>(null)
   const queryRevision = useRef(0)
@@ -152,9 +176,22 @@ export function UnifiedInquiryForm({
     [initialCoursesKey],
   )
 
+  // Runs after QueryCourseSync, so courses the person already changed win.
+  useEffect(() => {
+    if (!earlyAnswers) return
+    if (earlyAnswers.name) setName(earlyAnswers.name)
+    if (earlyAnswers.email) setEmail(earlyAnswers.email)
+    if (earlyAnswers.audienceRole) setAudienceRole(earlyAnswers.audienceRole)
+    if (defaultMode === "course" && earlyAnswers.courses.join("|") !== initialCoursesKey) {
+      setSelectedCourses(earlyAnswers.courses)
+    }
+  }, [earlyAnswers, defaultMode, initialCoursesKey])
+
   useEffect(() => {
     if (submitState === "success") {
-      statusHeadingRef.current?.focus()
+      statusHeadingRef.current?.focus({ preventScroll: true })
+      // Focus alone leaves the heading behind the sticky header.
+      statusRef.current?.scrollIntoView?.({ block: "nearest" })
     }
   }, [submitState])
 
@@ -217,7 +254,7 @@ export function UnifiedInquiryForm({
 
   const successConfig = MODE_CONFIG[submittedMode ?? mode]
   const success = submitState === "success" ? (
-    <div className="border-l-4 border-green-600 bg-green-50 p-7" role="status">
+    <div ref={statusRef} className="scroll-mt-28 border-l-4 border-green-600 bg-green-50 p-7" role="status">
       <CheckCircle2 className="h-8 w-8 text-green-700" aria-hidden="true" />
       <h3
         ref={statusHeadingRef}
@@ -362,6 +399,7 @@ export function UnifiedInquiryForm({
                       <input
                         ref={index === 0 ? firstCourseRef : undefined}
                         type="checkbox"
+                        value={course}
                         checked={checked}
                         aria-describedby={courseError ? "course-selection-error" : undefined}
                         onChange={() => toggleCourse(course)}
