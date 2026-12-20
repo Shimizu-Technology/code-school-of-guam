@@ -50,6 +50,8 @@ export const COURSE_LAUNCH = {
     audience: "For working adults who already use chat AI; no coding needed",
     summary:
       "You leave with one task you can hand to AI safely: a spec, an agent run you checked, a second AI's review against your checklist, and a private version that runs offline on your laptop.",
+    example:
+      "For example, you write a short spec and checklist for comparing a folder of vendor quotes. The AI pulls each vendor's price, delivery window, and missing terms into one table, a second AI reviews that table against your checklist, and you verify the flagged numbers against the original quotes.",
     requirements:
       "An Apple Silicon Mac (M1 or newer, macOS 14 or later), or a Windows laptop with at least 8 GB of memory that passes our 2-minute LM Studio check. Intel Macs, tablets and Chromebooks can't do this course. 16 GB of memory is recommended. You'll also need a free personal Google account (not a work account).",
     format: "Planned self-paced course",

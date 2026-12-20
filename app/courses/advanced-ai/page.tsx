@@ -35,6 +35,7 @@ export default function AdvancedAiPage() {
           <div className="rounded-2xl border border-[#ded7c9] bg-white p-7 sm:p-9">
             <p className="font-semibold text-slate-950">{course.audience}.</p>
             <p className="mt-4 leading-7 text-slate-700">{course.summary}</p>
+            <p className="mt-4 border-t border-[#ece6da] pt-4 text-sm leading-6 text-slate-600">{course.example}</p>
             <p className="mt-4 text-sm leading-6 text-slate-600">Start at your own pace after opening. Public enrollment is closed.</p>
           </div>
         </div>
