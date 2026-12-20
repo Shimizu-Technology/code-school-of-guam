@@ -48,6 +48,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Lets the chat launcher and window use env(safe-area-inset-*) on notched phones.
   viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
   themeColor: '#faf7f0',
 }
 

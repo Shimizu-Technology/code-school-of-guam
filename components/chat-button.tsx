@@ -1,8 +1,15 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { MessageCircle, X } from "lucide-react";
 import dynamic from "next/dynamic";
+import {
+  broadcastChatState,
+  CHAT_CLOSE_EVENT,
+  CHAT_TOGGLE_EVENT,
+  type ChatToggleDetail,
+  type ChatTriggerSource,
+} from "@/components/chat-state";
 
 const ChatWindow = dynamic(() => import("./chat-window").then((module) => module.ChatWindow), { ssr: false });
 
@@ -14,26 +21,53 @@ export function ChatButton() {
   const launcherRef = useRef<HTMLButtonElement>(null);
   const hasOpenedRef = useRef(false);
   const preserveLauncherRef = useRef(false);
+  const lastTriggerRef = useRef<ChatTriggerSource>("launcher");
 
-  const closeChat = () => {
-    // Protect the launcher from momentum-scroll updates until focus returns.
-    preserveLauncherRef.current = true;
-    setIsVisible(true);
-    setIsOpen(false);
-  };
-
-  const toggleChat = () => {
-    if (isOpen) {
-      closeChat();
-      return;
+  const closeChat = useCallback(() => {
+    if (lastTriggerRef.current === "launcher") {
+      // Protect the launcher from momentum-scroll updates until focus returns.
+      preserveLauncherRef.current = true;
+      setIsVisible(true);
     }
+    setIsOpen(false);
+  }, []);
 
-    hasOpenedRef.current = true;
-    setIsOpen(true);
-  };
+  const toggleChat = useCallback((source: ChatTriggerSource = "launcher") => {
+    setIsOpen((prev) => {
+      if (prev) {
+        if (lastTriggerRef.current === "launcher") {
+          preserveLauncherRef.current = true;
+          setIsVisible(true);
+        }
+        return false;
+      }
+      lastTriggerRef.current = source;
+      hasOpenedRef.current = true;
+      return true;
+    });
+  }, []);
 
   useEffect(() => {
-    if (!isOpen && hasOpenedRef.current) {
+    const handleToggle = (event: Event) => {
+      const source = (event as CustomEvent<ChatToggleDetail>).detail?.source ?? "header";
+      toggleChat(source);
+    };
+    const handleClose = () => {
+      closeChat();
+    };
+    window.addEventListener(CHAT_TOGGLE_EVENT, handleToggle);
+    window.addEventListener(CHAT_CLOSE_EVENT, handleClose);
+    return () => {
+      window.removeEventListener(CHAT_TOGGLE_EVENT, handleToggle);
+      window.removeEventListener(CHAT_CLOSE_EVENT, handleClose);
+    };
+  }, [closeChat, toggleChat]);
+
+  useEffect(() => {
+    const returnFocusToHeader = !isOpen && hasOpenedRef.current && lastTriggerRef.current === "header";
+    broadcastChatState({ open: isOpen, returnFocusToHeader });
+
+    if (!isOpen && hasOpenedRef.current && lastTriggerRef.current === "launcher") {
       launcherRef.current?.focus();
       preserveLauncherRef.current = false;
     }
@@ -61,20 +95,20 @@ export function ChatButton() {
       {isOpen && <ChatWindow onClose={closeChat} />}
 
       {/*
-        Compact, safe-area-aware help control. It stays mounted and fades/scales in
-        (instead of popping) once the reader scrolls; while hidden it is invisible,
-        so it is neither focusable nor clickable.
+        Desktop floating launcher (lg+). On phones and tablets (< lg), the chat
+        button lives in the sticky SiteHeader so it stays accessible without
+        covering form choices, inputs, or submit buttons.
       */}
       <button
         ref={launcherRef}
         type="button"
-        onClick={toggleChat}
+        onClick={() => toggleChat("launcher")}
         onBlur={() => {
           preserveLauncherRef.current = false;
           if (!isOpen && window.scrollY <= CHAT_VISIBILITY_SCROLL_Y) setIsVisible(false);
         }}
         data-visible={shown ? "true" : "false"}
-        className={`chat-launcher fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-50 flex h-12 w-12 items-center justify-center rounded-full border border-white/20 shadow-lg transition-[opacity,scale,translate,background-color,visibility] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 md:h-14 md:w-14 ${
+        className={`chat-launcher fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-50 hidden h-12 w-12 items-center justify-center rounded-full border border-white/20 shadow-lg transition-[opacity,scale,translate,background-color,visibility] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 lg:flex xl:h-14 xl:w-14 ${
           shown ? "visible scale-100 opacity-100 active:scale-[0.97]" : "pointer-events-none invisible scale-95 opacity-0"
         } ${
           isOpen
