@@ -68,7 +68,7 @@ for (const [route, html] of pages) {
 
 test('published routes enforce offer accuracy and Python-only AI-voice disclosure', () => {
   const offers = [
-    ['/courses/python-fundamentals', 'python', 'February 6, 2027', '$229'],
+    ['/courses/python-fundamentals', 'python', 'February 20, 2027', '$229'],
     ['/courses/ai-for-everyone', 'ai-for-everyone', 'February 27, 2027', '$69'],
     ['/courses/advanced-ai', 'advanced-ai', 'April 10, 2027', 'Details coming'],
   ]
@@ -167,7 +167,7 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
     'Advanced AI',
   ])
   assert.equal(catalog[0].url, 'https://codeschoolofguam.com/courses/python-fundamentals')
-  assert.ok(catalog[0].description.includes('Planned opening Saturday, February 6, 2027 (Guam time)'), 'JSON-LD Python missing planned date')
+  assert.ok(catalog[0].description.includes('Planned opening Saturday, February 20, 2027 (Guam time)'), 'JSON-LD Python missing planned date')
   assert.ok(catalog[0].description.includes('$229 one time'), 'JSON-LD Python missing $229 price')
   assert.ok(catalog[0].description.includes('One written review of the finished project'), 'JSON-LD Python missing review terms')
   assert.ok(catalog[0].description.includes('Ask an AI, then check it'), 'JSON-LD Python missing closing AI part')
@@ -217,7 +217,7 @@ test('/faq emits FAQPage structured data and /flappy-bird has clean single-chrom
 
   const faqByQuestion = new Map(faqSchema.mainEntity.map((item) => [item.name, item.acceptedAnswer.text]))
   assert.ok(faqByQuestion.get('What courses is Code School of Guam offering?')?.includes('February to April 2027'))
-  assert.ok(faqByQuestion.get('Can I enroll in Python Fundamentals now?')?.includes('Saturday, February 6, 2027 (Guam time)'))
+  assert.ok(faqByQuestion.get('Can I enroll in Python Fundamentals now?')?.includes('Saturday, February 20, 2027 (Guam time)'))
   assert.ok(faqByQuestion.get('Who is AI for Everyone for, and can kids join?')?.includes('Contact us through For Teams about versions for teachers and senior centers'))
   assert.doesNotMatch(faqByQuestion.get('Who is AI for Everyone for, and can kids join?') || '', /stay by inquiry|no price shown/i)
 
@@ -547,7 +547,7 @@ test('assistant knowledge source and fallback enforce literal course facts, full
   const knowledgeDoc = fs.readFileSync(path.join('data', 'knowledge', 'current-offers-2027.md'), 'utf8')
 
   const requiredLiterals = [
-    'Saturday, February 6, 2027 (Guam time)',
+    'Saturday, February 20, 2027 (Guam time)',
     '$229',
     'one written review of the finished project',
     '13 short captioned videos plus a short intro from Leon',
