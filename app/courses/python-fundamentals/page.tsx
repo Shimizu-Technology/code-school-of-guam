@@ -148,7 +148,7 @@ export default function PythonFundamentalsPage() {
           <div className="mt-10 grid gap-px border border-slate-300 bg-slate-300 md:grid-cols-2">
             <article className="bg-white p-7 sm:p-9">
               <h3 className="font-serif text-3xl font-semibold text-slate-950">Study on your schedule</h3>
-              <p className="mt-4 leading-7 text-slate-700">Work through {course.partsSummary} and exercises in CSG Learn, and write and run Python in Hafa Code. Each part opens with a real-world use.</p>
+              <p className="mt-4 leading-7 text-slate-700">Work through {course.partsSummary}, complete browser exercises in Hafa Code, and track lessons in CSG Learn. Each part opens with a real-world use.</p>
             </article>
             <article className="bg-[#fbfaf7] p-7 sm:p-9">
               <h3 className="font-serif text-3xl font-semibold text-slate-950">Get one written project review</h3>

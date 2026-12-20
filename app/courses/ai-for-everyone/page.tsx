@@ -67,7 +67,7 @@ export default function AiForEveryonePage() {
             </article>
             <article className="bg-[#fbfaf7] p-7 sm:p-9">
               <h3 className="font-serif text-3xl font-semibold text-slate-950">Teachers and senior centers</h3>
-              <p className="mt-4 leading-7 text-slate-700">Teacher and senior-center versions are available by inquiry. Tell us about your group and we’ll share options.</p>
+              <p className="mt-4 leading-7 text-slate-700">Contact us about versions for teachers and senior centers. Tell us about your group and we’ll share options.</p>
               <Link href="/for-teams#partner-inquiry" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-ruby-800 underline underline-offset-4">Ask us through For Teams <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
             </article>
           </div>

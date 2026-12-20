@@ -49,7 +49,7 @@ export default function AdvancedAiPage() {
           </div>
           <div className="rounded-2xl border border-[#ded7c9] bg-[#faf7f0] p-7 sm:p-8">
             <h2 className="font-serif text-3xl font-semibold text-slate-950">{course.offer}</h2>
-            <p className="mt-4 leading-7 text-slate-700">No price or checkout is posted yet. Join the updates list to hear when course details and enrollment open.</p>
+            <p className="mt-4 leading-7 text-slate-700">Pricing and enrollment details are not posted yet. Join the updates list to hear when full course details and enrollment open.</p>
             <p className="mt-5 leading-7 text-slate-700">New to chat AI? <Link href="/courses/ai-for-everyone" className="font-semibold text-ruby-800 underline underline-offset-4">Start with AI for Everyone</Link> to practice everyday tasks and checking answers.</p>
           </div>
         </div>

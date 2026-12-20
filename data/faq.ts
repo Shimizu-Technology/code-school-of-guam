@@ -1,5 +1,5 @@
 import { COURSE_LAUNCH, COURSE_LAUNCH_WINDOW } from "@/lib/course-launch"
-import { COURSE_INTEREST_HREF, PYTHON_STATUS, PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
+import { COURSE_INTEREST_HREF, PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
 
 export interface FaqLink {
   label: string
@@ -32,7 +32,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Can I enroll in Python Fundamentals now?",
-        answer: `${PYTHON_STATUS} Public enrollment is closed. ${PYTHON_UPDATES_LABEL} by email.`,
+        answer: `Public enrollment is closed. Python Fundamentals is planned to open ${COURSE_LAUNCH.python.openingDate} (Guam time), and you can start at your own pace after it opens. ${PYTHON_UPDATES_LABEL} by email.`,
         links: [{ label: PYTHON_UPDATES_LABEL, href: PYTHON_UPDATES_HREF }],
       },
       {
@@ -41,11 +41,12 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Who is AI for Everyone for, and can kids join?",
-        answer: "The recorded course is for adults who are new to AI, including older adults. Teacher and senior-center versions stay by inquiry through For Teams, with no price shown. Adults can also ask about supervised youth workshops through For Teams.",
+        answer: "The self-paced course is for adults who are new to AI, including older adults. Contact us through For Teams about versions for teachers and senior centers, or about supervised youth workshops.",
+        links: [{ label: "For Teams", href: "/for-teams" }],
       },
       {
         question: "What is Advanced AI?",
-        answer: `Advanced AI is a planned self-paced course for working adults who already use chat AI; no coding needed. ${COURSE_LAUNCH["advanced-ai"].summary} ${COURSE_LAUNCH["advanced-ai"].opening} (Guam time). ${COURSE_LAUNCH["advanced-ai"].offer}.`,
+        answer: `Advanced AI is a planned self-paced course for working adults who already use chat AI, with no coding needed. ${COURSE_LAUNCH["advanced-ai"].summary} It is planned to open ${COURSE_LAUNCH["advanced-ai"].openingDate} (Guam time). ${COURSE_LAUNCH["advanced-ai"].offer}.`,
       },
       {
         question: "Do you offer workshops for schools or companies?",
@@ -67,7 +68,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "When is self-paced Python planned to open?",
-        answer: PYTHON_STATUS,
+        answer: `Python Fundamentals is planned to open ${COURSE_LAUNCH.python.openingDate} (Guam time). Once it opens, you can start at your own pace.`,
       },
       {
         question: "Is the full bootcamp open?",
@@ -82,7 +83,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "How are lessons structured?",
-        answer: `Python Fundamentals has ${COURSE_LAUNCH.python.partsSummary} plus browser exercises. ${COURSE_LAUNCH["ai-for-everyone"].displayTitle} has ${COURSE_LAUNCH["ai-for-everyone"].partsSummary}, with a suggested pace of ${COURSE_LAUNCH["ai-for-everyone"].pace}.`,
+        answer: `Python Fundamentals includes 13 short captioned videos, a short intro from Leon, and browser exercises in Hafa Code. ${COURSE_LAUNCH["ai-for-everyone"].displayTitle} has eight short captioned parts with Leon on camera, a free intro, and printable cards, with a suggested pace of ${COURSE_LAUNCH["ai-for-everyone"].pace}.`,
       },
       {
         question: "Do I need to install software or have a Mac?",
@@ -116,7 +117,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "What AI tools are covered in Advanced AI?",
-        answer: `${COURSE_LAUNCH["advanced-ai"].offer}. ${COURSE_LAUNCH["advanced-ai"].summary} ${COURSE_LAUNCH["advanced-ai"].requirements}`,
+        answer: `Full course details are coming. ${COURSE_LAUNCH["advanced-ai"].summary} ${COURSE_LAUNCH["advanced-ai"].example} ${COURSE_LAUNCH["advanced-ai"].requirements}`,
       },
       {
         question: "What resources do you recommend to get started right now?",
@@ -133,7 +134,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "Are course prices published yet?",
-        answer: `Python Fundamentals is ${COURSE_LAUNCH.python.offer}. AI for Everyone is ${COURSE_LAUNCH["ai-for-everyone"].offer}. Advanced AI details are coming. Public enrollment is closed. We will share full written terms before opening enrollment.`,
+        answer: "Python Fundamentals is $229 one time and includes one written review of your finished project. AI for Everyone is $69 per adult and includes one written reply to a finished check card. Advanced AI details are coming. Public enrollment is closed, and we will share full written terms before enrollment opens.",
       },
       {
         question: "What did the March 2026 bootcamp cost?",
