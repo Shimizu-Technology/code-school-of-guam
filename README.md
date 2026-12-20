@@ -105,7 +105,7 @@ Assign one CSG staff member as list owner, and rehearse these steps with a test 
 | Place | What's there |
 | --- | --- |
 | Netlify Forms, `focused-courses-interest` | Every signup, dated. Suspected spam sits in a separate **Spam** list. |
-| Gmail, `codeschoolofguam@gmail.com` | A notification copy of each signup. |
+| Gmail, `codeschoolofguam@gmail.com` | A notification copy of each signup, from `formresponses@netlify.com`. |
 | Resend **Contacts**, in the course-interest **Segment** | Only people we've copied over to send an update to. No course-update emails have been sent yet, so most people won't be here. |
 | Private do-not-email record | The address and request date, nothing else, for anyone who unsubscribed or asked to be deleted. The list owner keeps it outside Git. |
 | Local exports | Any CSV used to prepare a send. Delete it after the send. |
@@ -115,6 +115,7 @@ Assign one CSG staff member as list owner, and rehearse these steps with a test 
 - **Match addresses** after trimming spaces and lowercasing, in every place. The same person may have signed up twice with different capitals.
 - **Change only course-interest records.** Leave the other forms (`next-cohort-interest`, `partner-inquiry`, the older `python-fundamentals-interest`), student mail and other conversations alone. Procedure 3 is the one exception.
 - **In Gmail, work on single messages.** Gmail can group several people's notifications into one conversation. Open it, delete only this person's message with **Delete this message**, then delete it from **Trash**.
+- **Tell course signups apart in Gmail.** Notifications from all four forms have the same subject and don't name the form. A course signup lists **Courses** and **Audience Role**, or **First Choice** if it's an old one.
 - **Check for other Segments before touching a Resend Contact.** A Contact is shared by every Resend list we have. **Unsubscribed** stops all Broadcasts, and **Delete contact** removes the person from every list. Removing a Contact from a Segment only takes them off that list ([Resend docs](https://resend.com/docs/dashboard/contacts/manage-contacts)).
   - **Only in the course-interest Segment:** change the Contact as the procedure says.
   - **Also in another Segment we still send to:** take the Contact out of the course-interest Segment and change nothing else. Then check that the other Segment is still there.
@@ -147,12 +148,12 @@ Use this when someone asks us to delete their course signup.
 **For a QA test,** use an address that has never been used for a real signup. Then do steps 1 to 4 and skip step 5. If a test was sent with a real person's address, delete only that test submission and its notification, and leave everything else.
 
 1. **Netlify:** delete every `focused-courses-interest` submission from that address, including in **Spam**.
-2. **Gmail:** search `in:anywhere "focused-courses-interest" "<email>"` and delete each matching notification.
+2. **Gmail:** search `in:anywhere from:formresponses@netlify.com "<email>"` and delete each course signup notification it finds.
 3. **Resend:** if there's a Contact, follow the other-Segments rule: delete it, or take it out of the course-interest Segment.
 4. **Local exports:** remove the row.
 5. **Do-not-email record:** add the address and request date.
 
-**Check:** no matches are left in the `focused-courses-interest` form, its **Spam** list, the Gmail search or local exports. The Contact is gone, or it's only in its other Segments.
+**Check:** no matches are left in the `focused-courses-interest` form, its **Spam** list or local exports, and the Gmail search finds no course signups. The Contact is gone, or it's only in its other Segments.
 
 ### 3. Delete everything from our website forms and email
 
@@ -175,7 +176,7 @@ Work through **signups, not addresses**: someone with an old signup may also hav
 
 1. Mark every QA test for deletion and set those aside. Then group the real signups by address.
 2. Mark a real signup for deletion if it's an older copy of a newer real signup from the same person, from someone on the do-not-email record, or only for courses that opened more than 90 days ago.
-3. Delete each marked submission in Netlify, then its Gmail notification. Match them by the `consent_timestamp` inside both, not by when Gmail received it. Leave the signups you're keeping.
+3. Delete each marked submission in Netlify, then its Gmail notification. Match them by address and by the consent time inside both (`consent_timestamp` in Netlify, **Consent Timestamp** in the email), not by when Gmail received it. The oldest signups have no consent time, so match those by address and the fields they list. Leave the signups you're keeping.
 4. Delete a Contact only if none of that person's real signups are left, and follow the other-Segments rule.
 5. Delete old local exports. Keep real entries on the do-not-email record.
 
