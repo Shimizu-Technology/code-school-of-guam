@@ -173,10 +173,10 @@ This covers the website forms and the school inbox. If the person is also a stud
 
 Work through **signups, not addresses**: someone with an old signup may also have a newer one we still need.
 
-1. Group all `focused-courses-interest` signups by address.
-2. Mark a signup for deletion if it's a QA test, an older copy of a newer signup from the same person, from someone on the do-not-email record, or only for courses that opened more than 90 days ago.
+1. Mark every QA test for deletion and set those aside. Then group the real signups by address.
+2. Mark a real signup for deletion if it's an older copy of a newer real signup from the same person, from someone on the do-not-email record, or only for courses that opened more than 90 days ago.
 3. Delete each marked submission in Netlify, then its Gmail notification. Match them by the `consent_timestamp` inside both, not by when Gmail received it. Leave the signups you're keeping.
-4. Delete a Contact only if none of that person's signups are left, and follow the other-Segments rule.
+4. Delete a Contact only if none of that person's real signups are left, and follow the other-Segments rule.
 5. Delete old local exports. Keep real entries on the do-not-email record.
 
 **Check:** every marked signup is gone, every signup you kept is still in Netlify, and every kept person who was in Resend is still there. Write down the date of the review.
