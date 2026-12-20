@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRight, Code2, Cpu, GraduationCap, Sparkles, Users } from "lucide-react"
 import { UnifiedInquiryForm } from "@/components/unified-inquiry-form"
-import { COURSE_LAUNCH } from "@/lib/course-launch"
+import { COURSE_LAUNCH, COURSE_LAUNCH_WINDOW } from "@/lib/course-launch"
 import { buildSocialMetadata } from "@/lib/metadata"
 import {
   PYTHON_UPDATES_LABEL,
@@ -12,11 +12,11 @@ import {
 
 export const metadata: Metadata = {
   title: "Courses — Python & AI",
-  description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from February to March 2027.`,
+  description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from ${COURSE_LAUNCH_WINDOW}.`,
   alternates: { canonical: "/courses" },
   ...buildSocialMetadata({
     title: "Courses | Code School of Guam",
-    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from February to March 2027.`,
+    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from ${COURSE_LAUNCH_WINDOW}.`,
     url: "/courses",
   }),
 }
@@ -50,7 +50,7 @@ export default function CoursesPage() {
             </div>
           </div>
           <div className="border-l-2 border-ruby-500 pl-6 text-sm leading-7 text-slate-600 sm:text-base">
-            <p>Three self-paced courses are planned for February and March 2027. Public enrollment is closed.</p>
+            <p>Three self-paced courses are planned for {COURSE_LAUNCH_WINDOW}. Public enrollment is closed.</p>
           </div>
         </div>
       </section>
@@ -68,31 +68,36 @@ export default function CoursesPage() {
           </div>
 
           <div className="mt-12 space-y-6">
-            {COURSE_LINEUP.map(({ icon: Icon, format, title, audience, summary, opening, offer, href, interestHref, updateLabel }) => (
-              <article
-                key={title}
-                className="grid gap-8 rounded-2xl border border-[#ded7c9] bg-[#faf7f0] p-7 sm:p-9 lg:grid-cols-[1.15fr_0.85fr] lg:items-center"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Icon className="h-5 w-5 text-ruby-700" aria-hidden="true" />
-                    <span className="csg-label text-ruby-700">{format}</span>
+            {COURSE_LINEUP.map((course) => {
+              const { icon: Icon, format, title, audience, summary, opening, offer, href, interestHref, updateLabel } = course
+              const subtitle = "subtitle" in course ? course.subtitle : undefined
+              return (
+                <article
+                  key={title}
+                  className="grid gap-8 rounded-2xl border border-[#ded7c9] bg-[#faf7f0] p-7 sm:p-9 lg:grid-cols-[1.15fr_0.85fr] lg:items-center"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Icon className="h-5 w-5 text-ruby-700" aria-hidden="true" />
+                      <span className="csg-label text-ruby-700">{format}</span>
+                    </div>
+                    <h3 className="mt-4 font-serif text-3xl font-semibold text-slate-950 sm:text-4xl">{title}</h3>
+                    {subtitle ? <p className="mt-1 font-serif text-xl font-medium text-ruby-800">“{subtitle}”</p> : null}
+                    <p className="mt-2 text-sm font-semibold text-slate-700">{audience}</p>
+                    <p className="mt-3 text-sm font-semibold leading-6 text-slate-800">{opening} (Guam time)<br />{offer}</p>
+                    <div className="mt-6 flex flex-wrap gap-3">
+                      <Link href={interestHref} className="csg-button">
+                        {updateLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                      <Link href={href} className="csg-button-secondary">
+                        See {title}
+                      </Link>
+                    </div>
                   </div>
-                  <h3 className="mt-4 font-serif text-3xl font-semibold text-slate-950 sm:text-4xl">{title}</h3>
-                  <p className="mt-2 text-sm font-semibold text-slate-700">{audience}</p>
-                  <p className="mt-3 text-sm font-semibold leading-6 text-slate-800">{opening} (Guam time)<br />{offer}</p>
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <Link href={interestHref} className="csg-button">
-                      {updateLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                    <Link href={href} className="csg-button-secondary">
-                      See {title}
-                    </Link>
-                  </div>
-                </div>
-                <p className="rounded-xl border border-[#ded7c9] bg-white p-6 leading-7 text-slate-700">{summary}</p>
-              </article>
-            ))}
+                  <p className="rounded-xl border border-[#ded7c9] bg-white p-6 leading-7 text-slate-700">{summary}</p>
+                </article>
+              )
+            })}
           </div>
         </div>
       </section>

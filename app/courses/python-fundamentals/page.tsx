@@ -36,7 +36,7 @@ const courseSteps = [
   {
     number: "01",
     title: "Make a program decide",
-    detail: "Run Python in your browser, work with values and variables, and use conditions to check a budget.",
+    detail: "Each part opens with a real-world use. Run Python in your browser, work with values and variables, and use conditions to check a budget.",
     outcome: "A small budget decision program",
   },
   {
@@ -47,9 +47,15 @@ const courseSteps = [
   },
   {
     number: "03",
-    title: "Finish, test, and explain it",
-    detail: "Build and test your expense-and-budget program on edge cases like an empty list or exact budget, then submit it in CSG Learn for feedback.",
-    outcome: "A working expense-and-budget program you can explain",
+    title: "Build and test your expense report",
+    detail: "Put everything together to total purchases, group them by category, find the biggest expense, and test edge cases like an empty list or exact budget.",
+    outcome: "A working expense report you tested yourself",
+  },
+  {
+    number: "04",
+    title: "Ask an AI, then check it",
+    detail: "In the closing part, ask a free AI chatbot for a change to your program, check what it gave you, fix it, and explain how it works before submitting in CSG Learn.",
+    outcome: "A finished expense report you can check, fix, and explain",
   },
 ] as const
 
@@ -142,11 +148,11 @@ export default function PythonFundamentalsPage() {
           <div className="mt-10 grid gap-px border border-slate-300 bg-slate-300 md:grid-cols-2">
             <article className="bg-white p-7 sm:p-9">
               <h3 className="font-serif text-3xl font-semibold text-slate-950">Study on your schedule</h3>
-              <p className="mt-4 leading-7 text-slate-700">Try three weeks at 3–5 hours a week. Work through 12 short captioned videos and exercises in CSG Learn, and write and run Python in Hafa Code.</p>
+              <p className="mt-4 leading-7 text-slate-700">Work through {course.partsSummary} and exercises in CSG Learn, and write and run Python in Hafa Code. Each part opens with a real-world use.</p>
             </article>
             <article className="bg-[#fbfaf7] p-7 sm:p-9">
               <h3 className="font-serif text-3xl font-semibold text-slate-950">Get one written project review</h3>
-              <p className="mt-4 leading-7 text-slate-700">Submit your complete expense report in CSG Learn during your support window. We’ll share access, support and refund terms before enrollment opens.</p>
+              <p className="mt-4 leading-7 text-slate-700">Submit your finished expense report in CSG Learn during your support window for one written review. We’ll share access, support, and refund terms before enrollment opens.</p>
             </article>
           </div>
         </div>
@@ -203,6 +209,7 @@ export default function PythonFundamentalsPage() {
             <div className="mt-8 rounded-xl border border-[#ded7c9] bg-[#faf7f0] p-6">
               <h3 className="font-serif text-2xl font-semibold text-slate-950">How this course is made</h3>
               <p className="mt-3 text-sm leading-6 text-slate-700">{PYTHON_AI_VOICE_DISCLOSURE}</p>
+              <p className="mt-2 text-sm leading-6 text-slate-700">The short course intro is in Leon&apos;s real voice.</p>
             </div>
           </div>
 
