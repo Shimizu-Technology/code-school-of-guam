@@ -1,4 +1,4 @@
-import { COURSE_LAUNCH } from "@/lib/course-launch"
+import { COURSE_LAUNCH, COURSE_LAUNCH_WINDOW } from "@/lib/course-launch"
 import { COURSE_INTEREST_HREF, PYTHON_STATUS, PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
 
 export interface FaqLink {
@@ -27,7 +27,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "What courses is Code School of Guam offering?",
-        answer: "Three self-paced courses are planned for February and March 2027: Python Fundamentals for beginner coding, AI for Everyone for checking chatbot answers, and Advanced AI for repeatable workflows. Join the course interest list for updates.",
+        answer: `Three self-paced courses are planned for ${COURSE_LAUNCH_WINDOW}: Python Fundamentals for beginner coding, ${COURSE_LAUNCH["ai-for-everyone"].displayTitle} for everyday AI tasks and checking answers, and Advanced AI for handing a repeating task to AI safely. Join the course interest list for updates.`,
         links: [{ label: "course interest list", href: COURSE_INTEREST_HREF }],
       },
       {
@@ -37,15 +37,15 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Do I need prior coding experience?",
-        answer: "No. Python Fundamentals and AI for Everyone both start from the basics with no prior coding experience required. Advanced AI is designed for working adults who already use chat AI.",
+        answer: "No. Python Fundamentals and AI for Everyone both start from the basics with no prior coding experience required. Advanced AI is for working adults who already use chat AI, with no coding needed.",
       },
       {
         question: "Who is AI for Everyone for, and can kids join?",
-        answer: "The recorded course is for adults who are new to AI, including older adults. Teachers and senior-center organizers can ask about separate options through For Teams. Adults can ask about supervised youth workshops through For Teams.",
+        answer: "The recorded course is for adults who are new to AI, including older adults. Teacher and senior-center versions stay by inquiry through For Teams, with no price shown. Adults can also ask about supervised youth workshops through For Teams.",
       },
       {
         question: "What is Advanced AI?",
-        answer: "Advanced AI is a planned self-paced course for working adults who already use chat AI. Bring a task you repeat and practice building a workflow you can check. Details coming.",
+        answer: `Advanced AI is a planned self-paced course for working adults who already use chat AI; no coding needed. ${COURSE_LAUNCH["advanced-ai"].summary} ${COURSE_LAUNCH["advanced-ai"].opening} (Guam time). ${COURSE_LAUNCH["advanced-ai"].offer}.`,
       },
       {
         question: "Do you offer workshops for schools or companies?",
@@ -82,11 +82,11 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "How are lessons structured?",
-        answer: "Python Fundamentals has 12 short captioned videos and browser exercises. AI for Everyone has six captioned videos with Leon, practice activities, and printable cards.",
+        answer: `Python Fundamentals has ${COURSE_LAUNCH.python.partsSummary} plus browser exercises. ${COURSE_LAUNCH["ai-for-everyone"].displayTitle} has ${COURSE_LAUNCH["ai-for-everyone"].partsSummary}, with a suggested pace of ${COURSE_LAUNCH["ai-for-everyone"].pace}.`,
       },
       {
         question: "Do I need to install software or have a Mac?",
-        answer: "No. For Python Fundamentals, you write and run Python directly in your browser using Hafa Code — nothing to install, and you do not need a Mac. Lessons and project feedback live in CSG Learn.",
+        answer: `For Python Fundamentals, you write and run Python directly in your browser using Hafa Code — nothing to install, and you do not need a Mac. Lessons and project feedback live in CSG Learn. For Advanced AI: ${COURSE_LAUNCH["advanced-ai"].requirements}`,
         links: [{ label: "Hafa Code", href: "https://code.shimizu-technology.com" }],
       },
       {
@@ -116,7 +116,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "What AI tools are covered in Advanced AI?",
-        answer: "Details are coming. The course will focus on turning a repeating task into a workflow with a review step.",
+        answer: `${COURSE_LAUNCH["advanced-ai"].offer}. ${COURSE_LAUNCH["advanced-ai"].summary} ${COURSE_LAUNCH["advanced-ai"].requirements}`,
       },
       {
         question: "What resources do you recommend to get started right now?",

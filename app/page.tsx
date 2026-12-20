@@ -3,7 +3,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, Code2, Cpu, Sparkles } from "lucide-react"
 import "./home.css"
-import { COURSE_LAUNCH } from "@/lib/course-launch"
+import { COURSE_LAUNCH, COURSE_LAUNCH_WINDOW } from "@/lib/course-launch"
 import { buildSocialMetadata } from "@/lib/metadata"
 import { HeroEditor } from "@/components/home/hero-editor"
 import { PythonCodeStatic } from "@/components/home/python-code-static"
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   ...buildSocialMetadata({
     title: "Code School of Guam — Practical Coding & AI Courses",
-    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from February to March 2027.`,
+    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from ${COURSE_LAUNCH_WINDOW}.`,
     url: "https://codeschoolofguam.com",
   }),
 }
@@ -84,7 +84,7 @@ const QUICK_FAQS = [
   },
   {
     q: "How are lessons structured?",
-    a: "Recorded coding lessons come in 6–8 minute parts (12 minutes at most) with captions and adjustable speed. Python includes one written project review. AI for Everyone includes a written reply to your fact-check card.",
+    a: `Python Fundamentals has ${COURSE_LAUNCH.python.partsSummary} (6–8 minute parts, 12 minutes at most) plus one written review of your finished project. AI for Everyone has ${COURSE_LAUNCH["ai-for-everyone"].partsSummary}, with one written reply to a finished check card.`,
   },
   {
     q: "Can my school or company book a workshop?",
@@ -179,7 +179,7 @@ export default function HomePage() {
             </div>
             <div data-reveal>
               <p className="text-lg leading-8 text-slate-600">
-                Start with a practical task and build from there. These three self-paced courses are planned for February and March 2027. Join the interest list for updates on the courses you choose.
+                Start with a practical task and build from there. These three self-paced courses are planned for {COURSE_LAUNCH_WINDOW}. Join the interest list for updates on the courses you choose.
               </p>
               <Link href={COURSE_INTEREST_HREF} className="mt-3 inline-flex min-h-11 items-center gap-2 font-bold text-ruby-800 underline underline-offset-4">
                 Join the interest list <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -188,30 +188,35 @@ export default function HomePage() {
           </div>
 
           <div className="mt-12 grid gap-6 lg:grid-cols-3">
-            {COURSES.map(({ icon: Icon, format, title, opening, offer, audience, summary, href, interestHref, updateLabel }) => (
-              <article
-                key={title}
-                className="flex flex-col rounded-2xl border border-[#ded7c9] bg-[#faf7f0] p-7"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="rounded-full bg-[#f7eeeb] px-3 py-1 text-xs font-bold text-ruby-800">
-                    {format}
-                  </span>
-                  <Icon className="h-5 w-5 shrink-0 text-ruby-700" aria-hidden="true" />
-                </div>
-                <h3 className="mt-5 font-serif text-3xl font-medium text-slate-950">{title}</h3>
-                <p className="mt-2 text-sm font-semibold leading-6 text-slate-800">{opening} (Guam time)<br />{offer}</p>
-                <p className="mt-3 text-sm leading-6 text-slate-700">{summary}</p>
-                <p className="mt-3 text-sm leading-6 text-slate-600">{audience}</p>
-                <Link
-                  href={interestHref}
-                  className="mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-sm font-bold text-ruby-800 underline underline-offset-4 hover:text-ruby-700"
+            {COURSES.map((course) => {
+              const { icon: Icon, format, title, opening, offer, audience, summary, href, interestHref, updateLabel } = course
+              const subtitle = "subtitle" in course ? course.subtitle : undefined
+              return (
+                <article
+                  key={title}
+                  className="flex flex-col rounded-2xl border border-[#ded7c9] bg-[#faf7f0] p-7"
                 >
-                  {updateLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <Link href={href} className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-700 underline underline-offset-4">See {title}</Link>
-              </article>
-            ))}
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="rounded-full bg-[#f7eeeb] px-3 py-1 text-xs font-bold text-ruby-800">
+                      {format}
+                    </span>
+                    <Icon className="h-5 w-5 shrink-0 text-ruby-700" aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-5 font-serif text-3xl font-medium text-slate-950">{title}</h3>
+                  {subtitle ? <p className="mt-1 font-serif text-lg font-medium text-ruby-800">“{subtitle}”</p> : null}
+                  <p className="mt-2 text-sm font-semibold leading-6 text-slate-800">{opening} (Guam time)<br />{offer}</p>
+                  <p className="mt-3 text-sm leading-6 text-slate-700">{summary}</p>
+                  <p className="mt-3 text-sm leading-6 text-slate-600">{audience}</p>
+                  <Link
+                    href={interestHref}
+                    className="mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-sm font-bold text-ruby-800 underline underline-offset-4 hover:text-ruby-700"
+                  >
+                    {updateLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  <Link href={href} className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-700 underline underline-offset-4">See {title}</Link>
+                </article>
+              )
+            })}
           </div>
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#ded7c9] bg-[#faf7f0] px-6 py-4 text-sm text-slate-700">

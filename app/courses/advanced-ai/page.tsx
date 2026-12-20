@@ -25,7 +25,7 @@ export default function AdvancedAiPage() {
           <div>
             <p className="csg-label text-ruby-700">{course.title} · {course.format}</p>
             <h1 className="mt-6 max-w-3xl font-serif text-5xl font-semibold leading-[0.98] tracking-[-0.045em] sm:text-6xl md:text-7xl">
-              Turn a task you do every week into a workflow you can check.
+              Hand one repeating task to AI safely.
             </h1>
             <p className="mt-5 text-sm font-semibold leading-6 text-slate-800">{course.opening} (Guam time)<br />{course.offer}</p>
             <Link href={course.interestHref} className="csg-button mt-6">
@@ -41,10 +41,16 @@ export default function AdvancedAiPage() {
       </section>
 
       <section id="labs" className="scroll-mt-24 border-b border-slate-200 bg-white py-16 md:py-24">
-        <div className="container mx-auto px-4 sm:px-8">
-          <h2 className="font-serif text-3xl font-semibold text-slate-950">Start with a task you already do</h2>
-          <p className="mt-4 max-w-2xl leading-7 text-slate-700">For example, turn fictional meeting notes into an action list. Write clear instructions, keep a record of what ran, and check the result before sharing it. Details coming.</p>
-          <p className="mt-5 max-w-2xl leading-7 text-slate-700">New to chat AI? <Link href="/courses/ai-for-everyone" className="font-semibold text-ruby-800 underline underline-offset-4">Start with AI for Everyone</Link> to practice checking a chatbot’s answer.</p>
+        <div className="container mx-auto grid gap-10 px-4 sm:px-8 lg:grid-cols-2 lg:gap-14">
+          <div>
+            <h2 className="font-serif text-3xl font-semibold text-slate-950">What you need</h2>
+            <p className="mt-4 max-w-2xl leading-7 text-slate-700">{course.requirements}</p>
+          </div>
+          <div className="rounded-2xl border border-[#ded7c9] bg-[#faf7f0] p-7 sm:p-8">
+            <h2 className="font-serif text-3xl font-semibold text-slate-950">{course.offer}</h2>
+            <p className="mt-4 leading-7 text-slate-700">No price or checkout is posted yet. Join the updates list to hear when course details and enrollment open.</p>
+            <p className="mt-5 leading-7 text-slate-700">New to chat AI? <Link href="/courses/ai-for-everyone" className="font-semibold text-ruby-800 underline underline-offset-4">Start with AI for Everyone</Link> to practice everyday tasks and checking answers.</p>
+          </div>
         </div>
       </section>
 

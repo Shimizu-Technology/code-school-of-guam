@@ -61,8 +61,8 @@ for (const [route, html] of pages) {
 test('published routes enforce offer accuracy and Python-only AI-voice disclosure', () => {
   const offers = [
     ['/courses/python-fundamentals', 'python', 'February 6, 2027', '$229'],
-    ['/courses/ai-for-everyone', 'ai-for-everyone', 'February 27, 2027', '$59'],
-    ['/courses/advanced-ai', 'advanced-ai', 'March 27, 2027', 'Details coming'],
+    ['/courses/ai-for-everyone', 'ai-for-everyone', 'February 27, 2027', '$69'],
+    ['/courses/advanced-ai', 'advanced-ai', 'April 10, 2027', 'Details coming'],
   ]
   const aiDisclosure = 'Leon writes and checks every lesson. The lessons are narrated with an AI voice so he can make more of them and keep them current. Your questions and reviews always come from Leon and the CSG team.'
 
@@ -73,10 +73,10 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
 
     assert.doesNotMatch(
       publicCopy,
-      /April 2027|invitation.only|four live labs|4 live labs|short live classes|Guam.s first|100% completion|Python Automation|SQL and Data Basics|Ruby Fundamentals|JavaScript Fundamentals|AI Engineering with Python|Agent Workflows for Developers|Who teaches|98 distinct|98 attendees|wonderful seminar/i,
+      /March 27|Mar 27|12 short|six captioned|three weeks|meeting notes|invitation.only|four live labs|4 live labs|short live classes|Guam.s first|100% completion|Python Automation|SQL and Data Basics|Ruby Fundamentals|JavaScript Fundamentals|AI Engineering with Python|Agent Workflows for Developers|Who teaches|98 distinct|98 attendees|wonderful seminar/i,
       route,
     )
-    assert.doesNotMatch(publicCopy, /\$149|\$199|\$249|\$299|\$350|\$575|\$600|\$750|\$925|\$1,500/, route)
+    assert.doesNotMatch(publicCopy, /\$59|\$149|\$199|\$249|\$299|\$350|\$575|\$600|\$750|\$925|\$1,500/, route)
 
     if (route !== '/curriculum') assert.doesNotMatch(publicCopy, /Rails APIs/i, route)
     if (route === '/programs') {
@@ -98,7 +98,25 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
         assert.ok(doc.querySelector('meta[property="og:description"]').content.includes(date))
       }
     }
-    if (route === '/courses/advanced-ai') assert.doesNotMatch(mainText, /\$\d/)
+    if (route === '/courses/python-fundamentals') {
+      assert.ok(mainText.includes('13 short captioned videos plus a short intro from Leon'), 'Python page missing 13 short videos + intro')
+      assert.ok(mainText.includes('Ask an AI, then check it'), 'Python page missing closing AI part')
+      assert.ok(mainText.includes('real-world use'), 'Python page missing real-world use')
+    }
+    if (route === '/courses/ai-for-everyone') {
+      assert.ok(mainText.includes('Everyday AI, Checked'), 'AI for Everyone page missing subtitle')
+      assert.ok(mainText.includes('Eight short captioned parts with Leon on camera'), 'AI for Everyone page missing eight parts')
+      assert.ok(mainText.includes('two parts a week for four weeks'), 'AI for Everyone page missing four-week pace')
+      for (const use of ['Rewriting a message and checking it kept the facts', 'Explaining a confusing bill', 'Translating a notice and checking the translation']) {
+        assert.ok(mainText.includes(use), `AI for Everyone page missing everyday use: ${use}`)
+      }
+    }
+    if (route === '/courses/advanced-ai') {
+      assert.doesNotMatch(mainText, /\$\d/)
+      assert.ok(mainText.includes("You leave with one task you can hand to AI safely: a spec, an agent run you checked, a second AI's review against your checklist, and a private version that runs offline on your laptop."), 'Advanced AI page missing promise')
+      assert.ok(mainText.includes("An Apple Silicon Mac (M1 or newer, macOS 14 or later), or a Windows laptop with at least 8 GB of memory that passes our 2-minute LM Studio check."), 'Advanced AI page missing computer requirements')
+      assert.equal(Array.from(doc.querySelectorAll('a')).some((a) => /LM Studio|2-minute/i.test(a.textContent || '')), false, '2-minute LM Studio check must not be linked yet')
+    }
     if (['/', '/courses', '/courses/python-fundamentals'].includes(route)) {
       const hero = doc.querySelector('main section')
       assert.ok(Array.from(hero.querySelectorAll('a')).some((a) => a.textContent.trim() === 'Get Python updates'), route)
