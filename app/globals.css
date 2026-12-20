@@ -282,6 +282,8 @@ body {
     max-height: none;
   }
   .csg-chat-tagline { display: none; }
+  /* The floating button would cover Send. The window has its own close button. */
+  .chat-launcher[aria-expanded="true"] { display: none; }
   .csg-chat-header { padding-block: 0; }
   .csg-chat-input { padding-block: 0.375rem; }
 }
