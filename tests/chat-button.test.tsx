@@ -10,11 +10,15 @@ import { SiteHeader } from '../components/site-header'
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
+const stubWidth = (desktop: boolean) => vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: desktop, addEventListener: vi.fn(), removeEventListener: vi.fn() })))
+
 test('the launcher stays mounted, fades in after scrolling, stays desktop-only, and has no attention pulse', () => {
+  stubWidth(true)
   Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
   const { container } = render(<ChatButton />)
   const launcher = screen.getByRole('button', { hidden: true, name: 'Open chat' })
   expect(launcher.getAttribute('data-visible')).toBe('false')
+  expect(launcher.getAttribute('aria-expanded')).toBe('false')
   expect(launcher.className).toContain('invisible')
   expect(launcher.className).toContain('hidden')
   expect(launcher.className).toContain('lg:flex')
@@ -30,10 +34,11 @@ test('the launcher stays mounted, fades in after scrolling, stays desktop-only, 
   fireEvent.click(launcher)
   expect(screen.getByRole('dialog', { name: 'CSG Assistant' })).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Close chat' })).toBe(launcher)
+  expect(launcher.getAttribute('aria-expanded')).toBe('true')
 })
 
 test('the mobile header chat button opens and closes the shared chat window and restores focus', () => {
-  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })))
+  stubWidth(false)
   render(
     <>
       <SiteHeader />
@@ -56,4 +61,29 @@ test('the mobile header chat button opens and closes the shared chat window and 
   expect(screen.queryByRole('dialog', { name: 'CSG Assistant' })).toBeNull()
   expect(headerChatButton.getAttribute('aria-label')).toBe('Open chat')
   expect(document.activeElement).toBe(headerChatButton)
+})
+
+test.each([
+  ['phone to desktop', false, true],
+  ['desktop to phone', true, false],
+])('closing after a resize from %s focuses the chat button that is on screen', (_label, openedOnDesktop, closedOnDesktop) => {
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
+  stubWidth(openedOnDesktop)
+  render(
+    <>
+      <SiteHeader />
+      <ChatButton />
+    </>
+  )
+  const buttons = screen.getAllByRole('button', { hidden: true, name: 'Open chat' })
+  const header = buttons.find((el) => el.closest('header'))!
+  const launcher = buttons.find((el) => !el.closest('header'))!
+  fireEvent.click(openedOnDesktop ? launcher : header)
+  expect(screen.getByRole('dialog', { name: 'CSG Assistant' })).toBeTruthy()
+
+  stubWidth(closedOnDesktop)
+  fireEvent(window, new CustomEvent('csg-chat-close'))
+  expect(screen.queryByRole('dialog', { name: 'CSG Assistant' })).toBeNull()
+  expect(document.activeElement).toBe(closedOnDesktop ? launcher : header)
+  if (closedOnDesktop) expect(launcher.getAttribute('data-visible')).toBe('true')
 })

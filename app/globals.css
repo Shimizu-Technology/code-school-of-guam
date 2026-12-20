@@ -272,6 +272,26 @@ body {
   }
 }
 
+/* Short screens (a phone on its side): use the full height so messages and the
+   input both fit. Unlayered so it wins over the sm: height utilities. */
+@media (max-height: 420px) {
+  .csg-chat-window {
+    top: 0.5rem;
+    bottom: auto;
+    height: calc(100dvh - 1rem);
+    max-height: none;
+  }
+  .csg-chat-tagline { display: none; }
+  .csg-chat-header { padding-block: 0; }
+  .csg-chat-input { padding-block: 0.375rem; }
+}
+
+/* With the keyboard open there's no room for the AI notice either. It comes back
+   when the keyboard closes. */
+@media (max-height: 300px) {
+  .csg-chat-notice { display: none; }
+}
+
 /* Shared public-site controls and restrained editorial page openings. */
 @layer components {
   .csg-button {

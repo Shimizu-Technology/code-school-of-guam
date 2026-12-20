@@ -102,7 +102,7 @@ export function SiteHeader() {
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false)
-                requestChatToggle("header")
+                requestChatToggle()
               }}
               aria-label={chatOpen ? "Close chat" : "Open chat"}
               aria-expanded={chatOpen}

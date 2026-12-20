@@ -7,13 +7,14 @@ import {
   broadcastChatState,
   CHAT_CLOSE_EVENT,
   CHAT_TOGGLE_EVENT,
-  type ChatToggleDetail,
-  type ChatTriggerSource,
 } from "@/components/chat-state";
 
 const ChatWindow = dynamic(() => import("./chat-window").then((module) => module.ChatWindow), { ssr: false });
 
 const CHAT_VISIBILITY_SCROLL_Y = 520;
+
+// The floating launcher shows at lg and up; below that the header button does.
+const launcherIsShown = () => window.matchMedia("(min-width: 1024px)").matches;
 
 export function ChatButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -21,10 +22,9 @@ export function ChatButton() {
   const launcherRef = useRef<HTMLButtonElement>(null);
   const hasOpenedRef = useRef(false);
   const preserveLauncherRef = useRef(false);
-  const lastTriggerRef = useRef<ChatTriggerSource>("launcher");
 
   const closeChat = useCallback(() => {
-    if (lastTriggerRef.current === "launcher") {
+    if (launcherIsShown()) {
       // Protect the launcher from momentum-scroll updates until focus returns.
       preserveLauncherRef.current = true;
       setIsVisible(true);
@@ -32,42 +32,32 @@ export function ChatButton() {
     setIsOpen(false);
   }, []);
 
-  const toggleChat = useCallback((source: ChatTriggerSource = "launcher") => {
-    setIsOpen((prev) => {
-      if (prev) {
-        if (lastTriggerRef.current === "launcher") {
-          preserveLauncherRef.current = true;
-          setIsVisible(true);
-        }
-        return false;
-      }
-      lastTriggerRef.current = source;
-      hasOpenedRef.current = true;
-      return true;
-    });
-  }, []);
+  const toggleChat = useCallback(() => {
+    if (isOpen) {
+      closeChat();
+      return;
+    }
+    hasOpenedRef.current = true;
+    setIsOpen(true);
+  }, [closeChat, isOpen]);
 
   useEffect(() => {
-    const handleToggle = (event: Event) => {
-      const source = (event as CustomEvent<ChatToggleDetail>).detail?.source ?? "header";
-      toggleChat(source);
-    };
-    const handleClose = () => {
-      closeChat();
-    };
-    window.addEventListener(CHAT_TOGGLE_EVENT, handleToggle);
-    window.addEventListener(CHAT_CLOSE_EVENT, handleClose);
+    window.addEventListener(CHAT_TOGGLE_EVENT, toggleChat);
+    window.addEventListener(CHAT_CLOSE_EVENT, closeChat);
     return () => {
-      window.removeEventListener(CHAT_TOGGLE_EVENT, handleToggle);
-      window.removeEventListener(CHAT_CLOSE_EVENT, handleClose);
+      window.removeEventListener(CHAT_TOGGLE_EVENT, toggleChat);
+      window.removeEventListener(CHAT_CLOSE_EVENT, closeChat);
     };
   }, [closeChat, toggleChat]);
 
   useEffect(() => {
-    const returnFocusToHeader = !isOpen && hasOpenedRef.current && lastTriggerRef.current === "header";
-    broadcastChatState({ open: isOpen, returnFocusToHeader });
+    // Return focus to whichever button is on screen now. The window may have
+    // been resized or rotated since the chat opened.
+    const justClosed = !isOpen && hasOpenedRef.current;
+    const focusLauncher = justClosed && launcherIsShown();
+    broadcastChatState({ open: isOpen, returnFocusToHeader: justClosed && !focusLauncher });
 
-    if (!isOpen && hasOpenedRef.current && lastTriggerRef.current === "launcher") {
+    if (focusLauncher) {
       launcherRef.current?.focus();
       preserveLauncherRef.current = false;
     }
@@ -102,7 +92,7 @@ export function ChatButton() {
       <button
         ref={launcherRef}
         type="button"
-        onClick={() => toggleChat("launcher")}
+        onClick={toggleChat}
         onBlur={() => {
           preserveLauncherRef.current = false;
           if (!isOpen && window.scrollY <= CHAT_VISIBILITY_SCROLL_Y) setIsVisible(false);
@@ -116,6 +106,7 @@ export function ChatButton() {
             : "bg-ruby-600 text-white hover:bg-ruby-700"
         }`}
         aria-label={isOpen ? "Close chat" : "Open chat"}
+        aria-expanded={isOpen}
       >
         {isOpen ? (
           <X className="h-6 w-6" aria-hidden="true" />
