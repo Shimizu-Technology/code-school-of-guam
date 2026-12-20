@@ -2,7 +2,14 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const test = require('node:test')
+const ts = require('typescript')
 const { JSDOM } = require('jsdom')
+
+const EXPECTED_SOCIAL_CARD_URL = 'https://codeschoolofguam.com/images/csg-courses-social-card.png'
+const EXPECTED_ADVANCED_AI_PROMISE =
+  "You leave with one task you can hand to AI safely: a spec, an agent run you checked, a second AI's review against your checklist, and a private version that runs offline on your laptop."
+const EXPECTED_ADVANCED_AI_REQUIREMENTS =
+  "An Apple Silicon Mac (M1 or newer, macOS 14 or later), or a Windows laptop with at least 8 GB of memory that passes our 2-minute LM Studio check. Intel Macs, tablets and Chromebooks can't do this course. 16 GB of memory is recommended. You'll also need a free personal Google account (not a work account)."
 
 const routes = [
   '/',
@@ -37,8 +44,9 @@ for (const [route, html] of pages) {
     assert.ok(doc.querySelector('nav[aria-label="Main navigation"]'))
     const ogImage = doc.querySelector('meta[property="og:image"]')?.getAttribute('content')
     const twitterImage = doc.querySelector('meta[name="twitter:image"]')?.getAttribute('content')
-    assert.match(ogImage || '', /\/images\/csg-courses-social-card\.png$/, `${route}: missing og:image`)
-    assert.match(twitterImage || '', /\/images\/csg-courses-social-card\.png$/, `${route}: missing twitter:image`)
+    assert.equal(ogImage, EXPECTED_SOCIAL_CARD_URL, `${route}: unexpected og:image`)
+    assert.equal(twitterImage, EXPECTED_SOCIAL_CARD_URL, `${route}: unexpected twitter:image`)
+    assert.doesNotMatch(html, /code-school-social-card/, `${route}: stale social card reference`)
     for (const a of doc.querySelectorAll('a[href^="/"]')) {
       const href = a.getAttribute('href')
       if (href.startsWith('//')) continue
@@ -100,11 +108,15 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
     }
     if (route === '/courses/python-fundamentals') {
       assert.ok(mainText.includes('13 short captioned videos plus a short intro from Leon'), 'Python page missing 13 short videos + intro')
+      assert.ok(mainText.includes('$229 one time'), 'Python page missing $229 one time price')
+      assert.ok(mainText.includes('One written review of the finished project'), 'Python page missing written project review terms')
       assert.ok(mainText.includes('Ask an AI, then check it'), 'Python page missing closing AI part')
       assert.ok(mainText.includes('real-world use'), 'Python page missing real-world use')
     }
     if (route === '/courses/ai-for-everyone') {
       assert.ok(mainText.includes('Everyday AI, Checked'), 'AI for Everyone page missing subtitle')
+      assert.ok(mainText.includes('$69 per adult'), 'AI for Everyone page missing $69 per adult price')
+      assert.ok(mainText.includes('One written reply to a finished check card'), 'AI for Everyone page missing written check-card review terms')
       assert.ok(mainText.includes('Eight short captioned parts with Leon on camera'), 'AI for Everyone page missing eight parts')
       assert.ok(mainText.includes('two parts a week for four weeks'), 'AI for Everyone page missing four-week pace')
       for (const use of ['Rewriting a message and checking it kept the facts', 'Explaining a confusing bill', 'Translating a notice and checking the translation']) {
@@ -113,10 +125,18 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
     }
     if (route === '/courses/advanced-ai') {
       assert.doesNotMatch(mainText, /\$\d/)
-      assert.ok(mainText.includes("You leave with one task you can hand to AI safely: a spec, an agent run you checked, a second AI's review against your checklist, and a private version that runs offline on your laptop."), 'Advanced AI page missing promise')
-      assert.ok(mainText.includes("An Apple Silicon Mac (M1 or newer, macOS 14 or later), or a Windows laptop with at least 8 GB of memory that passes our 2-minute LM Studio check."), 'Advanced AI page missing computer requirements')
+      assert.ok(mainText.includes(EXPECTED_ADVANCED_AI_PROMISE), 'Advanced AI page missing verbatim promise')
+      assert.ok(mainText.includes('comparing a folder of vendor quotes'), 'Advanced AI page missing everyday work example')
+      assert.ok(mainText.includes(EXPECTED_ADVANCED_AI_REQUIREMENTS), 'Advanced AI page missing full verbatim computer and Google account requirements')
       assert.equal(Array.from(doc.querySelectorAll('a')).some((a) => /LM Studio|2-minute/i.test(a.textContent || '')), false, '2-minute LM Studio check must not be linked yet')
     }
+    if (route === '/' || route === '/courses') {
+      assert.ok(mainText.includes('$229 one time'), `${route}: missing Python price`)
+      assert.ok(mainText.includes('One written review of the finished project'), `${route}: missing Python review terms`)
+      assert.ok(mainText.includes('$69 per adult'), `${route}: missing AI for Everyone price`)
+      assert.ok(mainText.includes('One written reply to a finished check card'), `${route}: missing AI for Everyone review terms`)
+    }
+    assert.doesNotMatch(mainText, /has Eight|plus a short intro from Leon plus|stay by inquiry|no price shown/, `${route}: stitched-together or internal copy leaked`)
     if (['/', '/courses', '/courses/python-fundamentals'].includes(route)) {
       const hero = doc.querySelector('main section')
       assert.ok(Array.from(hero.querySelectorAll('a')).some((a) => a.textContent.trim() === 'Get Python updates'), route)
@@ -134,12 +154,36 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
 
   const doc = new JSDOM(pages.get('/')).window.document
   const schema = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)
-  assert.deepEqual(schema.hasOfferCatalog.itemListElement.map(({ name }) => name), [
+  assert.equal(schema.image, EXPECTED_SOCIAL_CARD_URL)
+  assert.ok(fs.existsSync(path.join('public', 'images', 'csg-courses-social-card.png')), 'missing public/images/csg-courses-social-card.png')
+  assert.ok(fs.existsSync(path.join('public', 'images', 'csg-courses-social-card.svg')), 'missing public/images/csg-courses-social-card.svg')
+  assert.equal(fs.existsSync(path.join('public', 'images', 'code-school-social-card.png')), false, 'stale code-school-social-card.png should be removed')
+  assert.equal(fs.existsSync(path.join('public', 'images', 'code-school-social-card.svg')), false, 'stale code-school-social-card.svg should be removed')
+
+  const catalog = schema.hasOfferCatalog.itemListElement
+  assert.deepEqual(catalog.map(({ name }) => name), [
     'Python Fundamentals',
     'AI for Everyone',
     'Advanced AI',
   ])
-  assert.match(schema.hasOfferCatalog.itemListElement[0].description, /February 6, 2027.*\$229/)
+  assert.equal(catalog[0].url, 'https://codeschoolofguam.com/courses/python-fundamentals')
+  assert.ok(catalog[0].description.includes('Planned opening Saturday, February 6, 2027 (Guam time)'), 'JSON-LD Python missing planned date')
+  assert.ok(catalog[0].description.includes('$229 one time'), 'JSON-LD Python missing $229 price')
+  assert.ok(catalog[0].description.includes('One written review of the finished project'), 'JSON-LD Python missing review terms')
+  assert.ok(catalog[0].description.includes('Ask an AI, then check it'), 'JSON-LD Python missing closing AI part')
+
+  assert.equal(catalog[1].url, 'https://codeschoolofguam.com/courses/ai-for-everyone')
+  assert.ok(catalog[1].description.includes('AI for Everyone: "Everyday AI, Checked"'), 'JSON-LD AI for Everyone missing subtitle')
+  assert.ok(catalog[1].description.includes('Planned opening Saturday, February 27, 2027 (Guam time)'), 'JSON-LD AI for Everyone missing planned date')
+  assert.ok(catalog[1].description.includes('$69 per adult'), 'JSON-LD AI for Everyone missing $69 price')
+  assert.ok(catalog[1].description.includes('One written reply to a finished check card'), 'JSON-LD AI for Everyone missing review terms')
+
+  assert.equal(catalog[2].url, 'https://codeschoolofguam.com/courses/advanced-ai')
+  assert.ok(catalog[2].description.includes('Planned opening Saturday, April 10, 2027 (Guam time)'), 'JSON-LD Advanced AI missing planned date')
+  assert.ok(catalog[2].description.includes('Details coming'), 'JSON-LD Advanced AI missing Details coming')
+  assert.ok(catalog[2].description.includes(EXPECTED_ADVANCED_AI_PROMISE), 'JSON-LD Advanced AI missing verbatim promise')
+  assert.doesNotMatch(catalog[2].description, /\$\d/, 'JSON-LD Advanced AI must not include a price')
+
   assert.equal(schema.address.addressRegion, 'GU')
   assert.equal(schema.telephone, '+1-671-483-0219')
   assert.equal(schema.areaServed, 'Guam')
@@ -170,6 +214,35 @@ test('/faq emits FAQPage structured data and /flappy-bird has clean single-chrom
   const faqSchema = scripts.find((entry) => entry['@type'] === 'FAQPage')
   assert.ok(faqSchema, 'missing FAQPage JSON-LD on /faq')
   assert.ok(Array.isArray(faqSchema.mainEntity) && faqSchema.mainEntity.length >= 20)
+
+  const faqByQuestion = new Map(faqSchema.mainEntity.map((item) => [item.name, item.acceptedAnswer.text]))
+  assert.ok(faqByQuestion.get('What courses is Code School of Guam offering?')?.includes('February to April 2027'))
+  assert.ok(faqByQuestion.get('Can I enroll in Python Fundamentals now?')?.includes('Saturday, February 6, 2027 (Guam time)'))
+  assert.ok(faqByQuestion.get('Who is AI for Everyone for, and can kids join?')?.includes('Contact us through For Teams about versions for teachers and senior centers'))
+  assert.doesNotMatch(faqByQuestion.get('Who is AI for Everyone for, and can kids join?') || '', /stay by inquiry|no price shown/i)
+
+  const advFaq = faqByQuestion.get('What is Advanced AI?') || ''
+  assert.ok(advFaq.includes(EXPECTED_ADVANCED_AI_PROMISE), 'FAQ What is Advanced AI missing verbatim promise')
+  assert.ok(advFaq.includes('Saturday, April 10, 2027 (Guam time)'), 'FAQ What is Advanced AI missing planned date')
+  assert.ok(advFaq.includes('Details coming'), 'FAQ What is Advanced AI missing Details coming')
+
+  const structureFaq = faqByQuestion.get('How are lessons structured?') || ''
+  assert.ok(structureFaq.includes('13 short captioned videos'), 'FAQ lesson structure missing 13 short videos')
+  assert.ok(structureFaq.includes('a short intro from Leon'), 'FAQ lesson structure missing Leon intro')
+  assert.ok(structureFaq.includes('eight short captioned parts with Leon on camera'), 'FAQ lesson structure missing eight parts')
+  assert.ok(structureFaq.includes('two parts a week for four weeks'), 'FAQ lesson structure missing four-week pace')
+  assert.doesNotMatch(structureFaq, /has Eight|plus a short intro from Leon plus/)
+
+  assert.ok((faqByQuestion.get('Do I need to install software or have a Mac?') || '').includes(EXPECTED_ADVANCED_AI_REQUIREMENTS), 'FAQ hardware answer missing full verbatim Advanced AI requirements')
+  const toolsFaq = faqByQuestion.get('What AI tools are covered in Advanced AI?') || ''
+  assert.ok(toolsFaq.includes(EXPECTED_ADVANCED_AI_PROMISE), 'FAQ tools answer missing verbatim promise')
+  assert.ok(toolsFaq.includes('comparing a folder of vendor quotes'), 'FAQ tools answer missing everyday work example')
+  assert.ok(toolsFaq.includes(EXPECTED_ADVANCED_AI_REQUIREMENTS), 'FAQ tools answer missing full verbatim Advanced AI requirements')
+
+  const priceFaq = faqByQuestion.get('Are course prices published yet?') || ''
+  assert.ok(priceFaq.includes('Python Fundamentals is $229 one time and includes one written review of your finished project.'), 'FAQ price answer missing Python price and review terms')
+  assert.ok(priceFaq.includes('AI for Everyone is $69 per adult and includes one written reply to a finished check card.'), 'FAQ price answer missing AI for Everyone price and review terms')
+  assert.ok(priceFaq.includes('Advanced AI details are coming.'), 'FAQ price answer missing Advanced AI status')
 
   const flappyDoc = new JSDOM(pages.get('/flappy-bird')).window.document
   assert.equal(flappyDoc.querySelectorAll('header').length, 1)
@@ -459,5 +532,52 @@ test('the privacy notice describes signup delivery and the course form links to 
     'excluded from PostHog recording and analytics',
   ]) {
     assert.ok(privacy.includes(disclosure), `missing privacy disclosure: ${disclosure}`)
+  }
+})
+
+test('assistant knowledge source and fallback enforce literal course facts, full requirements, and list privacy', () => {
+  const source = fs.readFileSync(path.join('lib', 'active-knowledge.ts'), 'utf8')
+  const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText
+  const mod = { exports: {} }
+  new Function('require', 'module', 'exports', output)(require, mod, mod.exports)
+  const fallback = mod.exports.ACTIVE_KNOWLEDGE_FALLBACK
+  const knowledgeDoc = fs.readFileSync(path.join('data', 'knowledge', 'current-offers-2027.md'), 'utf8')
+
+  const requiredLiterals = [
+    'Saturday, February 6, 2027 (Guam time)',
+    '$229',
+    'one written review of the finished project',
+    '13 short captioned videos plus a short intro from Leon',
+    'Ask an AI, then check it',
+    'AI for Everyone: "Everyday AI, Checked"',
+    'Saturday, February 27, 2027 (Guam time)',
+    '$69',
+    'one written reply to a finished check card',
+    'eight short captioned parts with Leon on camera',
+    'two parts a week for four weeks',
+    'Saturday, April 10, 2027 (Guam time)',
+    EXPECTED_ADVANCED_AI_PROMISE,
+    'comparing a folder of vendor quotes',
+    EXPECTED_ADVANCED_AI_REQUIREMENTS,
+    'Details coming',
+    'Netlify Forms',
+    'No course-update emails have been sent yet',
+    'Resend',
+    'Code School of Guam address',
+    'unsubscribe link',
+    'codeschoolofguam@gmail.com',
+    'only when preparing to send updates',
+    'private do-not-email list',
+    'every 90 days',
+    'https://codeschoolofguam.com/privacy',
+    '/privacy',
+  ]
+
+  for (const [label, text] of [['ACTIVE_KNOWLEDGE_FALLBACK', fallback], ['current-offers-2027.md', knowledgeDoc]]) {
+    for (const literal of requiredLiterals) {
+      assert.ok(text.includes(literal), `${label}: missing literal "${literal}"`)
+    }
+    assert.doesNotMatch(text, /\$59|March 27|Mar 27|12 short|six captioned|three weeks|meeting notes|stay by inquiry|no price shown/i, `${label}: stale or stitched copy found`)
+    assert.doesNotMatch(text, /has Eight|plus a short intro from Leon plus/, `${label}: stitched copy found`)
   }
 })
