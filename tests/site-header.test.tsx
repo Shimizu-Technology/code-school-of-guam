@@ -61,7 +61,7 @@ test('menu controls meet the 44px touch target, internal CTAs use a forward arro
   expect(dialog.className).toContain('csg-sheet')
   expect(dialog.className).not.toMatch(/duration-500|ease-in-out/)
 
-  const mobileCta = Array.from(dialog.querySelectorAll('a')).find((a) => a.getAttribute('href') === '/courses/python-fundamentals#interest')!
+  const mobileCta = Array.from(dialog.querySelectorAll('a')).find((a) => a.getAttribute('href') === '/courses?course=python#course-interest')!
   expect(mobileCta.querySelector('.lucide-arrow-up-right')).toBeNull()
   expect(mobileCta.querySelector('.lucide-arrow-right')).toBeTruthy()
 

@@ -170,14 +170,14 @@ export function ChatWindow({ onClose }: ChatWindowProps) {
       } sm:max-h-[calc(100dvh-6rem)]`}
     >
       {/* Header */}
-      <div className="flex items-center justify-between bg-ruby-600 py-1.5 pl-4 pr-1.5 text-white">
+      <div className="csg-chat-header flex shrink-0 items-center justify-between bg-ruby-600 py-1.5 pl-4 pr-1.5 text-white">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
             <Bot className="h-4 w-4" />
           </div>
           <div>
             <h3 id="csg-chat-title" className="text-sm font-semibold leading-tight">CSG Assistant</h3>
-            <p className="text-xs text-ruby-100">Ask me anything!</p>
+            <p className="csg-chat-tagline text-xs text-ruby-100">Ask me anything!</p>
           </div>
         </div>
         <div className="flex items-center">
@@ -203,7 +203,7 @@ export function ChatWindow({ onClose }: ChatWindowProps) {
       </div>
 
       {/* Messages */}
-      <div className="ph-no-capture flex-1 overflow-y-auto p-4 space-y-4" data-ph-mask="true" role="log" aria-live="polite" aria-busy={isLoading}>
+      <div className="ph-no-capture min-h-0 flex-1 overflow-y-auto p-4 space-y-4" data-ph-mask="true" role="log" aria-live="polite" aria-busy={isLoading}>
         {messages.map((message, index) => (
           <div
             key={index}
@@ -328,7 +328,7 @@ export function ChatWindow({ onClose }: ChatWindowProps) {
       </div>
 
       {/* Input */}
-      <div className="border-t border-slate-100 bg-slate-50/50 p-3">
+      <div className="csg-chat-input shrink-0 border-t border-slate-100 bg-slate-50/50 p-3">
         <div className="flex gap-2">
           <input
             ref={inputRef}
@@ -350,7 +350,7 @@ export function ChatWindow({ onClose }: ChatWindowProps) {
             <Send className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <p className="mt-2 text-center text-xs text-slate-600">
+        <p className="csg-chat-notice mt-2 text-center text-xs text-slate-600">
           Powered by AI &middot; Answers based on CSG information
         </p>
       </div>

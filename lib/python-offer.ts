@@ -1,8 +1,11 @@
+import { COURSE_LAUNCH } from "./course-launch"
+
+export { COURSE_INTEREST_HREF } from "./course-launch"
+
 export const SITE_PROMISE = "Learn practical coding and AI from Guam engineers."
-export const PYTHON_STATUS = "Python Fundamentals starts with a small invitation-only group for adults. A self-paced version is coming."
-export const PYTHON_UPDATES_LABEL = "Get Python updates"
-export const PYTHON_UPDATES_HREF = "/courses/python-fundamentals#interest"
-export const COURSE_INTEREST_HREF = "/courses#course-interest"
+export const PYTHON_STATUS = `${COURSE_LAUNCH.python.opening} (Guam time). Start at your own pace after opening.`
+export const PYTHON_UPDATES_LABEL = COURSE_LAUNCH.python.updateLabel
+export const PYTHON_UPDATES_HREF = COURSE_LAUNCH.python.interestHref
 export const CSG_LEARN_URL = "https://learn.codeschoolofguam.com/"
 export const HAFA_CODE_URL = "https://code.shimizu-technology.com/"
 
