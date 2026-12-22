@@ -41,7 +41,7 @@ export function SiteHeader() {
   useEffect(() => setMobileMenuOpen(false), [pathname])
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1024px)")
+    const desktop = window.matchMedia("(min-width: 64rem)")
     const closeOnDesktop = () => {
       if (desktop.matches) setMobileMenuOpen(false)
     }
@@ -131,7 +131,7 @@ export function SiteHeader() {
                   <Menu className="h-6 w-6" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="right" onCloseAutoFocus={(event) => { if (window.matchMedia("(min-width: 1024px)").matches) { event.preventDefault(); brandRef.current?.focus() } }} className="max-h-dvh w-[min(88vw,26rem)] overflow-y-auto border-[#ded7c9] bg-[#faf7f0] p-0 text-slate-950 lg:hidden">
+              <SheetContent side="right" onCloseAutoFocus={(event) => { if (window.matchMedia("(min-width: 64rem)").matches) { event.preventDefault(); brandRef.current?.focus() } }} className="max-h-dvh w-[min(88vw,26rem)] overflow-y-auto border-[#ded7c9] bg-[#faf7f0] p-0 text-slate-950 lg:hidden">
                 <SheetHeader className="border-b border-[#ded7c9] py-5 pl-6 pr-16 text-left">
                   <SheetTitle className="font-serif text-2xl text-slate-950">Explore Code School</SheetTitle>
                   <SheetDescription className="text-slate-600">Courses, student work, team workshops, student login, and school information.</SheetDescription>

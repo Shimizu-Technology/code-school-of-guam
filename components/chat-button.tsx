@@ -13,8 +13,8 @@ const ChatWindow = dynamic(() => import("./chat-window").then((module) => module
 
 const CHAT_VISIBILITY_SCROLL_Y = 520;
 
-// The floating launcher shows at lg and up; below that the header button does.
-const launcherIsShown = () => window.matchMedia("(min-width: 1024px)").matches;
+// The floating launcher shows at lg (64rem) and up; below that the header button does.
+const launcherIsShown = () => window.matchMedia("(min-width: 64rem)").matches;
 
 export function ChatButton() {
   const [isOpen, setIsOpen] = useState(false);
