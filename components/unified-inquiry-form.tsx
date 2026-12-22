@@ -152,6 +152,8 @@ export function UnifiedInquiryForm({
   const [consent, setConsent] = useState(false)
   const [submitState, setSubmitState] = useState<SubmitState>("idle")
   const [submittedMode, setSubmittedMode] = useState<InquiryMode | null>(null)
+  // The result of a signup sent before the course link changed, shown above the new form.
+  const [earlierResult, setEarlierResult] = useState<{ ok: boolean; courses: string } | null>(null)
 
   const hydrating = useSyncExternalStore(subscribeToNothing, () => false, () => true)
   const [earlyAnswers] = useState(() => (hydrating ? readEarlyAnswers(MODE_CONFIG[defaultMode].formName) : null))
@@ -225,6 +227,8 @@ export function UnifiedInquiryForm({
 
     const targetMode = mode
     const submittedQueryRevision = queryRevision.current
+    const submittedCourses = targetMode === "course" ? selectedCourses.join(", ") : ""
+    setEarlierResult(null)
     setSubmitState("submitting")
 
     const form = event.currentTarget
@@ -243,6 +247,7 @@ export function UnifiedInquiryForm({
       })
       if (!response.ok) throw new Error("Submission failed")
       if (submittedQueryRevision !== queryRevision.current) {
+        setEarlierResult({ ok: true, courses: submittedCourses })
         setSubmitState("idle")
         return
       }
@@ -256,7 +261,12 @@ export function UnifiedInquiryForm({
       setSubmittedMode(targetMode)
       setSubmitState("success")
     } catch {
-      setSubmitState(submittedQueryRevision === queryRevision.current ? "error" : "idle")
+      if (submittedQueryRevision === queryRevision.current) {
+        setSubmitState("error")
+      } else {
+        setEarlierResult({ ok: false, courses: submittedCourses })
+        setSubmitState("idle")
+      }
     }
   }
 
@@ -575,6 +585,16 @@ export function UnifiedInquiryForm({
             </Link>
           </p>
         </div>
+
+        {earlierResult?.ok ? (
+          <div className="border-l-4 border-green-600 bg-green-50 p-4 text-sm text-slate-800" role="status">
+            Your signup{earlierResult.courses && ` for ${earlierResult.courses}`} was saved.
+          </div>
+        ) : earlierResult ? (
+          <div className="border-l-4 border-red-600 bg-red-50 p-4 text-sm text-red-800" role="alert">
+            We couldn’t save your signup{earlierResult.courses && ` for ${earlierResult.courses}`}. Please try again.
+          </div>
+        ) : null}
 
         {submitState === "error" ? (
           <div className="border-l-4 border-red-600 bg-red-50 p-4 text-sm text-red-800" role="alert">
