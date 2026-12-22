@@ -143,12 +143,15 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       disable_session_recording: false,
       session_recording: {
         maskAllInputs: true,
+        blockSelector: ".ph-no-capture, .ph-no-record",
         maskTextSelector: '.cm-content, .home-term, .csg-chat-window, [data-ph-mask]',
         maskAttributeFn: maskReplayAttribute,
-        maskCapturedNetworkRequestFn: (request) => ({
-          ...request,
-          name: typeof request.name === 'string' ? sanitizeAnalyticsUrl(request.name) : request.name,
-        }),
+        maskCapturedNetworkRequestFn: (request) => {
+          if (typeof request.name !== 'string') return request
+          const name = sanitizeAnalyticsUrl(request.name)
+          if (/(?:^|\/)__forms\.html(?:[?#]|$)/.test(name)) return null
+          return { ...request, name }
+        },
       },
       before_send: sanitizePostHogEvent,
       disable_surveys: true,

@@ -1,0 +1,66 @@
+export const COURSE_INTEREST_HREF = "/courses#course-interest"
+
+export const COURSE_LAUNCH_WINDOW = "February to April 2027"
+export const COURSE_LAUNCH_WINDOW_SHORT = "February–April 2027"
+
+export const COURSE_LAUNCH = {
+  python: {
+    title: "Python Fundamentals",
+    displayTitle: "Python Fundamentals",
+    href: "/courses/python-fundamentals",
+    interestHref: "/courses?course=python#course-interest",
+    updateLabel: "Get Python updates",
+    openingDate: "Saturday, February 20, 2027",
+    opening: "Planned opening Saturday, February 20, 2027",
+    price: "$229",
+    offer: "$229 one time · One written review of the finished project",
+    audience: "For adults new to programming",
+    partsSummary: "13 short captioned videos plus a short intro from Leon",
+    summary:
+      'Start each part with a real-world use, write Python in your browser, and build and test an expense report. In the closing part, "Ask an AI, then check it", ask a free AI chatbot for a change, check it, fix it, and explain it.',
+    format: "Self-paced · 13 short captioned videos plus a short intro from Leon",
+  },
+  "ai-for-everyone": {
+    title: "AI for Everyone",
+    subtitle: "Everyday AI, Checked",
+    displayTitle: 'AI for Everyone: "Everyday AI, Checked"',
+    href: "/courses/ai-for-everyone",
+    interestHref: "/courses?course=ai-for-everyone#course-interest",
+    updateLabel: "Get AI for Everyone updates",
+    openingDate: "Saturday, February 27, 2027",
+    opening: "Planned opening Saturday, February 27, 2027",
+    price: "$69",
+    offer: "$69 per adult · One written reply to a finished check card",
+    audience: "For adults new to AI, including older adults",
+    partsSummary: "Eight short captioned parts with Leon on camera, plus a free intro and printable cards",
+    pace: "two parts a week for four weeks",
+    summary:
+      "Practice everyday uses — rewriting a message and checking it kept the facts, explaining a confusing bill, translating a notice and checking the translation, checking a claim, and spotting scams.",
+    format: "Self-paced · Eight short captioned parts with Leon on camera",
+  },
+  "advanced-ai": {
+    title: "Advanced AI",
+    displayTitle: "Advanced AI",
+    href: "/courses/advanced-ai",
+    interestHref: "/courses?course=advanced-ai#course-interest",
+    updateLabel: "Get Advanced AI updates",
+    openingDate: "Saturday, April 10, 2027",
+    opening: "Planned opening Saturday, April 10, 2027",
+    offer: "Details coming",
+    audience: "For working adults who already use chat AI; no coding needed",
+    summary:
+      "You leave with one task you can hand to AI safely: a spec, an agent run you checked, a second AI's review against your checklist, and a private version that runs offline on your laptop.",
+    example:
+      "For example, you write a short spec and checklist for comparing a folder of vendor quotes. The AI pulls each vendor's price, delivery window, and missing terms into one table, a second AI reviews that table against your checklist, and you verify the flagged numbers against the original quotes.",
+    requirements:
+      "An Apple Silicon Mac (M1 or newer, macOS 14 or later), or a Windows laptop with at least 8 GB of memory that passes our 2-minute LM Studio check. Intel Macs, tablets and Chromebooks can't do this course. 16 GB of memory is recommended. You'll also need a free personal Google account (not a work account).",
+    format: "Planned self-paced course",
+  },
+} as const
+
+type Course = (typeof COURSE_LAUNCH)[keyof typeof COURSE_LAUNCH]
+
+export function courseDescription(course: Course) {
+  const prefix = "subtitle" in course ? `${course.displayTitle}. ` : ""
+  return `${prefix}${course.summary} ${course.opening} (Guam time). ${course.offer}.`
+}

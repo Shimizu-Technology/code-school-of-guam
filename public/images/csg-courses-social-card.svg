@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <clipPath id="card-1"><rect x="72" y="404" width="336" height="106" rx="14"/></clipPath>
+    <clipPath id="card-2"><rect x="432" y="404" width="336" height="106" rx="14"/></clipPath>
+    <clipPath id="card-3"><rect x="792" y="404" width="336" height="106" rx="14"/></clipPath>
+  </defs>
+
+  <rect width="1200" height="630" fill="#faf7f0"/>
+  <rect width="1200" height="12" fill="#9d2a2c"/>
+
+  <!-- Brand lockup -->
+  <rect x="72" y="56" width="60" height="60" rx="12" fill="#191920"/>
+  <text x="102" y="94" text-anchor="middle" fill="#ffffff" font-family="Newsreader, Georgia, serif" font-size="22" font-weight="700">CSG</text>
+  <text x="150" y="97" fill="#141a22" font-family="Manrope, Arial, Helvetica, sans-serif" font-size="32" font-weight="800" letter-spacing="-0.6">Code School of Guam</text>
+
+  <!-- Eyebrow -->
+  <text x="72" y="176" fill="#9d2a2c" font-family="Manrope, Arial, Helvetica, sans-serif" font-size="21" font-weight="800" letter-spacing="2.6">SELF-PACED COURSES FROM GUAM</text>
+
+  <!-- Main headline -->
+  <text x="72" y="264" fill="#141a22" font-family="Newsreader, Georgia, Times New Roman, serif" font-size="82" font-weight="500" letter-spacing="-2.2">Learn practical</text>
+  <text x="72" y="346" fill="#141a22" font-family="Newsreader, Georgia, Times New Roman, serif" font-size="82" font-weight="500" letter-spacing="-2.2">coding <tspan fill="#9d2a2c" font-style="italic">and AI.</tspan></text>
+  <path d="M326 364 C 394 355, 466 354, 542 360" fill="none" stroke="#9d2a2c" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Course cards -->
+  <g>
+    <rect x="72" y="404" width="336" height="106" rx="14" fill="#ffffff" stroke="#ded7c9" stroke-width="2"/>
+    <rect x="72" y="404" width="336" height="7" fill="#9d2a2c" clip-path="url(#card-1)"/>
+    <text x="240" y="468" text-anchor="middle" fill="#141a22" font-family="Manrope, Arial, Helvetica, sans-serif" font-size="27" font-weight="800" letter-spacing="-0.4">Python Fundamentals</text>
+
+    <rect x="432" y="404" width="336" height="106" rx="14" fill="#ffffff" stroke="#ded7c9" stroke-width="2"/>
+    <rect x="432" y="404" width="336" height="7" fill="#9d2a2c" clip-path="url(#card-2)"/>
+    <text x="600" y="468" text-anchor="middle" fill="#141a22" font-family="Manrope, Arial, Helvetica, sans-serif" font-size="27" font-weight="800" letter-spacing="-0.4">AI for Everyone</text>
+
+    <rect x="792" y="404" width="336" height="106" rx="14" fill="#ffffff" stroke="#ded7c9" stroke-width="2"/>
+    <rect x="792" y="404" width="336" height="7" fill="#9d2a2c" clip-path="url(#card-3)"/>
+    <text x="960" y="468" text-anchor="middle" fill="#141a22" font-family="Manrope, Arial, Helvetica, sans-serif" font-size="27" font-weight="800" letter-spacing="-0.4">Advanced AI</text>
+  </g>
+
+  <!-- Footer strip -->
+  <line x1="72" y1="546" x2="1128" y2="546" stroke="#ded7c9" stroke-width="1.5"/>
+  <text x="72" y="590" fill="#475569" font-family="Manrope, Arial, Helvetica, sans-serif" font-size="22" font-weight="600">Learn at your own pace · Taught from Guam</text>
+  <text x="1128" y="590" text-anchor="end" fill="#7d1f22" font-family="Manrope, Arial, Helvetica, sans-serif" font-size="24" font-weight="800">codeschoolofguam.com</text>
+</svg>

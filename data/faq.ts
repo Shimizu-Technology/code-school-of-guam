@@ -1,4 +1,5 @@
-import { COURSE_INTEREST_HREF, LESSON_FORMAT_SUMMARY, PYTHON_STATUS, PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
+import { COURSE_LAUNCH, COURSE_LAUNCH_WINDOW } from "@/lib/course-launch"
+import { COURSE_INTEREST_HREF, PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
 
 export interface FaqLink {
   label: string
@@ -26,25 +27,26 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "What courses is Code School of Guam offering?",
-        answer: "We are preparing three courses on one shared interest list: Python Fundamentals (beginner coding in the browser), AI for Everyone (short live classes for adults, older adults, teachers, and kids through schools or community hosts), and Advanced AI (4 live labs on practical AI workflows with Leon on camera). Join the course interest list to hear when dates open.",
+        answer: `Three self-paced courses are planned for ${COURSE_LAUNCH_WINDOW}: Python Fundamentals for beginner coding, ${COURSE_LAUNCH["ai-for-everyone"].displayTitle} for everyday AI tasks and checking answers, and Advanced AI for handing a repeating task to AI safely. Join the course interest list for updates.`,
         links: [{ label: "course interest list", href: COURSE_INTEREST_HREF }],
       },
       {
         question: "Can I enroll in Python Fundamentals now?",
-        answer: `${PYTHON_STATUS} Public enrollment is closed. ${PYTHON_UPDATES_LABEL} by email.`,
+        answer: `Public enrollment is closed. Python Fundamentals is planned to open ${COURSE_LAUNCH.python.openingDate} (Guam time), and you can start at your own pace after it opens. ${PYTHON_UPDATES_LABEL} by email.`,
         links: [{ label: PYTHON_UPDATES_LABEL, href: PYTHON_UPDATES_HREF }],
       },
       {
         question: "Do I need prior coding experience?",
-        answer: "No. Python Fundamentals and AI for Everyone both start from the basics with no prior coding experience required. Advanced AI is designed for working adults who already use chat AI.",
+        answer: "No. Python Fundamentals and AI for Everyone both start from the basics with no prior coding experience required. Advanced AI is for working adults who already use chat AI, with no coding needed.",
       },
       {
         question: "Who is AI for Everyone for, and can kids join?",
-        answer: "AI for Everyone runs as short live classes for adults, older adults, teachers, and kids or teens. Youth sessions are offered only through schools or community hosts with adult supervision and guardian consent, never through direct minor sign-ups.",
+        answer: "The self-paced course is for adults who are new to AI, including older adults. Contact us through For Teams about versions for teachers and senior centers, or about supervised youth workshops.",
+        links: [{ label: "For Teams", href: "/for-teams" }],
       },
       {
         question: "What is Advanced AI?",
-        answer: "Advanced AI is a series of 4 live labs taught by Leon Shimizu on camera, showing how he actually works with AI tools like T3, Codex, and Claude to automate repeat work, inspect logs, and keep human review in the loop.",
+        answer: `Advanced AI is a planned self-paced course for working adults who already use chat AI, with no coding needed. ${COURSE_LAUNCH["advanced-ai"].summary} It is planned to open ${COURSE_LAUNCH["advanced-ai"].openingDate} (Guam time). ${COURSE_LAUNCH["advanced-ai"].offer}.`,
       },
       {
         question: "Do you offer workshops for schools or companies?",
@@ -53,20 +55,20 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "What is the difference between these courses and the full bootcamp?",
-        answer: "Each current course focuses on one practical skill with checkpoints and feedback. The March 2026 full bootcamp covered frontend, backend, databases, and AI over larger multi-month projects. That cohort is closed, and its details live in the bootcamp archive.",
+        answer: "The 2027 courses focus on individual skills. The March 2026 full bootcamp covered frontend, backend, databases, and AI over larger multi-month projects. That cohort is closed, and its details live in the bootcamp archive.",
         links: [{ label: "bootcamp archive", href: "/programs" }],
       },
       {
         question: "Is there an age requirement?",
-        answer: "The invitation-only Python Fundamentals group and our direct interest lists are for adults (18 or older). Parents or guardians can join the interest list on a child's behalf, and youth sessions run only through schools or community hosts.",
+        answer: "The course interest list is for adults 18 or older. If you’re under 18, ask a parent or guardian to sign up using their own email address.",
       },
       {
         question: "Can I take a course from outside Guam?",
-        answer: "Live sessions run in Guam time (ChST). We will share any location and schedule requirements for each course before public enrollment opens.",
+        answer: "The 2027 courses are self-paced online. The planned opening dates are Guam dates. Once a course opens, you can choose when to start.",
       },
       {
-        question: "Will there be a self-paced Python option?",
-        answer: PYTHON_STATUS,
+        question: "When is self-paced Python planned to open?",
+        answer: `Python Fundamentals is planned to open ${COURSE_LAUNCH.python.openingDate} (Guam time). Once it opens, you can start at your own pace.`,
       },
       {
         question: "Is the full bootcamp open?",
@@ -81,16 +83,16 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "How are lessons structured?",
-        answer: `${LESSON_FORMAT_SUMMARY} Every course includes practice checkpoints and real feedback from Guam engineers. Live classes (AI for Everyone, Advanced AI, and team workshops) are always taught live by Leon.`,
+        answer: `Python Fundamentals includes 13 short captioned videos, a short intro from Leon, and browser exercises in Hafa Code. ${COURSE_LAUNCH["ai-for-everyone"].displayTitle} has eight short captioned parts with Leon on camera, a free intro, and printable cards, with a suggested pace of ${COURSE_LAUNCH["ai-for-everyone"].pace}.`,
       },
       {
         question: "Do I need to install software or have a Mac?",
-        answer: "No. For Python Fundamentals, you write and run Python directly in your browser using Hafa Code — nothing to install, and you do not need a Mac. Lessons and project feedback live in CSG Learn.",
+        answer: `For Python Fundamentals, you write and run Python directly in your browser using Hafa Code — nothing to install, and you do not need a Mac. Lessons and project feedback live in CSG Learn. For Advanced AI: ${COURSE_LAUNCH["advanced-ai"].requirements}`,
         links: [{ label: "Hafa Code", href: "https://code.shimizu-technology.com" }],
       },
       {
         question: "Are classes held in-person or online?",
-        answer: "Format depends on the course: Python Fundamentals uses CSG Learn and Hafa Code in the browser (an invited group first, then self-paced); AI for Everyone and team workshops run live on Guam or online; Advanced AI runs as 4 live labs in Guam time. Exact schedules are shared before enrollment opens.",
+        answer: "The 2027 courses are self-paced online. Schools, workplaces, and community groups can ask about live workshops through For Teams.",
       },
       {
         question: "How do I log in if I'm already a student or alumnus?",
@@ -115,7 +117,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "What AI tools are covered in Advanced AI?",
-        answer: "Advanced AI demonstrates Leon's real daily workflow with tools like T3, Codex, and Claude. Before enrollment opens, we will publish the exact accounts and any paid tool plans required. No paid AI subscription is needed for Python Fundamentals.",
+        answer: `Full course details are coming. ${COURSE_LAUNCH["advanced-ai"].summary} ${COURSE_LAUNCH["advanced-ai"].example} ${COURSE_LAUNCH["advanced-ai"].requirements}`,
       },
       {
         question: "What resources do you recommend to get started right now?",
@@ -132,7 +134,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "Are course prices published yet?",
-        answer: "No. Public enrollment is closed while Python Fundamentals, AI for Everyone, and Advanced AI are being prepared. We will share pricing and full written terms before opening checkout. Team and school workshops are quoted by inquiry.",
+        answer: "Python Fundamentals is $229 one time and includes one written review of your finished project. AI for Everyone is $69 per adult and includes one written reply to a finished check card. Advanced AI details are coming. Public enrollment is closed, and we will share full written terms before enrollment opens.",
       },
       {
         question: "What did the March 2026 bootcamp cost?",
