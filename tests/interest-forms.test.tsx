@@ -334,7 +334,7 @@ test('course signup retains consent and inputs through HTTP and network failures
     })))
 })
 
-test.each([true, false])('a navigation during a pending signup keeps the new selection after ok=%s', async (ok) => {
+test.each([true, false])('a navigation during a pending signup keeps the new selection and reports the earlier signup after ok=%s', async (ok) => {
   let finish!: (response: { ok: boolean }) => void
   const request = vi.fn(() => new Promise((resolve) => { finish = resolve }))
   vi.stubGlobal('fetch', request)
@@ -352,8 +352,11 @@ test.each([true, false])('a navigation during a pending signup keeps the new sel
 
   finish({ ok })
   await waitFor(() => expect(screen.getByRole('button', { name: 'Join the interest list' })).toBeTruthy())
-  expect(screen.queryByRole('status')).toBeNull()
-  expect(screen.queryByRole('alert')).toBeNull()
+  const result = screen.getByRole(ok ? 'status' : 'alert')
+  expect(result.textContent).toBe(ok
+    ? 'Your signup for Python Fundamentals was saved.'
+    : 'We couldn’t save your signup for Python Fundamentals. Please try again.')
+  expect(screen.queryByRole(ok ? 'alert' : 'status')).toBeNull()
   expect((screen.getByLabelText('Advanced AI') as HTMLInputElement).checked).toBe(true)
   expect((form.querySelector('[name="email"]') as HTMLInputElement).value).toBe('learner@example.invalid')
 })
