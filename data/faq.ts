@@ -87,7 +87,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Do I need to install software or have a Mac?",
-        answer: `For Python Fundamentals, you write and run Python directly in your browser using Hafa Code — nothing to install, and you do not need a Mac. Lessons and project feedback live in CSG Learn. For Advanced AI: ${COURSE_LAUNCH["advanced-ai"].requirements}`,
+        answer: `For Python Fundamentals, you write and run Python directly in your browser using Hafa Code — nothing to install, and you do not need a Mac. Lessons and project feedback live in Hafa Class (formerly CSG Learn). For Advanced AI: ${COURSE_LAUNCH["advanced-ai"].requirements}`,
         links: [{ label: "Hafa Code", href: "https://code.shimizu-technology.com" }],
       },
       {
@@ -96,8 +96,8 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "How do I log in if I'm already a student or alumnus?",
-        answer: "Use Student Login in the top navigation to open CSG Learn, where enrolled students and alumni access lessons, exercises, and feedback.",
-        links: [{ label: "CSG Learn", href: "https://learn.codeschoolofguam.com/" }],
+        answer: "Use Student Login in the top navigation to open Hafa Class, where enrolled students and alumni access lessons, exercises, and feedback.",
+        links: [{ label: "Hafa Class", href: "https://learn.codeschoolofguam.com/" }],
       },
       {
         question: "Why did the full bootcamp teach Ruby on Rails?",

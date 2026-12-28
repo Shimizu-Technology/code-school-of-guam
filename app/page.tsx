@@ -233,10 +233,10 @@ export default function HomePage() {
           <div className="max-w-3xl">
             <p className="csg-label text-ruby-700">How it works</p>
             <h2 id="home-path-title" className="home-h2" data-reveal>
-              CSG Learn, Hafa Code, and real review.
+              Hafa Class, Hafa Code, and real review.
             </h2>
             <p className="home-lead" data-reveal>
-              Lessons and feedback live in CSG Learn, practice runs in Hafa Code in your browser, and real review comes from Guam engineers.
+              Lessons and feedback live in Hafa Class (formerly CSG Learn), practice runs in Hafa Code in your browser, and real review comes from Guam engineers.
             </p>
           </div>
           <LearningRoute />

@@ -63,7 +63,7 @@ export default function AiForEveryonePage() {
             <article className="bg-white p-7 sm:p-9">
               <h3 className="font-serif text-3xl font-semibold text-slate-950">Learn at your own pace</h3>
               <p className="mt-4 leading-7 text-slate-700">{course.partsSummary}. Suggested pace: {course.pace}. You can follow along and do the checks on paper.</p>
-              <p className="mt-3 leading-7 text-slate-700">Submit a finished check card in CSG Learn using a public or practice example for one written reply.</p>
+              <p className="mt-3 leading-7 text-slate-700">Submit a finished check card in Hafa Class (formerly CSG Learn) using a public or practice example for one written reply.</p>
             </article>
             <article className="bg-[#fbfaf7] p-7 sm:p-9">
               <h3 className="font-serif text-3xl font-semibold text-slate-950">Teachers and senior centers</h3>

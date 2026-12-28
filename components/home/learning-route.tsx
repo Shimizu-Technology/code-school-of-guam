@@ -6,9 +6,9 @@ import { motionAllowedNow, useMotionOK } from "./use-motion-ok"
 
 export const LEARNING_STEPS = [
   {
-    title: "Follow lessons in CSG Learn",
+    title: "Follow lessons in Hafa Class",
     body: "Work through 6–8 minute lesson parts (12 minutes at most) with word captions, adjustable speed, and clear learning goals.",
-    tag: "CSG Learn",
+    tag: "Hafa Class",
   },
   {
     title: "Practice in Hafa Code",
@@ -17,7 +17,7 @@ export const LEARNING_STEPS = [
   },
   {
     title: "Get real feedback from our team",
-    body: "Turn in your project or workflow in CSG Learn, and our team will tell you what's working and what to fix next.",
+    body: "Turn in your project or workflow in Hafa Class, and our team will tell you what's working and what to fix next.",
     tag: "Guam engineers",
   },
   {

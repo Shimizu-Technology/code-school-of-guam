@@ -520,7 +520,7 @@ test('the learning route step 3 uses approved team feedback copy without human f
   const items = Array.from(container.querySelectorAll('.home-stop'))
   expect(items).toHaveLength(4)
   expect(items[2].querySelector('h3')?.textContent).toBe('Get real feedback from our team')
-  expect(items[2].textContent).toContain("Turn in your project or workflow in CSG Learn, and our team will tell you what's working and what to fix next.")
+  expect(items[2].textContent).toContain("Turn in your project or workflow in Hafa Class, and our team will tell you what's working and what to fix next.")
   expect(container.textContent).not.toMatch(/human feedback from Leon/i)
 })
 

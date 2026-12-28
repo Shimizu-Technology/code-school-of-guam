@@ -148,11 +148,11 @@ export default function PythonFundamentalsPage() {
           <div className="mt-10 grid gap-px border border-slate-300 bg-slate-300 md:grid-cols-2">
             <article className="bg-white p-7 sm:p-9">
               <h3 className="font-serif text-3xl font-semibold text-slate-950">Study on your schedule</h3>
-              <p className="mt-4 leading-7 text-slate-700">Work through {course.partsSummary}, complete browser exercises in Hafa Code, and track lessons in CSG Learn. Each part opens with a real-world use.</p>
+              <p className="mt-4 leading-7 text-slate-700">Work through {course.partsSummary}, complete browser exercises in Hafa Code, and track lessons in Hafa Class (formerly CSG Learn). Each part opens with a real-world use.</p>
             </article>
             <article className="bg-[#fbfaf7] p-7 sm:p-9">
               <h3 className="font-serif text-3xl font-semibold text-slate-950">Get one written project review</h3>
-              <p className="mt-4 leading-7 text-slate-700">Submit your finished expense report in CSG Learn during your support window for one written review. We’ll share access, support, and refund terms before enrollment opens.</p>
+              <p className="mt-4 leading-7 text-slate-700">Submit your finished expense report in Hafa Class during your support window for one written review. We’ll share access, support, and refund terms before enrollment opens.</p>
             </article>
           </div>
         </div>
@@ -194,7 +194,7 @@ export default function PythonFundamentalsPage() {
               Short lessons, browser practice, real feedback.
             </h2>
             <p className="mt-5 max-w-xl leading-7 text-slate-600">
-              Lessons and project reviews live in CSG Learn. You write and run Python in{" "}
+              Lessons and project reviews live in Hafa Class. You write and run Python in{" "}
               <a
                 href={HAFA_CODE_URL}
                 target="_blank"
