@@ -45,7 +45,7 @@ export function SiteFooter() {
                 rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center gap-1.5 text-slate-300 hover:text-white"
               >
-                Student Login (Hafa Class) <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Student Login <span className="whitespace-nowrap">(Hafa Class)</span></span> <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
           </div>
