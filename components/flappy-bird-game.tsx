@@ -398,7 +398,7 @@ export default function FlappyBirdGame() {
           {/* Game State Overlays */}
           {gameState === 'waiting' && (
             <div className="absolute inset-4 md:inset-6 flex flex-col items-center justify-center text-white pointer-events-none bg-black/60 rounded-lg">
-              <Bird className="w-10 h-10 md:w-12 md:h-12 text-yellow-400 mb-4 animate-bounce mx-auto" />
+              <Bird className="w-10 h-10 md:w-12 md:h-12 text-yellow-400 mb-4 mx-auto" />
               <div className="text-lg md:text-xl font-bold mb-2 text-center">Ready to Fly?</div>
               <div className="text-sm md:text-base opacity-90 text-center px-4">Tap anywhere or press Space to start</div>
             </div>

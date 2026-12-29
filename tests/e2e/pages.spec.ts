@@ -1,0 +1,145 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const PAGES = ['/', '/courses', '/courses/python-fundamentals', '/courses/ai-for-everyone', '/courses/advanced-ai', '/for-teams', '/projects', '/about', '/faq', '/programs', '/interest', '/privacy', '/flappy-bird', '/no-such-page']
+const isTouch = (project: string) => project !== 'desktop-chrome'
+
+let problems: string[] = []
+test.beforeEach(async ({ page }) => {
+  problems = []
+  // WebKit calls a link prefetch cut short by the next page an error. Nobody sees it.
+  page.on('pageerror', (error) => { if (!/_rsc=.*access control checks/.test(error.message)) problems.push(error.message) })
+  await page.route(/posthog/, (route) => route.abort())
+})
+test.afterEach(() => { expect(problems).toEqual([]) })
+
+const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+const paper = (page: Page) => page.locator('.t-paper').evaluate((el) => Array.from(el.children, (line) => line.textContent))
+
+test('no page scrolls sideways, at any width people use', async ({ page }, testInfo) => {
+  test.setTimeout(180_000)
+  const widths = isTouch(testInfo.project.name) ? [320, 390, 402, 430, 440] : [768, 1280, 1536]
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 800 })
+    for (const path of PAGES) {
+      await page.goto(path)
+      expect(await sideways(page), `${path} at ${width}px`).toBeLessThanOrEqual(0)
+    }
+  }
+})
+
+test("Home's program runs real Python: the number typed is how far the sky turns", async ({ page }) => {
+  let python = 0
+  page.on('request', (request) => { if (request.url().includes('micropython.wasm')) python += 1 })
+  await page.goto('/')
+  await expect(page.locator('.d-dome canvas')).toHaveAttribute('data-on', '')
+  expect(python).toBe(0)
+  const hours = page.getByRole('textbox', { name: 'hours, from 0 to 9' })
+  await hours.fill('6')
+  await page.locator('.d-go').getByRole('button', { name: 'Run' }).click()
+  await expect(page.locator('.d-go p')).toHaveText(/You ran Python\.\s+The sky turned 6 hours\./, { timeout: 45_000 })
+  await expect(page.locator('.d-dome canvas')).toHaveAttribute('aria-label', /^Star trails over the sea.*6 hours of stars/)
+  await expect(page.locator('.d-turn')).toContainText('6 hours is 90')
+  expect(python).toBe(1)
+})
+
+test("the bug on Home is fixed by <= and nothing else, and Python says so", async ({ page }) => {
+  await page.goto('/')
+  const fix = page.locator('.d-fix')
+  for (const [sign, right] of [['more than', 0], ['exactly equal to', 2], ['less than or equal to', 3]] as const) {
+    await fix.getByRole('radio', { name: sign, exact: true }).check({ force: true })
+    await fix.getByRole('button', { name: 'Run' }).click()
+    await expect(fix.locator('.d-check')).not.toHaveAttribute('data-old', /.*/, { timeout: 45_000 })
+    await expect(fix.locator('[data-ok="true"]')).toHaveCount(right)
+  }
+  await expect(fix.locator('.d-say')).toContainText('You fixed it.')
+})
+
+test('the expense report runs the numbers typed, keeps its order, and never outgrows the page', async ({ page }) => {
+  await page.goto('/courses/python-fundamentals')
+  const height = await page.locator('.t-paper').evaluate((el) => el.clientHeight)
+  await page.getByLabel('Transport, in dollars').fill('90')
+  await page.getByLabel('Transport, in dollars').press('Enter')
+  await expect.poll(() => paper(page), { timeout: 45_000 }).toEqual(['Food: $61', 'Transport: $90', 'Supplies: $9', 'Total: $160', 'Over by: $40'])
+  await page.getByLabel('Food, in dollars').fill('9999')
+  await page.getByLabel('Transport, in dollars').fill('9999')
+  await page.locator('.t-report').getByRole('button', { name: 'Run' }).click()
+  await expect.poll(async () => (await paper(page)).at(-1)).toBe('Over by: $19887')
+  expect(await sideways(page)).toBeLessThanOrEqual(0)
+  expect(await page.locator('.t-paper').evaluate((el) => el.clientHeight)).toBe(height)
+})
+
+test('AI for Everyone and Advanced AI each have one mistake to catch', async ({ page }) => {
+  await page.goto('/courses/ai-for-everyone')
+  await page.locator('.t-ai button').nth(1).click()
+  await expect(page.locator('.t-notice').getByRole('status')).toContainText('You caught it.')
+  await page.goto('/courses/advanced-ai')
+  await page.getByRole('button', { name: /Open Vendor B/ }).click()
+  await expect(page.locator('.t-quotes').getByRole('status')).toContainText('You caught it.')
+})
+
+test('"Check yours" on Home lands on the computer list, clear of the header', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Check yours' }).click()
+  await page.waitForURL('**/courses/advanced-ai#labs')
+  const heading = page.getByRole('heading', { name: 'What you need' })
+  await expect(heading).toBeInViewport()
+  await expect.poll(() => page.evaluate(() => {
+    const header = document.querySelector('header')!.getBoundingClientRect()
+    return Math.abs(Math.round(document.getElementById('computer')!.getBoundingClientRect().top - Math.max(0, header.bottom)))
+  })).toBe(0)
+})
+
+test('old addresses arrive where their content went', async ({ page }) => {
+  for (const [from, to, seen] of [
+    ['/curriculum', '/programs#curriculum', 'What it taught, week by week'],
+    ['/internship', '/faq#internship', 'How does the internship work?'],
+    ['/partners', '/for-teams', 'We’ll teach your group, live.'],
+    ['/policies', '/faq#tuition-and-policies', 'Tuition and policies'],
+  ]) {
+    await page.goto(from)
+    expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe(to)
+    await expect(page.getByText(seen, { exact: true }).first()).toBeInViewport()
+  }
+  // The internship answer is open when the link asks for it.
+  await page.goto('/internship')
+  await expect(page.locator('#internship')).toHaveAttribute('open', '')
+})
+
+test('phone: the menu and the chat take turns, and the chat stays docked in the header', async ({ page }, testInfo) => {
+  test.skip(!isTouch(testInfo.project.name), 'The menu and header chat button are for phones')
+  await page.goto('/courses')
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }))
+  await expect(page.locator('.chat-launcher')).toBeHidden()
+  const chat = page.locator('.csg-chat-window')
+  await page.locator('header').getByRole('button', { name: 'Open chat' }).tap()
+  await expect(chat).toBeVisible()
+  const menu = page.locator('.top-menu')
+  await menu.locator('summary').tap()
+  await expect(chat).toHaveCount(0)
+  await expect(menu).toHaveAttribute('open', '')
+  await menu.getByRole('link', { name: 'Student work' }).tap()
+  await page.waitForURL('**/projects')
+  await expect(menu).not.toHaveAttribute('open', /.*/)
+})
+
+test('reduced motion: Home and the report still answer, with nothing moving', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.locator('.d-dome canvas')).toHaveAttribute('data-on', '')
+  await page.locator('.d-go').getByRole('button', { name: 'Run' }).click()
+  await expect(page.locator('.d-go p')).toContainText('You ran Python.', { timeout: 45_000 })
+  await page.goto('/courses/python-fundamentals')
+  await page.locator('.t-report').getByRole('button', { name: 'Run' }).click()
+  await expect(page.locator('.t-say')).toContainText('ran lines 16 and 17', { timeout: 45_000 })
+  expect(await page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === 'running').length)).toBe(0)
+})
+
+test('keyboard: every stop on a course page shows where you are', async ({ page }, testInfo) => {
+  test.skip(isTouch(testInfo.project.name), 'desktop keyboard')
+  await page.goto('/courses/python-fundamentals')
+  for (let i = 0; i < 24; i += 1) {
+    await page.keyboard.press('Tab')
+    const outline = await page.evaluate(() => { const style = getComputedStyle(document.activeElement!); return style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) })
+    expect(outline, `stop ${i + 1}`).toBeGreaterThan(0)
+  }
+})

@@ -221,7 +221,8 @@ export function UnifiedInquiryForm({
       statusHeadingRef.current?.focus({ preventScroll: true })
       // Focus alone can leave the heading behind the sticky header. Move only if part is hidden.
       const panel = statusRef.current?.getBoundingClientRect()
-      const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0
+      // On desktop the header scrolls away, so its bottom can be far above the screen.
+      const headerBottom = Math.max(0, document.querySelector("header")?.getBoundingClientRect().bottom ?? 0)
       if (panel && (panel.top < headerBottom || panel.bottom > window.innerHeight)) {
         statusRef.current?.scrollIntoView?.({ block: "nearest" })
       }
@@ -592,8 +593,8 @@ export function UnifiedInquiryForm({
           </>
         ) : null}
 
-        <div className="space-y-1.5">
-          <label className="flex items-start gap-3 text-base leading-6 text-slate-700">
+        <div>
+          <label className="flex items-start gap-3 py-2.5 text-base leading-6 text-slate-700">
             <input
               key={mode}
               required
