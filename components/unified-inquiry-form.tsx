@@ -564,7 +564,8 @@ export function UnifiedInquiryForm({
           </label>
           <div className="-mt-2 pl-8 empty:hidden [&>span]:mb-2 [&>span]:mt-0">{fix("update_consent")}</div>
           <p className="pl-8 text-sm text-slate-600">
-            <Link href="/privacy" className="font-medium text-ruby-800 underline underline-offset-2">
+            {/* 44px to a finger. The padding of an inline link moves nothing: it reaches over the empty space above and below. */}
+            <Link href="/privacy" className="relative pt-2 pb-[1.1875rem] font-medium text-ruby-800 underline underline-offset-2">
               {mode === "course" ? "Course interest privacy notice" : "Privacy notice"}
             </Link>
           </p>

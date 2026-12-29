@@ -92,7 +92,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "What resources do you recommend to get started right now?",
-        answer: "Try editing and running the Python editor right on our homepage, or open our browser coding workspace Hafa Code to experiment with no installation.",
+        answer: "Try the Python you can change and run on our homepage, or open our browser coding workspace Hafa Code to experiment with no installation.",
         links: [{ label: "Hafa Code", href: "https://code.shimizu-technology.com" }],
       },
     ],

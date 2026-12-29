@@ -182,12 +182,12 @@ test('phone: Enlarge opens a centered screen in the middle, and the others at th
   }
 })
 
-test('phone: a phone number or an address in a sentence is 44px to a finger, and moves no line', async ({ page }, testInfo) => {
+test('phone: phone numbers, addresses and the privacy notice under a form are 44px to a finger, and move no line', async ({ page }, testInfo) => {
   test.skip(!isTouch(testInfo.project.name), 'For fingers')
-  for (const path of ['/for-teams', '/faq', '/privacy']) {
+  for (const path of ['/for-teams', '/faq', '/privacy', '/courses', '/interest']) {
     await page.goto(path)
-    const links = page.locator('main p a:is([href^="tel:"], [href^="mailto:"])')
-    expect(await links.count()).toBeGreaterThanOrEqual(2)
+    const links = page.locator('main p a:is([href^="tel:"], [href^="mailto:"]), main form a[href="/privacy"]')
+    expect(await links.count()).toBe({ '/for-teams': 3, '/faq': 2, '/privacy': 4 }[path] ?? 1)
     for (const link of await links.all()) {
       // What a finger can really hit: the two in a sentence stand on lines that touch, and must not cover each other.
       const [reach, lines, plain] = await link.evaluate((a) => {
