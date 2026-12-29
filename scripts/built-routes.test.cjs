@@ -11,7 +11,7 @@ const shareCardFor = (route) => shareCard(SHARE_CARDS.find((name) => route === `
 const EXPECTED_ADVANCED_AI_PROMISE =
   "You leave with one task you can hand to AI safely: a spec, an agent run you checked, a second AI's review against your checklist, and a private version that runs offline on your laptop."
 const EXPECTED_ADVANCED_AI_REQUIREMENTS =
-  "An Apple Silicon Mac (M1 or newer, macOS 14 or later), or a Windows laptop with at least 8 GB of memory that passes our 2-minute LM Studio check. Intel Macs, tablets and Chromebooks can't do this course. 16 GB of memory is recommended. You'll also need a free personal Google account (not a work account)."
+  "An Apple Silicon Mac (M1 or newer, macOS 14 or later), or a Windows laptop with at least 8 GB of memory that passes our 2-minute LM Studio check. Intel Macs, tablets and Chromebooks can't do this course. 16 GB of memory is recommended. You'll also need a free personal Google account (not a work account) and a free ChatGPT or Claude account."
 
 const routes = [
   '/',
@@ -206,15 +206,15 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
   assert.equal(schema.areaServed, 'Guam')
 })
 
-test('CSG Learn naming is consistent and header nav matches the approved menu', () => {
+test('Hafa Class naming is consistent and header nav matches the approved menu', () => {
   for (const [route, html] of pages) assert.doesNotMatch(html, /CSG Learning Hub/, route)
-  for (const route of ['/courses/python-fundamentals', '/courses/ai-for-everyone', '/faq']) assert.match(pages.get(route), /CSG Learn/, route)
+  for (const route of ['/courses/python-fundamentals', '/courses/ai-for-everyone', '/faq', '/privacy']) assert.match(pages.get(route), /Hafa Class \(formerly CSG Learn\)/, route)
   const homeDoc = new JSDOM(pages.get('/')).window.document
   const headerLinks = Array.from(homeDoc.querySelectorAll('header nav[aria-label="Main navigation"] a')).map((a) => a.textContent.trim())
   assert.deepEqual(headerLinks, ['Courses', 'Student work', 'For teams', 'About', 'Student login'])
   assert.equal(homeDoc.querySelector('header a[href="https://learn.codeschoolofguam.com/"]')?.textContent.trim(), 'Student login')
   assert.equal(homeDoc.querySelector('header a[href="/courses#course-interest"]')?.textContent.trim(), 'Join the course list')
-  assert.ok(homeDoc.querySelector('footer a[href="https://learn.codeschoolofguam.com/"]'), 'missing CSG Learn link in footer')
+  assert.ok(homeDoc.querySelector('footer a[href="https://learn.codeschoolofguam.com/"]'), 'missing Hafa Class link in footer')
 })
 
 test('/faq emits FAQPage structured data and /flappy-bird has clean single-chrome layout', () => {
@@ -543,6 +543,13 @@ test('Home’s course tiles lead with the name, and say enrollment is closed fir
     assert.deepEqual(parts, ['h3', 'c-when', 'c-in', 'c-look'])
   }
   assert.match(tiles[2].textContent, /Price coming.*Needs a Windows laptop or an M1 or newer Mac\..*Sample vendor quote/)
+})
+
+test('the approved wording on the course pages is word for word', () => {
+  const text = (route) => new JSDOM(pages.get(route)).window.document.querySelector('main').textContent
+  assert.ok(text('/courses/python-fundamentals').includes('After you submit your project, the closing part has you ask a free AI chatbot to change a small practice program, test what it gave you, fix it, and explain how it works.'))
+  const outside = 'Yes, if you live in the United States or its territories, the Federated States of Micronesia, Palau or the Marshall Islands.'
+  for (const route of ['/courses/python-fundamentals', '/courses/ai-for-everyone', '/courses/advanced-ai', '/faq']) assert.ok(text(route).includes(outside), route)
 })
 
 test('the privacy notice describes signup delivery and the course form links to it', () => {

@@ -131,7 +131,8 @@ test('reduced motion: Home and the report still answer, with nothing moving', as
   await page.goto('/courses/python-fundamentals')
   await page.locator('.t-report').getByRole('button', { name: 'Run' }).click()
   await expect(page.locator('.t-say')).toContainText('ran lines 16 and 17', { timeout: 45_000 })
-  expect(await page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === 'running').length)).toBe(0)
+  // Reduced motion leaves a 0.01ms animation behind, over before the next frame. Anything longer, or delayed, would be seen.
+  expect(await page.evaluate(() => document.getAnimations().map((animation) => animation.effect!.getComputedTiming().endTime as number).filter((ms) => ms > 1))).toEqual([])
 })
 
 test('keyboard: every stop on a course page shows where you are', async ({ page }, testInfo) => {

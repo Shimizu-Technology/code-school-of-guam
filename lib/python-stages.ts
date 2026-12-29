@@ -38,7 +38,7 @@ report({}, 120)`,
   },
   {
     title: "Ask an AI, then check it",
-    text: "After you submit your project, ask a free AI chatbot to change a small practice program. Test what it gives you, fix it, and explain how it works.",
+    text: "After you submit your project, the closing part has you ask a free AI chatbot to change a small practice program, test what it gave you, fix it, and explain how it works.",
     code: `gas = {"Monday": 40, "Thursday": 25}
 
 # You asked for the biggest fill-up.
