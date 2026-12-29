@@ -9,7 +9,7 @@ const EXPECTED_SOCIAL_CARD_URL = 'https://codeschoolofguam.com/images/csg-course
 const EXPECTED_ADVANCED_AI_PROMISE =
   "You leave with one task you can hand to AI safely: a spec, an agent run you checked, a second AI's review against your checklist, and a private version that runs offline on your laptop."
 const EXPECTED_ADVANCED_AI_REQUIREMENTS =
-  "An Apple Silicon Mac (M1 or newer, macOS 14 or later), or a Windows laptop with at least 8 GB of memory that passes our 2-minute LM Studio check. Intel Macs, tablets and Chromebooks can't do this course. 16 GB of memory is recommended. You'll also need a free personal Google account (not a work account)."
+  "An Apple Silicon Mac (M1 or newer, macOS 14 or later), or a Windows laptop with at least 8 GB of memory that passes our 2-minute LM Studio check. Intel Macs, tablets and Chromebooks can't do this course. 16 GB of memory is recommended. You'll also need a free personal Google account (not a work account) and a free ChatGPT or Claude account."
 
 const routes = [
   '/',

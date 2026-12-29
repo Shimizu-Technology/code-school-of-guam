@@ -54,8 +54,8 @@ const courseSteps = [
   {
     number: "04",
     title: "Ask an AI, then check it",
-    detail: "In the closing part, ask a free AI chatbot for a change to your program, check what it gave you, fix it, and explain how it works before submitting in CSG Learn.",
-    outcome: "A finished expense report you can check, fix, and explain",
+    detail: "After you submit your project, the closing part has you ask a free AI chatbot to change a small practice program, test what it gave you, fix it, and explain how it works.",
+    outcome: "A practice program you tested, fixed, and can explain",
   },
 ] as const
 

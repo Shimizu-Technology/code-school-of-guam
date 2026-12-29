@@ -64,7 +64,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Can I take a course from outside Guam?",
-        answer: "The 2027 courses are self-paced online. The planned opening dates are Guam dates. Once a course opens, you can choose when to start.",
+        answer: "Yes, if you live in the United States or its territories, the Federated States of Micronesia, Palau or the Marshall Islands. The 2027 courses are self-paced online. The planned opening dates are Guam dates. Once a course opens, you can choose when to start.",
       },
       {
         question: "When is self-paced Python planned to open?",
