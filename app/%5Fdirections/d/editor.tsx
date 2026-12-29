@@ -1,17 +1,17 @@
 /** One editor look for the whole page: a file name, line numbers, the code. */
-export function Editor({ file, children, label, bar }: { file: string; children: React.ReactNode; label: string; bar?: React.ReactNode }) {
+export function Editor({ file, children, label, run, bar }: { file: string; children: React.ReactNode; label: string; run?: React.ReactNode; bar?: React.ReactNode }) {
   return (
     <div className="d-ed">
-      <p className="d-tab"><span>{file}</span></p>
+      <div className="d-tab"><p>{file}</p>{run}</div>
       <div className="d-lines" role="group" aria-label={label}>{children}</div>
       {bar}
     </div>
   )
 }
 
-/** A numbered line. `on` marks the one line the visitor is asked to change. */
-export function Line({ n, on, children }: { n: number; on?: boolean; children?: React.ReactNode }) {
-  return <p data-on={on || undefined}><span className="d-n" aria-hidden="true">{n}</span><code>{children}</code></p>
+/** A numbered line. `on` marks a line the visitor is asked to change, `live` one that Python's answer is showing now. */
+export function Line({ n, on, live, children }: { n: number; on?: boolean; live?: boolean; children?: React.ReactNode }) {
+  return <p data-on={on || undefined} data-live={live || undefined}><span className="d-n" aria-hidden="true">{n}</span><code>{children}</code></p>
 }
 
 const TOKEN = /(#.*$)|(f?"[^"]*")|\b(from|import|for|in|if|else|def|return)\b|\b(\d+)\b/g

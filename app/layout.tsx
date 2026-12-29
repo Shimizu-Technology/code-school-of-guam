@@ -3,6 +3,7 @@
 import "./globals.css"
 import { ReactNode } from "react"
 import { PostHogProvider } from './providers'
+import { SiteOnly } from './site-only'
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import { Metadata, Viewport } from "next"
@@ -117,8 +118,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <meta charSet="utf-8" />
-        <link rel="preload" href="/fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/newsreader-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <SiteOnly>
+          <link rel="preload" href="/fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+          <link rel="preload" href="/fonts/newsreader-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        </SiteOnly>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -130,14 +133,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#main-content" className="skip-link">Skip to content</a>
         <PostHogProvider>
           <div id="root" className="flex flex-col min-h-screen">
-            <SiteHeader />
+            <SiteOnly><SiteHeader /></SiteOnly>
             <main id="main-content" tabIndex={-1} className="grow">
               {children}
             </main>
-            <SiteFooter />
+            <SiteOnly><SiteFooter /></SiteOnly>
           </div>
           {/* Chatbot - fixed position in the bottom-right corner */}
-          <ChatButton />
+          <SiteOnly><ChatButton /></SiteOnly>
         </PostHogProvider>
       </body>
     </html>

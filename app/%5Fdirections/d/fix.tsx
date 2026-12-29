@@ -35,7 +35,7 @@ export function Fix() {
   const right = ran.said.every((s, i) => s === TRIES[i][1])
   const say = status === "failed" ? "Python didn’t load. Check your connection, then press Run again."
     : status === "loading" ? "Starting Python. Only the first run waits."
-    : sign !== ran.sign ? "Now press Run to see what Python says."
+    : sign !== ran.sign ? "You changed line 3. These answers are from the old sign. Press Run."
     : ran.by === "saved" ? "Someone spent exactly $120. That should fit, but Python says it’s too much. Pick a new sign for line 3."
     : WHY[ran.sign]
   return (
@@ -43,9 +43,9 @@ export function Fix() {
       <Editor
         file="budget.py"
         label="A program with one bug"
+        run={<RunButton busy={status === "loading"} />}
         bar={
           <div className="d-bar-run">
-            <RunButton busy={status === "loading"} />
             <fieldset className="d-signs" onPointerDown={start}>
               <legend className="vh">The sign on line 3</legend>
               {SIGNS.map((s) => (
@@ -62,7 +62,8 @@ export function Fix() {
         <Line n={5}><Py>{"    else:"}</Py></Line>
         <Line n={6}><Py>{'        print("too much")'}</Py></Line>
       </Editor>
-      <table className="d-check">
+      <div className="d-result">
+      <table className="d-check" data-old={sign !== ran.sign || undefined}>
         <thead><tr><th scope="col">Spent</th><th scope="col">Should say</th><th scope="col">Python says</th></tr></thead>
         <tbody>
           {TRIES.map(([spent, want], i) => (
@@ -74,6 +75,7 @@ export function Fix() {
         </tbody>
       </table>
       <p className="d-say" aria-live="polite" data-done={(right && ran.by === "you" && sign === ran.sign) || undefined}>{say}</p>
+      </div>
     </form>
   )
 }

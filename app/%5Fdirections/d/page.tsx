@@ -1,106 +1,122 @@
 import Image from "next/image"
 import Link from "next/link"
 import { buildHafaCodePythonUrl } from "@/lib/hafa-code-link"
-import { DEFAULT_PYTHON_CODE, EDITOR_LINES, EDITOR_OUTPUT, HERO_FILENAME, HERO_STARTER_KEY } from "@/lib/python-sample"
+import { COURSE_INTEREST_HREF } from "@/lib/python-offer"
 import { Foot, Top } from "../_shared/chrome"
-import { CHOICES, pythonOpens } from "../_shared/facts"
-import { App } from "./apps"
+import { CHOICES, python, pythonOpens } from "../_shared/facts"
+import { Apps } from "./apps"
 import { Editor, Line, Py } from "./editor"
 import { Fix } from "./fix"
 import { Lesson } from "./lesson"
+import { LOOKS } from "./looks"
+import { REPORT_FILE, REPORT_LINES, REPORT_PRINTS } from "./report"
 
-const REPORT_URL = buildHafaCodePythonUrl(DEFAULT_PYTHON_CODE, { title: "Expense summary", filename: HERO_FILENAME, starterKey: HERO_STARTER_KEY })
+const REPORT_URL = buildHafaCodePythonUrl(REPORT_LINES.join("\n"), { title: "Expense report", filename: REPORT_FILE, starterKey: "csg-site-expense-report" })
 
 export default function DirectionD() {
   return (
     <>
-      <Top home="/_directions/d" cursor="#ff8a85" />
-      <Lesson day={`${pythonOpens.month} ${pythonOpens.day}, ${pythonOpens.year}`}>
-        <h1>Where Guam learns to&nbsp;code.</h1>
-        <p>Python and AI courses made on Guam. Your first program is right here. <a href="#courses">See courses, from $69</a></p>
-      </Lesson>
+      <Top home="/_directions/d" />
+      <div id="content" tabIndex={-1}>
+        <Lesson day={`${pythonOpens.month} ${pythonOpens.day}, ${pythonOpens.year}`}>
+          <h1>Where Guam learns to&nbsp;code.</h1>
+          <p>Python and AI courses made on Guam. Change the 3 to 6 and press Run to draw six hours of sky.</p>
+        </Lesson>
 
-      <section className="d-day">
-        <div className="d-wrap d-class">
-          <Image src="/images/home/cohort2-working-session.webp" alt="An instructor leans in to help a student at a laptop while classmates work around the table" width={1600} height={1000} sizes="(min-width: 1240px) 760px, 100vw" quality={80} />
-          <div>
-            <h2>Eleven people started our first two classes. <span>All eleven finished.</span></h2>
-            <p>The 2027 courses are smaller and online, one step at a time. When you have a question, Leon and the CSG team answer it.</p>
-          </div>
-        </div>
-
-        <div className="d-wrap d-courses" id="courses">
-          <p className="d-note"># courses</p>
-          <h2>Three courses open in 2027</h2>
-          <div className="d-table">
-            {CHOICES.map(({ who, course, opens, get, help }, i) => (
-              <article key={course.title}>
-                <div className="d-for">
-                  <h3>{who}</h3>
-                  <p><Link href={i === 0 ? "/_directions/d/python" : course.href}>{course.title}</Link>{get}</p>
-                </div>
-                <p className="d-when"><b>{opens.month.slice(0, 3)} {opens.day}</b><span>{opens.weekday}, {opens.year}</span></p>
-                <p className="d-cost" data-tbd={!help || undefined}><b>{"price" in course ? course.price : course.offer}</b>{help ? <span>{help}</span> : null}</p>
-                <Link href={course.interestHref} className="d-link">{course.updateLabel}</Link>
-              </article>
-            ))}
-          </div>
-          <p className="d-fine">Planned opening dates, Guam time. Enrollment isn’t open yet, and joining the list doesn’t hold a seat.</p>
-        </div>
-
-        <div className="d-wrap d-write">
-          <div className="d-write-head">
-            <p className="d-note"># python fundamentals</p>
-            <h2>What you’ll learn to write</h2>
-          </div>
-          <div className="d-step">
-            <h3>Early on, you make a program decide</h3>
-            <p>This one checks what you spent against a $120 budget. It has one bug, and we left it in for you.</p>
-            <Fix />
-          </div>
-          <div className="d-step">
-            <h3>By the end, you write the whole report</h3>
-            <p>It adds up what you spent, lists each cost and tells you what’s left. You’ll be able to explain every line.</p>
-            <Editor
-              file={HERO_FILENAME}
-              label="The expense report you build in the course"
-              bar={<div className="d-printed"><p>It prints</p><samp>{EDITOR_OUTPUT.join("\n")}</samp></div>}
-            >
-              {EDITOR_LINES.map((line, i) => <Line key={i} n={i + 1}><Py>{line}</Py></Line>)}
-            </Editor>
-            <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" className="d-link">Open it in Hafa Code and change it</a>
-          </div>
-        </div>
-      </section>
-
-      <section className="d-night d-work">
-        <div className="d-wrap">
-          <div className="d-head">
+        <section className="d-day">
+          <div className="d-wrap d-class">
+            <Image src="/directions/class.webp" alt="Two students side by side at their laptops, one with a code editor open" width={690} height={430} quality={90} sizes="(min-width: 960px) 640px, 100vw" />
             <div>
-              <p className="d-note"># student work</p>
-              <h2>Then people build their own.</h2>
-              <p>Our 2025 bootcamp graduates made these four apps. The bootcamps have closed, and the courses above are smaller first steps.</p>
+              <h2>Eleven people started our first two classes. <span>All eleven finished.</span></h2>
+              <p>Now we’re making three online courses, taught by Guam engineers. When you have a question, the CSG team answers it.</p>
             </div>
-            <Image src="/images/home/mini-capstone-demo.webp" alt="A student points at an app on a large TV while classmates watch from the table" width={1600} height={743} sizes="(min-width: 960px) 640px, 100vw" quality={80} />
           </div>
-          <App i={0} />
-          <div className="d-three">{[1, 2, 3].map((i) => <App key={i} i={i} />)}</div>
-          <p className="d-fine">Screens show sample data. <Link href="/projects">See more student work</Link></p>
-        </div>
-      </section>
 
-      <section className="d-day d-teams">
-        <div className="d-wrap">
-          <Image src="/images/uog-intro-to-ai.webp" alt="University of Guam staff at one of the July 2025 AI workshops" width={1200} height={900} sizes="(min-width: 960px) 700px, 100vw" quality={80} />
-          <div>
-            <p className="d-note"># groups</p>
-            <h2>For schools, workplaces and groups</h2>
-            <p>We taught two AI workshops for University of Guam staff in July 2025. Tell us about your group and we’ll plan one with you.</p>
-            <Link href="/for-teams#partner-inquiry" className="d-btn">Ask about a workshop</Link>
+          <div className="d-wrap d-courses" id="courses">
+            <p className="d-note"># courses</p>
+            <h2>Three courses open in 2027</h2>
+            <p className="d-how">All three are online and self-paced. Enrollment isn’t open yet. Join the list and we’ll send you updates; it doesn’t hold a seat.</p>
+            <div className="d-table">
+              {CHOICES.map(({ who, course, opens, get, how, help }, i) => {
+                const Look = LOOKS[i]
+                return (
+                  <article key={course.title}>
+                    <div className="d-for">
+                      <p className="d-who">{who}</p>
+                      <h3><Link href={i === 0 ? "/_directions/d/python" : course.href}>{"subtitle" in course ? `${course.title}: ${course.subtitle}` : course.title}</Link></h3>
+                      <p>{get}</p>
+                      <p className="d-format">{how}</p>
+                    </div>
+                    <dl className="d-deal">
+                      <div><dt>Planned opening</dt><dd><b>{opens.month.slice(0, 3)} {opens.day}</b><span>{opens.weekday}, {opens.year}</span></dd></div>
+                      <div data-tbd={!help || undefined}><dt>Price</dt><dd><b>{"price" in course ? course.price : course.offer}</b>{help ? <span>{help}</span> : null}</dd></div>
+                    </dl>
+                    <Look />
+                    <Link href={course.interestHref} className="d-link">{course.updateLabel}</Link>
+                  </article>
+                )
+              })}
+            </div>
+            <Link href={COURSE_INTEREST_HREF} className="d-btn d-join">Join the course list</Link>
           </div>
-        </div>
-      </section>
-      <div className="d-night"><Foot cursor="#ff8a85" /></div>
+        </section>
+
+        <section className="d-night d-write">
+          <div className="d-wrap">
+            <p className="d-note"># python fundamentals</p>
+            <h2>Fix your first bug</h2>
+            <p className="d-how">Making a program decide is one of the first things you’ll learn. This one checks three amounts against a $120 budget. It has one bug, and we left it in for you.</p>
+            <Fix />
+            <div className="d-report">
+              <div>
+                <h3>By the end, you write an expense report</h3>
+                <p>This short version adds up three costs and says what’s left of $120. Go over, and it says by how much.</p>
+                <p className="d-links">
+                  <Link href={python.interestHref} className="d-btn">{python.updateLabel}</Link>
+                  <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" className="d-link">Open it in Hafa Code</a>
+                </p>
+              </div>
+              <div>
+                <samp>{REPORT_PRINTS.join("\n")}</samp>
+                <details className="d-code-box">
+                  <summary>See the code</summary>
+                  <Editor file={REPORT_FILE} label="A short version of the expense report">
+                    {REPORT_LINES.map((line, i) => <Line key={i} n={i + 1}><Py>{line}</Py></Line>)}
+                  </Editor>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="d-night d-work">
+          <div className="d-wrap">
+            <div className="d-head">
+              <div>
+                <p className="d-note"># student work</p>
+                <h2>Then people build their own.</h2>
+                <p>Our 2025 bootcamp graduates made these four apps. The bootcamps have closed, and the courses above are smaller first steps.</p>
+              </div>
+              <Image src="/images/home/mini-capstone-demo.webp" alt="A student points at an app on a large TV while classmates watch from the table" width={1600} height={743} sizes="(min-width: 960px) 640px, 100vw" />
+            </div>
+            <Apps />
+            <p className="d-fine">Screens show sample data. <Link href="/projects">See more student work</Link></p>
+          </div>
+        </section>
+
+        <section className="d-day d-teams">
+          <div className="d-wrap">
+            <Image src="/directions/uog.webp" alt="University of Guam staff at one of the July 2025 AI workshops" width={1200} height={372} quality={90} sizes="(min-width: 960px) 760px, 100vw" />
+            <div>
+              <p className="d-note"># groups</p>
+              <h2>For schools, workplaces and groups</h2>
+              <p>We taught two AI workshops for University of Guam staff in July 2025. Tell us about your group and we’ll plan one with you.</p>
+              <Link href="/for-teams#partner-inquiry" className="d-btn">Ask about a workshop</Link>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div className="d-night"><Foot /></div>
     </>
   )
 }

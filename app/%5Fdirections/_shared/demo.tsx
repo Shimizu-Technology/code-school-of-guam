@@ -3,6 +3,9 @@
 import { useEffect, useRef } from "react"
 import type { APPS } from "./facts"
 
+/** The same moment on YouTube itself, for when the player here won't start. */
+export const recording = (app: (typeof APPS)[number]) => `https://www.youtube.com/watch?v=${app.video}&t=${app.start}s`
+
 /** The graduate's own demo, starting at their part of the class recording. Loads only when asked for. */
 export function Demo({ app, className }: { app: (typeof APPS)[number]; className?: string }) {
   const frame = useRef<HTMLIFrameElement>(null)

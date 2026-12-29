@@ -8,7 +8,8 @@ import { Budget } from "./budget"
 export default function DirectionDPython() {
   return (
     <>
-      <Top home="/_directions/d" cursor="#ff7d78" />
+      <Top home="/_directions/d" />
+      <span id="content" tabIndex={-1} />
       <section className="d-wrap d-py">
         <div className="d-py-lead">
           <h1>Python Fundamentals</h1>
@@ -38,7 +39,7 @@ export default function DirectionDPython() {
         </ol>
         <p className="d-voice">{PYTHON_AI_VOICE_DISCLOSURE}</p>
       </section>
-      <Foot cursor="#ff7d78" />
+      <Foot />
     </>
   )
 }

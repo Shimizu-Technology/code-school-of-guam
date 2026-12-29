@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
-export interface Answer { ok: boolean; text: string; trails?: ArrayBuffer; error?: string }
+export interface Answer { code: string; ok: boolean; text: string; trails?: ArrayBuffer; error?: string }
 
 /**
  * Real Python (MicroPython, about 230 KB) for programs that draw. Nothing loads until the
@@ -15,6 +15,7 @@ export function useMicroPython(use: readonly string[], onAnswer: (a: Answer) => 
   const busy = useRef(false)
   const next = useRef<string | null>(null)
   const id = useRef(0)
+  const sent = useRef("")
   const cb = useRef(onAnswer)
   useEffect(() => { cb.current = onAnswer }, [onAnswer])
   useEffect(() => () => { worker.current?.terminate(); worker.current = null }, [])
@@ -22,6 +23,7 @@ export function useMicroPython(use: readonly string[], onAnswer: (a: Answer) => 
   const send = useCallback((code: string) => {
     busy.current = true
     id.current += 1
+    sent.current = code
     worker.current?.postMessage({ id: id.current, code, use })
   }, [use])
 
@@ -43,7 +45,7 @@ export function useMicroPython(use: readonly string[], onAnswer: (a: Answer) => 
       if (!data.ok && !data.loaded) return fail()
       busy.current = false
       setStatus("ready")
-      cb.current(data)
+      cb.current({ ...data, code: sent.current })
       if (next.current !== null) { const code = next.current; next.current = null; send(code) }
     }
     worker.current = w
