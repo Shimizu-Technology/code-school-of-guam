@@ -8,8 +8,8 @@ import { useMotionOK } from "./use-motion-ok"
 
 // Keep the short-screen fallback, but never switch layouts when mobile bars
 // cross 640px. A rotation changes layout width; pinch zoom does not.
-function useTallScreen() {
-  const [tall, setTall] = useState<boolean | null>(null)
+export function useStableScreen() {
+  const [screen, setScreen] = useState<{ height: number; tall: boolean } | null>(null)
   useEffect(() => {
     const media = window.matchMedia("(min-height: 640px)")
     const touch = navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches
@@ -37,8 +37,7 @@ function useTallScreen() {
         width = root.clientWidth
         height = root.clientHeight
       }
-      // WebKit can deliver resize before updating an existing MediaQueryList.
-      setTall(touch ? height >= 640 : media.matches)
+      setScreen(touch ? { height, tall: height >= 640 } : { height: window.innerHeight, tall: media.matches })
     }
     measure()
     media.addEventListener("change", measure)
@@ -57,13 +56,13 @@ function useTallScreen() {
       document.removeEventListener("focusout", settle)
     }
   }, [])
-  return tall
+  return screen
 }
 
 /** CSS reserves the teaching photo's scroll space before hydration. */
 export function OpeningPhoto() {
   const motionAllowed = useMotionOK()
-  const tallEnough = useTallScreen()
+  const tallEnough = useStableScreen()?.tall ?? null
   const motionOK = motionAllowed && tallEnough
   const sectionRef = useRef<HTMLElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
