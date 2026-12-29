@@ -7,7 +7,7 @@ function PythonLook() {
     <figure className="d-look d-look-py">
       <pre>{REPORT_LINES.slice(8, 11).map((line) => <code key={line}><Py>{line}</Py></code>)}</pre>
       <samp>{REPORT_PRINTS.slice(0, 3).join("\n")}</samp>
-      <figcaption>Three lines from the report. They print every cost on your list.</figcaption>
+      <figcaption>Part of the report. It prints every cost on your list.</figcaption>
     </figure>
   )
 }

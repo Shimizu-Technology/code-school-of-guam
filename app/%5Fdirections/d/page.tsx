@@ -28,7 +28,7 @@ export default function DirectionD() {
             <Image src="/directions/class.webp" alt="Two students side by side at their laptops, one with a code editor open" width={690} height={430} quality={90} sizes="(min-width: 960px) 640px, 100vw" />
             <div>
               <h2>Eleven people started our first two classes. <span>All eleven finished.</span></h2>
-              <p>Now we’re making three online courses, taught by Guam engineers. When you have a question, the CSG team answers it.</p>
+              <p>Guam engineers teach our new courses, and the CSG team answers your questions.</p>
             </div>
           </div>
 
@@ -65,7 +65,7 @@ export default function DirectionD() {
           <div className="d-wrap">
             <p className="d-note"># python fundamentals</p>
             <h2>Fix your first bug</h2>
-            <p className="d-how">Making a program decide is one of the first things you’ll learn. This one checks three amounts against a $120 budget. It has one bug, and we left it in for you.</p>
+            <p className="d-how">This program checks three amounts against a $120 budget. It has one bug, and we left it in for you.</p>
             <Fix />
             <div className="d-report">
               <div>

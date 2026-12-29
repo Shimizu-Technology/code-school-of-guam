@@ -297,7 +297,7 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
             <Editor
               file="stars.py"
               label="Your first program"
-              run={<><button type="button" className="d-whole" aria-expanded={whole} onClick={() => setWhole(!whole)}>{whole ? "Show less" : "Show all 7 lines"}</button><RunButton busy={status === "loading"} /></>}
+              run={<><button type="button" className="d-whole" aria-expanded={whole} onClick={() => setWhole(!whole)}>{whole ? "Show less" : <>Show all 7<span>&nbsp;lines</span></>}</button><RunButton busy={status === "loading"} /></>}
               bar={<p className="d-prints"><span>It prints</span><samp>{phase === "done" ? last.line : "\u00a0"}</samp></p>}
             >
               <Line n={1}><Py>from guam import stars, draw</Py></Line>
@@ -331,9 +331,9 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
           <h2>You can already read this.</h2>
           <dl>
             <div><dt><Py>from guam import stars, draw</Py></dt><dd>Bring in two things we made for this page: Guam’s stars and a tool to draw them.</dd></div>
-            <div><dt><Py># Change these two</Py></dt><dd>A note for people. Python skips it.</dd></div>
+            <div className="d-wide"><dt><Py># Change these two</Py></dt><dd>A note for people. Python skips it.</dd></div>
             <div><dt><Py>{`hours = ${last.hours}`}</Py></dt><dd>Give a number a name, so you can use it again.</dd></div>
-            <div><dt><Py>for star in stars:</Py></dt><dd>Take the stars one at a time, all 1,147.</dd></div>
+            <div><dt><Py>for star in stars:</Py></dt><dd>Take the stars one at a time, all{"\u00a0"}1,147.</dd></div>
             <div><dt><Py>draw(star, hours * 15, color)</Py></dt><dd>Draw each one. The sky turns 15 degrees an hour.</dd></div>
           </dl>
         </div>
