@@ -49,7 +49,6 @@ test('courses changed while the page is still loading win over the link', async 
   await page.goto('/courses?course=ai-for-everyone#course-interest', { waitUntil: 'commit' })
   const form = page.locator('form[name="focused-courses-interest"]')
   const course = (name: string) => form.getByRole('checkbox', { name })
-  await course('Python Fundamentals').uncheck()
   await course('Advanced AI').check()
   const ready = page.waitForLoadState('load')
   release()
@@ -102,7 +101,7 @@ test('a confirmation that already fits on screen does not move', async ({ page }
   await form.getByLabel(/Adult email address/).fill('steady@example.com')
   await form.getByRole('checkbox', { name: /Email me dates/ }).check()
   const before = await form.evaluate((element) => {
-    const headerBottom = document.querySelector('header')!.getBoundingClientRect().bottom
+    const headerBottom = Math.max(0, document.querySelector('header')!.getBoundingClientRect().bottom)
     const top = element.closest('.ph-no-capture')!.getBoundingClientRect().top
     window.scrollBy({ top: top - headerBottom - 17, behavior: 'instant' })
     return window.scrollY

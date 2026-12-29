@@ -5,8 +5,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "browser",
-  "background_color": "#faf7f0",
-  "theme_color": "#faf7f0",
+  "background_color": "#0a1020",
+  "theme_color": "#0a1020",
   "icons": [
     {
       "src": "/icons/csg-icon-192.png",

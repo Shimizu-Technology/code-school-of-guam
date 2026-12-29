@@ -1,31 +1,22 @@
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
+import { Stars } from "@/components/site/parts"
 
 export default function NotFound() {
   return (
-    <div className="bg-[#fbfaf7]">
-      <section className="csg-page-hero bg-[#faf7f0] text-slate-950">
-        <div className="container mx-auto px-4 sm:px-8">
-          <div className="max-w-2xl">
-            <p className="csg-label text-ruby-700">404 · Page not found</p>
-            <h1 className="mt-5 font-serif text-5xl font-medium leading-[1.06] tracking-[-0.03em] text-slate-950 sm:text-6xl">
-              That page isn&apos;t here.
-            </h1>
-            <p className="mt-6 text-lg leading-8 text-slate-600">
-              The link may have moved or the address may have a typo. You can head back home, browse focused coding courses, or visit the bootcamp archive.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/" className="csg-button">
-                Back to home <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link href="/courses" className="csg-button-secondary">
-                Focused courses
-              </Link>
-              <Link href="/programs" className="csg-button-secondary">
-                Bootcamp archive
-              </Link>
-            </div>
-          </div>
+    <div>
+      <section className="d-night i-hero i-lost">
+        <Stars hour={2} />
+        <div className="d-wrap i-lead">
+          <p className="d-note"># 404</p>
+          <h1>That page isn’t here.</h1>
+          <p>The link may have moved, or the address may have a typo.</p>
+          <pre aria-hidden="true"><span data-k="k">if</span>{" page "}<span data-k="k">not in</span>{" site:\n    go("}<span data-k="s">&quot;home&quot;</span>{")"}</pre>
+          <Link href="/" className="d-btn">Go home</Link>
+          <ul>
+            <li><Link href="/courses" className="d-link">Courses</Link></li>
+            <li><Link href="/programs" className="d-link">Bootcamp archive</Link></li>
+            <li><Link href="/flappy-bird" className="d-link">Or play a small game we made</Link></li>
+          </ul>
         </div>
       </section>
     </div>

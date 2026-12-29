@@ -102,7 +102,7 @@ export function ChatButton() {
           shown ? "visible scale-100 opacity-100 active:scale-[0.97]" : "pointer-events-none invisible scale-95 opacity-0"
         } ${
           isOpen
-            ? "bg-slate-700 text-white hover:bg-slate-800"
+            ? "bg-[#0a1020] text-white hover:bg-[#14223f]"
             : "bg-ruby-600 text-white hover:bg-ruby-700"
         }`}
         aria-label={isOpen ? "Close chat" : "Open chat"}

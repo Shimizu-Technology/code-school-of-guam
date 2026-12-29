@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
 vi.mock('next/dynamic', () => ({ default: () => () => <div role="dialog" aria-label="CSG Assistant" /> }))
@@ -48,8 +49,8 @@ test('the mobile header chat button opens and closes the shared chat window and 
   const headerButtons = screen.getAllByRole('button', { hidden: true, name: 'Open chat' })
   const headerChatButton = headerButtons.find((el) => el.closest('header'))!
   expect(headerChatButton).toBeTruthy()
-  expect(headerChatButton.className).toContain('h-11')
-  expect(headerChatButton.className).toContain('w-11')
+  expect(headerChatButton.className).toBe('top-chat')
+  expect(readFileSync('app/inner.css', 'utf8')).toMatch(/^\.top-chat \{[^}]*width: 44px; height: 44px;/m)
   expect(headerChatButton.getAttribute('aria-expanded')).toBe('false')
 
   fireEvent.click(headerChatButton)
@@ -86,4 +87,21 @@ test.each([
   expect(screen.queryByRole('dialog', { name: 'CSG Assistant' })).toBeNull()
   expect(document.activeElement).toBe(closedOnDesktop ? launcher : header)
   if (closedOnDesktop) expect(launcher.getAttribute('data-visible')).toBe('true')
+})
+
+test('opening the phone menu closes the chat and keeps focus with the menu', () => {
+  stubWidth(false)
+  const { container } = render(
+    <>
+      <SiteHeader />
+      <ChatButton />
+    </>
+  )
+  fireEvent.click(screen.getAllByRole('button', { hidden: true, name: 'Open chat' }).find((el) => el.closest('header'))!)
+  expect(screen.getByRole('dialog', { name: 'CSG Assistant' })).toBeTruthy()
+  const menu = container.querySelector<HTMLDetailsElement>('.top-menu')!
+  menu.open = true
+  fireEvent(menu, new Event('toggle'))
+  expect(screen.queryByRole('dialog', { name: 'CSG Assistant' })).toBeNull()
+  expect(menu.open).toBe(true)
 })

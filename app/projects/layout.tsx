@@ -2,12 +2,12 @@ import type { Metadata } from "next"
 import { buildSocialMetadata } from "@/lib/metadata"
 
 export const metadata: Metadata = {
-  title: "Student Work & Production Projects",
-  description: "See Code School of Guam capstone presentations, an alumni team project, and the Shimizu Technology production systems students learn around.",
+  title: "Student Work: Apps by Our Graduates",
+  description: "See four apps Code School of Guam graduates designed and built, watch them present their capstones, and try an alumni team project.",
   alternates: { canonical: "/projects" },
   ...buildSocialMetadata({
-    title: "Student Work & Production Projects | Code School of Guam",
-    description: "Capstones, community products, and real operational software built around the Code School of Guam learning experience.",
+    title: "Student Work | Code School of Guam",
+    description: "Four apps by Code School of Guam graduates, with the demos they gave themselves.",
     url: "/projects",
   }),
 }

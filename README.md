@@ -69,7 +69,7 @@ To deploy:
 - `app/`: Contains the main pages and layout components.
 - `components/`: Reusable React components.
 - `public/`: Static assets like images and the manifest file.
-- `styles/`: Global CSS styles.
+- `lib/`: Course facts, dates and prices, and the assistant's knowledge.
 
 ## Key Features
 
@@ -77,7 +77,7 @@ To deploy:
 - AI chatbot for admissions and program questions
 - Flappy Bird game demo
 - Shared Netlify interest form for the 2027 courses and a separate future bootcamp list
-- FAQ accordion
+- Programs people can change and run on Home and each course page
 
 ## Contributing
 
@@ -93,8 +93,11 @@ Run `npm run check` for lint, types, knowledge and mocked form tests, production
 
 Netlify builds and GitHub Quality use Node.js 24. The application runtime remains Next.js 15. Standalone ESLint 9 runs TypeScript, React, hooks, accessibility, and Next source rules. The Next 14 static plugin is retained because newer plugins depend on an unpatched braces package; generated route checks and the runtime build also validate the Next 15 app. Tailwind 4 requires Safari 16.4+, Chrome 111+, or Firefox 128+. Existing published routes, current-offer facts, forms, and chat API remain the application contract.
 
-Manrope and Newsreader are served locally from `public/fonts`; their SIL Open Font License files are included beside them. Purpose-sized WebP copies are used for referenced photos and product imagery; source originals remain available.
+Schibsted Grotesk and Geist Mono come through `next/font`, so visitors load them from this site. The look lives in `app/site.css` (shared pieces and Home) and `app/inner.css` (header, footer and the other pages).
 
+The Python on the site is real: MicroPython in a web worker (`public/python`, licenses beside it), loaded only when someone uses a program. `scripts/make_sky.py` works out Home's stars for the night Python Fundamentals opens, and `scripts/make_night.py` draws the star trails behind the other pages. `node scripts/make-share-cards.mjs <running site>` draws the share cards in `public/images/share`; they never carry a date or a price. If the Python date moves in `lib/course-launch.ts`, Home stops calling the sky "that night's" by itself; run `make_sky.py` for the new date and update `SKY_NIGHT` in `lib/facts.ts` to bring the line back.
+
+Every course date and price is written once, in `lib/course-launch.ts`. A route test fails if one is typed anywhere else.
 
 ## Course interest list operations
 

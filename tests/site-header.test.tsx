@@ -1,71 +1,66 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { SiteHeader } from '../components/site-header'
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/courses/python-fundamentals' }))
-vi.mock('next/image', () => ({ default: (props: Record<string, unknown>) => <img alt="" {...props} /> }))
 
-afterEach(async () => { cleanup(); await new Promise((resolve) => setTimeout(resolve, 0)); vi.unstubAllGlobals() })
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
-test('navigation matches the approved menu order, identifies the current path, and closes an open menu at desktop', () => {
-  let listener: (() => void) | undefined
-  const media = { matches: false, addEventListener: vi.fn((_event, callback) => { listener = callback }), removeEventListener: vi.fn() }
-  vi.stubGlobal('matchMedia', vi.fn(() => media))
+const text = (links: HTMLElement[]) => links.map((link) => link.textContent?.trim())
+
+test('navigation matches the approved menu order and identifies the current path', () => {
   render(<SiteHeader />)
-
-  const navLinks = screen.getAllByRole('link').map((el) => el.textContent?.trim())
-  expect(navLinks).toEqual([
-    'Code School of Guam',
-    'Courses',
-    'Student Work',
-    'About',
-    'For Teams',
-    'Student Login',
-    'Get Python updates',
-  ])
-
-  expect(screen.getByRole('link', { name: 'Courses' }).getAttribute('aria-current')).toBe('page')
-  expect(screen.getByRole('link', { name: 'For Teams' }).getAttribute('href')).toBe('/for-teams')
-  expect(screen.getByRole('link', { name: 'Student Work' }).getAttribute('aria-current')).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
-  expect(screen.getByRole('dialog')).toBeTruthy()
-  expect(screen.getByRole('link', { name: 'Bootcamp curriculum' })).toBeTruthy()
-  media.matches = true
-  act(() => listener!())
-  expect(screen.queryByRole('dialog')).toBeNull()
-  expect(document.body.style.overflow).not.toBe('hidden')
+  const nav = within(screen.getByRole('navigation', { name: 'Main navigation' }))
+  expect(text(nav.getAllByRole('link'))).toEqual(['Courses', 'Student work', 'For teams', 'About', 'Student login'])
+  expect(nav.getByRole('link', { name: 'Courses' }).getAttribute('aria-current')).toBe('page')
+  expect(nav.getByRole('link', { name: 'Student work' }).getAttribute('aria-current')).toBeNull()
+  expect(nav.getByRole('link', { name: 'For teams' }).getAttribute('href')).toBe('/for-teams')
+  expect(nav.getByRole('link', { name: 'Student login' }).getAttribute('href')).toBe('https://learn.codeschoolofguam.com/')
+  expect(screen.getByRole('link', { name: 'Code School of Guam' }).getAttribute('href')).toBe('/')
+  for (const cta of screen.getAllByRole('link', { hidden: true, name: 'Join the course list' })) expect(cta.getAttribute('href')).toBe('/courses#course-interest')
 })
 
-test('menu controls meet the 44px touch target, internal CTAs use a forward arrow, and Student Login links to Hafa Class', () => {
-  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })))
-  render(<SiteHeader />)
-  const brand = screen.getByRole('link', { name: /Code School of Guam/ })
-  expect(brand.className).toContain('min-h-11')
-  const open = screen.getByRole('button', { name: 'Open menu' })
-  expect(open.className).toContain('h-11')
-  expect(open.className).toContain('w-11')
+test('the phone menu has every page, and closes on Escape, a tap outside, or choosing a link', () => {
+  const { container } = render(<><SiteHeader /><p>outside</p></>)
+  const menu = container.querySelector<HTMLDetailsElement>('.top-menu')!
+  const links = Array.from(menu.querySelectorAll('a'))
+  expect(text(links)).toEqual(['Join the course list', 'Courses', 'Student work', 'For teams', 'About', 'Questions', 'Bootcamp archive', 'Privacy', 'Student login'])
 
-  const desktopCsgLearn = screen.getByRole('link', { name: "Student Login" })
-  expect(desktopCsgLearn.getAttribute('href')).toBe('https://learn.codeschoolofguam.com/')
-  expect(desktopCsgLearn.querySelector('.lucide-arrow-up-right')).toBeTruthy()
+  menu.open = true
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(menu.open).toBe(false)
+  expect(document.activeElement).toBe(menu.querySelector('summary'))
 
-  const desktopCta = screen.getByRole('link', { name: "Get Python updates" })
-  expect(desktopCta.querySelector('.lucide-arrow-up-right')).toBeNull()
-  expect(desktopCta.querySelector('.lucide-arrow-right')).toBeTruthy()
+  menu.open = true
+  fireEvent.pointerDown(links[1])
+  expect(menu.open).toBe(true)
+  fireEvent.pointerDown(screen.getByText('outside'))
+  expect(menu.open).toBe(false)
 
-  fireEvent.click(open)
-  const close = screen.getByRole('button', { name: 'Close' })
-  expect(close.className).toContain('h-11')
-  expect(close.className).toContain('w-11')
-  const dialog = screen.getByRole('dialog')
-  expect(dialog.className).toContain('csg-sheet')
-  expect(dialog.className).not.toMatch(/duration-500|ease-in-out/)
+  // A tap on the page lands on the sheet over it, and so does a finger that starts to scroll.
+  const sheet = menu.querySelector('.top-away')!
+  for (const end of [fireEvent.click, fireEvent.pointerCancel]) {
+    menu.open = true
+    fireEvent.pointerDown(sheet)
+    // Closing this early would let the rest of the tap through to the page.
+    expect(menu.open).toBe(true)
+    end(sheet)
+    expect(menu.open).toBe(false)
+  }
 
-  const mobileCta = Array.from(dialog.querySelectorAll('a')).find((a) => a.getAttribute('href') === '/courses?course=python#course-interest')!
-  expect(mobileCta.querySelector('.lucide-arrow-up-right')).toBeNull()
-  expect(mobileCta.querySelector('.lucide-arrow-right')).toBeTruthy()
+  menu.open = true
+  links[1].addEventListener('click', (event) => event.preventDefault())
+  fireEvent.click(links[1])
+  expect(menu.open).toBe(false)
+})
 
-  const mobileCsgLearn = Array.from(dialog.querySelectorAll('a')).find((a) => a.getAttribute('href') === 'https://learn.codeschoolofguam.com/')!
-  expect(mobileCsgLearn.textContent?.trim()).toBe('Student Login')
-  expect(mobileCsgLearn.querySelector('.lucide-arrow-up-right')).toBeTruthy()
+test('header controls are at least 44px tall', () => {
+  const css = readFileSync('app/inner.css', 'utf8')
+  for (const control of ['.top-chat', '.top-quick', '.top-menu summary', '.top-menu nav a', '.top-brand']) {
+    const sizes = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter(([, selector]) => selector.split(',').some((one) => one.trim() === control))
+      .flatMap(([, , rules]) => [...rules.matchAll(/(?:^|[;\s])(?:min-)?height:\s*(\d+)px/g)].map((match) => Number(match[1])))
+    expect(Math.max(0, ...sizes), control).toBeGreaterThanOrEqual(44)
+  }
 })

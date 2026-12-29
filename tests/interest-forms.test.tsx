@@ -1,6 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { PythonInterestForm } from '../components/python-interest-form'
 import { UnifiedInquiryForm, type InquiryMode } from '../components/unified-inquiry-form'
 import { readFileSync } from 'node:fs'
 
@@ -31,50 +30,16 @@ function fillRequiredFields(form: HTMLFormElement) {
   expect(form.checkValidity()).toBe(true)
 }
 
-test('python-fundamentals-interest has the same named fields as Netlify discovery and requires consent', () => {
-  const { container } = render(<PythonInterestForm />)
-  const form = container.querySelector('form')!
-  const discovery = new DOMParser().parseFromString(readFileSync('public/__forms.html', 'utf8'), 'text/html').querySelector('form[name="python-fundamentals-interest"]')!
-  const names = (el: Element) => Array.from(new Set(Array.from(el.querySelectorAll('[name]')).map((input) => input.getAttribute('name')))).sort()
-  expect(form.getAttribute('name')).toBe('python-fundamentals-interest')
-  expect(names(form)).toEqual(names(discovery))
-  expect(form.querySelector<HTMLInputElement>('[name="update_consent"]')!.required).toBe(true)
-  expect(form.querySelector<HTMLInputElement>('[name="email"]')!.type).toBe('email')
-  expect(form.className).toContain('ph-no-capture')
-})
-
-test('python-fundamentals-interest posts encoded form data, announces success, and retains input on failure', async () => {
-  let finish!: (response: { ok: boolean }) => void
-  const request = vi.fn(() => new Promise((resolve) => { finish = resolve }))
-  vi.stubGlobal('fetch', request)
-  const { container, unmount } = render(<PythonInterestForm />)
-  const form = container.querySelector('form')!
-  fillRequiredFields(form)
-  fireEvent.submit(form)
-  expect(request).toHaveBeenCalledTimes(1)
-  const [url, options] = request.mock.calls[0] as unknown as [string, RequestInit]
-  expect(url).toBe('/__forms.html')
-  expect(options.method).toBe('POST')
-  const body = new URLSearchParams(String(options.body))
-  expect(body.get('form-name')).toBe('python-fundamentals-interest')
-  expect(body.get('name')).toBe('Test Learner')
-  expect(body.get('email')).toBe('learner@example.invalid')
-  expect(body.get('update_consent')).toBe('yes')
-  expect(screen.queryByRole('status')).toBeNull()
-  expect(form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true)
-  finish({ ok: true })
-  await waitFor(() => expect(screen.getByRole('status')).toBeTruthy())
-  expect(container.querySelector('form')).toBeNull()
-  unmount()
-
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }))
-  const errView = render(<PythonInterestForm />)
-  const errForm = errView.container.querySelector('form')!
-  fillRequiredFields(errForm)
-  fireEvent.submit(errForm)
-  await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy())
-  expect(errForm.querySelector<HTMLInputElement>('[name="name"]')!.value).toBe('Test Learner')
-  expect(screen.getByRole('link', { name: 'codeschoolofguam@gmail.com' }).getAttribute('href')).toBe('mailto:codeschoolofguam@gmail.com')
+test('Netlify still discovers every form name, including the older Python list, with consent required', () => {
+  const page = new DOMParser().parseFromString(readFileSync('public/__forms.html', 'utf8'), 'text/html')
+  const names = (form: string) => Array.from(new Set(Array.from(page.querySelectorAll(`form[name="${form}"] [name]`)).map((input) => input.getAttribute('name')))).sort()
+  expect(Array.from(page.forms).map((form) => form.getAttribute('name')).sort()).toEqual(['focused-courses-interest', 'next-cohort-interest', 'partner-inquiry', 'python-fundamentals-interest'])
+  expect(names('python-fundamentals-interest')).toEqual(['bot-field', 'email', 'experience_level', 'form-name', 'goal', 'name', 'update_consent'])
+  for (const form of page.forms) {
+    expect(form.hasAttribute('data-netlify') || form.hasAttribute('netlify'), form.name).toBe(true)
+    expect(form.querySelector('[name="update_consent"]'), form.name).not.toBeNull()
+    expect(form.querySelector('[name="bot-field"]'), form.name).not.toBeNull()
+  }
 })
 
 const unifiedModes: readonly [InquiryMode, string, string, string[]][] = [
@@ -92,7 +57,6 @@ for (const [mode, formName, ariaLabel, expectedRequired] of unifiedModes) {
     expect(form.getAttribute('name')).toBe(formName)
     const protectedRegion = form.closest('.ph-no-capture.ph-no-record')
     expect(protectedRegion).not.toBeNull()
-    expect(protectedRegion?.contains(screen.getByRole('group', { name: 'Choose inquiry topic' }))).toBe(true)
 
     const discovery = new DOMParser().parseFromString(readFileSync('public/__forms.html', 'utf8'), 'text/html').querySelector(`form[name="${formName}"]`)!
     const names = (el: Element) => Array.from(new Set(Array.from(el.querySelectorAll('[name]')).map((input) => input.getAttribute('name')))).sort()
@@ -120,6 +84,7 @@ for (const [mode, formName, ariaLabel, expectedRequired] of unifiedModes) {
       // Deliberate audience choice: no radio preselected initially.
       expect(Array.from(form.querySelectorAll<HTMLInputElement>('input[name="audience_role"]')).some((r) => r.checked)).toBe(false)
       fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
+      fireEvent.click(screen.getByLabelText('Python Fundamentals'))
     } else {
       fireEvent.change(form.querySelector('[name="name"]')!, { target: { value: 'Guam Learner' } })
     }
@@ -144,6 +109,32 @@ for (const [mode, formName, ariaLabel, expectedRequired] of unifiedModes) {
   })
 }
 
+const ticked = () => ['Python Fundamentals', 'AI for Everyone', 'Advanced AI'].filter((name) => (screen.getByLabelText(name) as HTMLInputElement).checked)
+
+test('without a named link no course is picked for anyone: only the one they tick is sent, and the next form starts empty', async () => {
+  const request = vi.fn().mockResolvedValue({ ok: true })
+  vi.stubGlobal('fetch', request)
+  const { container } = render(<UnifiedInquiryForm defaultMode="course" readQueryCourse />)
+  const form = container.querySelector('form')!
+  expect(ticked()).toEqual([])
+  expect(new FormData(form).get('courses')).toBe('')
+
+  // Nothing chosen: the form asks for a choice instead of guessing one.
+  fillRequiredFields(form)
+  fireEvent.submit(form)
+  expect(screen.getByRole('alert').textContent).toBe('Please choose at least one course.')
+  expect(request).not.toHaveBeenCalled()
+
+  fireEvent.click(screen.getByLabelText('AI for Everyone'))
+  fireEvent.submit(form)
+  await waitFor(() => expect(screen.getByRole('status')).toBeTruthy())
+  expect(new URLSearchParams(String((request.mock.calls[0] as [string, RequestInit])[1].body)).get('courses')).toBe('AI for Everyone')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Submit another response' }))
+  expect(ticked()).toEqual([])
+  expect(new FormData(container.querySelector('form')!).get('courses')).toBe('')
+})
+
 test('UnifiedInquiryForm supports AI for Everyone audience select, accessible course error focus, and query sync reset', async () => {
   const request = vi.fn().mockResolvedValue({ ok: true })
   vi.stubGlobal('fetch', request)
@@ -152,11 +143,11 @@ test('UnifiedInquiryForm supports AI for Everyone audience select, accessible co
   expect((screen.getByLabelText('Advanced AI') as HTMLInputElement).checked).toBe(true)
   expect((screen.getByLabelText('Python Fundamentals') as HTMLInputElement).checked).toBe(false)
 
-  // Removing ?course= resets back to default course selection.
+  // Removing ?course= leaves no course ticked, and nothing stray in what would be sent.
   mockSearch = ''
   rerender(<UnifiedInquiryForm defaultMode="course" readQueryCourse />)
-  expect((screen.getByLabelText('Python Fundamentals') as HTMLInputElement).checked).toBe(true)
-  expect((screen.getByLabelText('Advanced AI') as HTMLInputElement).checked).toBe(false)
+  expect(ticked()).toEqual([])
+  expect(new FormData(container.querySelector('form')!).get('courses')).toBe('')
 
   // Selecting AI for Everyone reveals the audience select.
   fireEvent.click(screen.getByLabelText('AI for Everyone'))
@@ -166,7 +157,6 @@ test('UnifiedInquiryForm supports AI for Everyone audience select, accessible co
   fireEvent.change(aiSelect, { target: { value: 'For teachers' } })
 
   // Unchecking all courses blocks submit, links error with aria-describedby, and moves focus to the first checkbox.
-  fireEvent.click(screen.getByLabelText('Python Fundamentals'))
   fireEvent.click(screen.getByLabelText('AI for Everyone'))
   fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
   fireEvent.change(form.querySelector('[name="email"]')!, { target: { value: 'maria@example.invalid' } })
@@ -189,31 +179,56 @@ test('UnifiedInquiryForm supports AI for Everyone audience select, accessible co
   expect(body.get('courses')).toBe('AI for Everyone, Advanced AI')
 })
 
-test('UnifiedInquiryForm preserves typed Name and Email when switching chips, and resets consent', () => {
+test('Join stays active, says what is missing under each field, and goes to the first one', () => {
+  const request = vi.fn()
+  vi.stubGlobal('fetch', request)
   const { container } = render(<UnifiedInquiryForm defaultMode="course" />)
-  const nameInput = () => container.querySelector<HTMLInputElement>('input[name="name"]')!
-  const emailInput = () => container.querySelector<HTMLInputElement>('input[name="email"]')!
-  const consentBox = () => container.querySelector<HTMLInputElement>('input[name="update_consent"]')!
+  const form = container.querySelector('form')!
+  const join = screen.getByRole('button', { name: 'Join the interest list' }) as HTMLButtonElement
+  const email = form.querySelector<HTMLInputElement>('[name="email"]')!
+  const says = (field: string) => container.querySelector(`#${field}-missing`)?.textContent
+  expect(join.disabled).toBe(false)
+  expect(form.noValidate).toBe(true)
+  fireEvent.click(join)
+  expect([says('audience_role'), screen.getByRole('alert').textContent, says('email'), says('update_consent')]).toEqual([
+    'Choose who you’re looking for.', 'Please choose at least one course.', 'Enter an email address, like name@example.com.', 'Tick this box so we can email you.',
+  ])
+  expect(document.activeElement).toBe(screen.getByLabelText('Myself (18 or older)'))
+  expect(email.getAttribute('aria-describedby')).toBe('email-missing')
 
-  expect(nameInput()).toBeNull()
-  fireEvent.change(emailInput(), { target: { value: 'maria@example.invalid' } })
-  fireEvent.click(consentBox())
-  expect(consentBox().checked).toBe(true)
+  // Each message goes as its field is filled in, and the next press goes to what is left.
+  fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
+  expect(says('audience_role')).toBeUndefined()
+  fireEvent.click(screen.getByLabelText('Advanced AI'))
+  fireEvent.change(email, { target: { value: 'not an address' } })
+  fireEvent.click(join)
+  expect(says('email')).toBe('Enter an email address, like name@example.com.')
+  expect(document.activeElement).toBe(email)
+  expect(request).not.toHaveBeenCalled()
+})
 
-  fireEvent.click(screen.getByRole('button', { name: 'School or team workshop' }))
-  expect(screen.getByRole('form', { name: 'Team and school workshop inquiry form' }).getAttribute('name')).toBe('partner-inquiry')
-  expect(nameInput().value).toBe('')
-  fireEvent.change(nameInput(), { target: { value: 'Maria Santos' } })
-  expect(emailInput().value).toBe('maria@example.invalid')
-  expect(consentBox().checked).toBe(false)
+test('a workshop request that skips the format says nothing about one', async () => {
+  const request = vi.fn().mockResolvedValue({ ok: true })
+  vi.stubGlobal('fetch', request)
+  const { container } = render(<UnifiedInquiryForm defaultMode="partner" />)
+  const form = container.querySelector('form')!
+  const format = form.querySelector<HTMLSelectElement>('[name="partnership_type"]')!
+  expect(format.selectedOptions[0].textContent).toBe('Not sure yet')
+  fillRequiredFields(form)
+  fireEvent.submit(form)
+  await waitFor(() => expect(screen.getByRole('status')).toBeTruthy())
+  expect(new URLSearchParams(String((request.mock.calls[0] as [string, RequestInit])[1].body)).get('partnership_type')).toBe('')
+})
 
-  fireEvent.click(consentBox())
-  expect(consentBox().checked).toBe(true)
-  fireEvent.click(screen.getByRole('button', { name: 'Full bootcamp' }))
-  expect(screen.getByRole('form', { name: 'Full bootcamp updates list' }).getAttribute('name')).toBe('next-cohort-interest')
-  expect(nameInput().value).toBe('Maria Santos')
-  expect(emailInput().value).toBe('maria@example.invalid')
-  expect(consentBox().checked).toBe(false)
+test('the audience picked for AI for Everyone is cleared when that course is unticked', () => {
+  const { container } = render(<UnifiedInquiryForm defaultMode="course" />)
+  const audience = () => container.querySelector<HTMLSelectElement>('select[name="ai_audience"]')!
+  fireEvent.click(screen.getByLabelText('AI for Everyone'))
+  fireEvent.change(audience(), { target: { value: 'For a senior center' } })
+  fireEvent.click(screen.getByLabelText('AI for Everyone'))
+  expect(container.querySelector<HTMLInputElement>('[name="ai_audience"]')!.value).toBe('')
+  fireEvent.click(screen.getByLabelText('AI for Everyone'))
+  expect(audience().value).toBe('')
 })
 
 test('UnifiedInquiryForm clears consent when a query-driven course link switches from another mode', () => {
@@ -230,38 +245,16 @@ test('UnifiedInquiryForm clears consent when a query-driven course link switches
   expect(consentBox().checked).toBe(false)
 })
 
-test('UnifiedInquiryForm disables topic chips mid-submit and shows success for the submitted mode', async () => {
-  let finish!: (response: { ok: boolean }) => void
-  vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { finish = resolve })))
-
-  const { container } = render(<UnifiedInquiryForm defaultMode="course" />)
-  const form = container.querySelector('form')!
-  fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
-  fireEvent.change(form.querySelector('[name="email"]')!, { target: { value: 'maria@example.invalid' } })
-  fireEvent.click(form.querySelector('[name="update_consent"]')!)
-  fireEvent.submit(form)
-
-  const courseChip = screen.getByRole('button', { name: 'Courses interest list' }) as HTMLButtonElement
-  const bootcampChip = screen.getByRole('button', { name: 'Full bootcamp' }) as HTMLButtonElement
-  const partnerChip = screen.getByRole('button', { name: 'School or team workshop' }) as HTMLButtonElement
-  expect(courseChip.disabled).toBe(true)
-  expect(bootcampChip.disabled).toBe(true)
-  expect(partnerChip.disabled).toBe(true)
-
-  // Attempting to switch chips mid-flight cannot change the active mode or success copy.
-  fireEvent.click(partnerChip)
-  expect(form.getAttribute('name')).toBe('focused-courses-interest')
-
-  finish({ ok: true })
-  await waitFor(() => expect(screen.getByRole('status')).toBeTruthy())
-  expect(screen.getByRole('status').textContent).toContain("You’re on the list.")
-})
-
 test('UnifiedInquiryForm bootcamp mode collects availability without suggesting a start date', () => {
   const { container } = render(<UnifiedInquiryForm defaultMode="bootcamp" />)
   expect(container.textContent).toContain('dates, schedule, and tuition have not been announced')
   expect(container.textContent).not.toMatch(/January|February|2027/)
   expect(Array.from(container.querySelectorAll('select[name="preferred_timing"] option')).map((option) => option.textContent)).toEqual(['Select a preference', 'Weekday daytime', 'Weekday evenings', 'Weekends', "I'm flexible"])
+  // The optional questions are folded away, and still sent.
+  const folded = container.querySelector('details')!
+  expect(folded.open).toBe(false)
+  expect(Array.from(folded.querySelectorAll('[name]'), (field) => field.getAttribute('name'))).toEqual(['preferred_timing', 'experience_level', 'phone', 'primary_goal'])
+  expect(folded.querySelector('[required]')).toBeNull()
 })
 
 test('a new preselection after success opens a fresh course form with consent cleared', async () => {
@@ -279,7 +272,7 @@ test('a new preselection after success opens a fresh course form with consent cl
   rerender(<UnifiedInquiryForm readQueryCourse />)
   expect(screen.queryByRole('status')).toBeNull()
   expect((screen.getByLabelText('Advanced AI') as HTMLInputElement).checked).toBe(true)
-  expect((screen.getByRole('button', { name: 'Join the interest list' }) as HTMLButtonElement).disabled).toBe(true)
+  expect((screen.getByRole('form', { name: 'Course interest list' }).querySelector('[name="update_consent"]') as HTMLInputElement).checked).toBe(false)
 })
 
 test('course signup retains consent and inputs through HTTP and network failures and retries with a new timestamp', async () => {
@@ -291,12 +284,10 @@ test('course signup retains consent and inputs through HTTP and network failures
   render(<UnifiedInquiryForm defaultCourses={['AI for Everyone']} />)
 
   const form = screen.getByRole('form', { name: 'Course interest list' }) as HTMLFormElement
-  const button = screen.getByRole('button', { name: 'Join the interest list' }) as HTMLButtonElement
   const audience = form.querySelector<HTMLSelectElement>('[name="ai_audience"]')!
   const email = form.querySelector<HTMLInputElement>('[name="email"]')!
   const consent = form.querySelector<HTMLInputElement>('[name="update_consent"]')!
   expect(consent.checked).toBe(false)
-  expect(button.disabled).toBe(true)
   expect(audience.classList.contains('h-12')).toBe(true)
   expect(audience.classList.contains('text-base')).toBe(true)
 
