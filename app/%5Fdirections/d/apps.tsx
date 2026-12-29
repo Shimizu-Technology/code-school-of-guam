@@ -10,7 +10,7 @@ const SHOT = {
   bluestar: ["/directions/apps/bluestar-patterns.webp", "BlueStar’s dashboard: star patterns, wave patterns and bird migrations, with where each one points"],
   indecisive: ["/directions/apps/indecisive-result.webp", "Indecisive’s Couple’s Quiz, finished: Great news! We found 10 matching dishes for you both!"],
   "weekly-dish": ["/directions/apps/weekly-dish-plan.webp", "The Weekly Dish: Plan Your Week. Organize your meals for each day of the week."],
-  "shared-shores": ["/directions/apps/shared-shores-listing.webp", "A Shared Shores GU listing: a jet ski for $250 a day, with a Reserve button"],
+  "shared-shores": ["/directions/apps/shared-shores-listing.webp", "A Shared Shores GU listing: a surfboard, under watersports, available for rent at $50 a day"],
 } as const
 
 /** The graduates' apps: the screen, who it's for, what it does, and their own demo. One demo plays at a time. */

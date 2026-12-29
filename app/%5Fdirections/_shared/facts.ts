@@ -24,6 +24,10 @@ export const advancedOpens = parseOpening(advanced.openingDate)
 // originals: 2674 px wide for Cohort 1, 1920 px for Cohort 2), not from YouTube.
 // No faces, and no names that aren't already on the site. The Weekly Dish starts at 47:30:
 // the 57:16 link on /projects lands on the wrap-up, after the demo.
+// What each line says is on screen in the demo: BlueStar's New Observation form at 45:30
+// (a star, a swell, a bird and notes), and Shared Shores' surfboard and jet ski at 1:02:51.
+// Every Shared Shores listing uses the same stock desk photo, so its picture here is the
+// listing's words and price, without the photo.
 const CSG1 = { cohort: "Cohort 1", day: "May 9, 2025", video: "MNzZeL33jiw" }
 const CSG2 = { cohort: "Cohort 2", day: "December 12, 2025", video: "bWuS_YuiRzI" }
 export const APPS = [

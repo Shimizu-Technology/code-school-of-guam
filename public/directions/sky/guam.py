@@ -26,8 +26,9 @@ def place(turn, height):
     return east * flat, up * flat
 
 
-def draw(star, turn, color="starlight"):
+def draw(star, hours, color="starlight"):
     """Every star runs on a circle. Find it, then where the trail starts and ends."""
+    turn = hours * 15   # the sky turns 15 degrees an hour
     first, height, own = star
     away = pi / 2 - height
     top = 2 * tan((LATITUDE + away) / 2)

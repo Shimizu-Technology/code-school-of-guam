@@ -16,15 +16,16 @@ import { REPORT_FILE, REPORT_LINES } from "./report"
 const READ_HEIGHT = 'document.currentScript.parentElement.style.setProperty("--win",innerHeight+"px")'
 const REPORT_URL = buildHafaCodePythonUrl(REPORT_LINES.join("\n"), { title: "Expense report", filename: REPORT_FILE, starterKey: "csg-site-expense-report" })
 
-/** Two first screens to choose from: ?hero=a and ?hero=b. */
+/** Two first screens to compare: ?hero=c and ?hero=d2 (what opens without one). */
 export default async function DirectionD({ searchParams }: { searchParams: Promise<{ hero?: string }> }) {
   const asked = (await searchParams).hero
+  const hero = asked === "c" || asked === "d2" ? asked : "d2"
   return (
     <>
       <Top home="/_directions/d" />
       <div id="content" tabIndex={-1} suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: READ_HEIGHT }} />
-        <Lesson key={asked} hero={asked === "a" || asked === "b" ? asked : "b"} day={`${pythonOpens.month} ${pythonOpens.day}, ${pythonOpens.year}`}>
+        <Lesson key={hero} hero={hero} day={`${pythonOpens.month} ${pythonOpens.day}, ${pythonOpens.year}`}>
           <h1>Where Guam learns to&nbsp;code.</h1>
         </Lesson>
 
@@ -107,7 +108,7 @@ export default async function DirectionD({ searchParams }: { searchParams: Promi
 
         <section className="d-day d-teams">
           <div className="d-wrap">
-            <Image src="/directions/uog.webp" alt="University of Guam staff at one of the July 2025 AI workshops" width={1200} height={372} quality={90} sizes="(min-width: 960px) 760px, 100vw" className="d-wide-shot" />
+            <Image src="/directions/uog.webp" alt="University of Guam staff at one of the July 2025 AI workshops" width={1280} height={397} quality={90} sizes="(min-width: 960px) 760px, 100vw" className="d-wide-shot" />
             <Image src="/directions/uog-phone.webp" alt="University of Guam staff at one of the July 2025 AI workshops" width={900} height={480} quality={90} sizes="100vw" className="d-phone-shot" />
             <div>
               <p className="d-note"># groups</p>

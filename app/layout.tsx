@@ -3,7 +3,7 @@
 import "./globals.css"
 import { ReactNode } from "react"
 import { PostHogProvider } from './providers'
-import { SiteOnly } from './site-only'
+import { DirectionFont, SiteOnly } from './site-only'
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import { Metadata, Viewport } from "next"
@@ -122,6 +122,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <link rel="preload" href="/fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
           <link rel="preload" href="/fonts/newsreader-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         </SiteOnly>
+        <DirectionFont />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -130,7 +131,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
       <body className="font-sans min-h-screen bg-background text-foreground">
         <noscript><p className="bg-[#eee7da] px-4 py-3 text-center text-sm">You can explore the school without JavaScript. For updates or questions, email <a href="mailto:codeschoolofguam@gmail.com" className="underline">codeschoolofguam@gmail.com</a>.</p></noscript>
-        <a href="#main-content" className="skip-link">Skip to content</a>
+        <SiteOnly><a href="#main-content" className="skip-link">Skip to content</a></SiteOnly>
         <PostHogProvider>
           <div id="root" className="flex flex-col min-h-screen">
             <SiteOnly><SiteHeader /></SiteOnly>
