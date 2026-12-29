@@ -1,5 +1,5 @@
 import { REPORT_PRINTS } from "@/lib/expense-report"
-import { VENDORS, WRONG } from "@/lib/sample-quotes"
+import { HOME_QUOTE } from "@/lib/sample-quotes"
 import { Once } from "./once"
 
 /** Python: what the finished expense report prints. A phone shows the last two lines. */
@@ -7,19 +7,19 @@ function PythonLook() {
   return <p className="c-look c-look-py">{REPORT_PRINTS.map((line) => <span key={line}>{line} </span>)}</p>
 }
 
-/** AI for Everyone: a stiff notice, and the same thing in plain words. */
+/** AI for Everyone: a stiff notice, and the same thing in plain words. The date and the fee are marked in both, because checking them is the course. */
 function EveryoneLook() {
   return (
     <div className="c-look c-look-ai">
-      <div className="c-paper"><p className="c-tag">Sample notice</p><p className="c-notice">Pursuant to your agreement, a late charge of $12 shall be assessed on any balance remaining unpaid after March&nbsp;14.</p></div>
-      <p className="c-plain">Pay by March&nbsp;14 or there’s a $12 late fee.</p>
+      <div className="c-paper"><p className="c-tag">Sample notice</p><p className="c-notice">A late charge of <mark>$12</mark> shall be assessed on any balance unpaid after <mark>March&nbsp;14</mark>.</p></div>
+      <p className="c-plain">Pay by <mark>March&nbsp;14</mark> or there’s a <mark>$12</mark> late fee.</p>
     </div>
   )
 }
 
-/** Advanced AI: one of the course page's vendor quotes, and the price the AI got wrong. The wrong one is struck out when you reach it. */
+/** Advanced AI: a vendor quote, and the price the AI got wrong. The wrong one is struck out when you reach it. */
 function AdvancedLook() {
-  const { name, days, quote, read } = VENDORS[WRONG]
+  const { name, days, quote, read } = HOME_QUOTE
   return (
     <Once className="c-look c-look-adv">
       <div className="c-paper">

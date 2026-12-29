@@ -85,7 +85,7 @@ export default function PrivacyPage() {
           <div>
             <h2>Analytics and browser tools</h2>
             <p>
-              We use PostHog to understand page visits and diagnose site issues. The course interest form and its submission are excluded from PostHog recording and analytics. Code typed into the homepage Python editor is masked in session recordings. Python code you run on the homepage executes locally inside your own browser using WebAssembly.
+              We use PostHog to understand page visits and diagnose site issues. The course interest form and its submission are excluded from PostHog recording and analytics. Code typed into the Python editors on this site is masked in session recordings. Python code you run on this site executes locally inside your own browser using WebAssembly.
             </p>
           </div>
 

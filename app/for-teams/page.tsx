@@ -95,7 +95,7 @@ export default function ForTeamsPage() {
             <p>Would you rather talk first? Call <a href={PHONE_HREF}>{PHONE}</a> or write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
           </div>
           <div className="i-card">
-            <UnifiedInquiryForm defaultMode="partner" showHeading={false} showModePicker={false} />
+            <UnifiedInquiryForm defaultMode="partner" />
           </div>
         </div>
       </section>

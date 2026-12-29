@@ -26,7 +26,7 @@ export const metadata: Metadata = {
  * Chrome on iPhone changes those each time its bars hide, and the page would jump. lesson.tsx reads it again only when the width changes. */
 const READ_HEIGHT = 'document.currentScript.parentElement.style.setProperty("--win",innerHeight+"px")'
 /** Links to the old Home's sections. Most land on the section here that has the same thing. These two moved to a page of their own. */
-const MOVED = '(function(){var to={"#path":"/faq#learning-and-support","#home-faq":"/faq"};function go(){if(location.pathname==="/"&&to[location.hash])location.replace(to[location.hash])}go();addEventListener("hashchange",go)})()'
+const MOVED = '(function(){var to={"#path":"/courses/python-fundamentals#course-map","#home-faq":"/faq"};function go(){if(location.pathname==="/"&&to[location.hash])location.replace(to[location.hash])}go();addEventListener("hashchange",go)})()'
 const REPORT_URL = buildHafaCodePythonUrl(REPORT_LINES.join("\n"), { title: "Expense report", filename: REPORT_FILE, starterKey: "csg-site-expense-report" })
 
 export default function HomePage() {

@@ -77,6 +77,56 @@ test('AI for Everyone and Advanced AI each have one mistake to catch', async ({ 
   await expect(page.locator('.t-quotes').getByRole('status')).toContainText('You caught it.')
 })
 
+test('phone: Run stays under the finger, and the answer shows beside it', async ({ page }, testInfo) => {
+  test.skip(!isTouch(testInfo.project.name), 'phones and tablets')
+  await page.setViewportSize({ width: 390, height: 664 })
+  await page.goto('/courses/python-fundamentals')
+  await page.getByLabel('Food, in dollars').fill('75')
+  await page.getByLabel('Food, in dollars').blur()
+  const run = page.locator('.t-report .d-run')
+  await run.scrollIntoViewIfNeeded()
+  const before = (await run.boundingBox())!
+  const spot = [before.x + before.width / 2, before.y + before.height / 2] as const
+  await page.touchscreen.tap(...spot)
+  await page.waitForTimeout(240)
+  await page.touchscreen.tap(...spot)
+  await expect(page.locator('.t-beside b')).toHaveText('Over by: $12', { timeout: 45_000 })
+  await expect(page.locator('.t-beside')).toBeInViewport({ ratio: 1 })
+  expect(Math.abs((await run.boundingBox())!.y - before.y)).toBeLessThanOrEqual(1)
+  await expect(page).toHaveURL(/python-fundamentals$/)
+})
+
+test('phone: a tapped price opens its quote on screen, and the table stays where it was', async ({ page }, testInfo) => {
+  test.skip(!isTouch(testInfo.project.name), 'phones and tablets')
+  await page.setViewportSize({ width: 390, height: 664 })
+  await page.goto('/courses/advanced-ai')
+  const cells = () => page.locator('.t-quotes :is(th, td)').evaluateAll((all) => all.map((cell) => { const box = cell.getBoundingClientRect(); return [Math.round(box.left), Math.round(box.top + scrollY)] }))
+  const before = await cells()
+  for (const vendor of ['A', 'B', 'C']) {
+    await page.getByRole('button', { name: new RegExp(`Vendor ${vendor}`) }).tap()
+    await expect(page.locator('.t-quote .t-big')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.t-quote .t-say')).toBeInViewport({ ratio: 1 })
+    expect(await cells()).toEqual(before)
+  }
+})
+
+test('Join names what is missing and brings the first of it on screen', async ({ page }) => {
+  await page.goto('/courses')
+  await page.getByRole('button', { name: 'Join the interest list' }).click()
+  await expect(page.locator('#email-missing')).toBeVisible()
+  await expect(page.locator('input[name="audience_role"]').first()).toBeFocused()
+  await expect(page.getByText('Myself (18 or older)')).toBeInViewport({ ratio: 1 })
+})
+
+test("Enlarge shows an app's screen bigger than the page does", async ({ page }) => {
+  await page.goto('/projects')
+  await page.getByRole('button', { name: /^Enlarge BlueStar/ }).click()
+  const picture = page.locator('dialog[open] img')
+  await expect.poll(() => picture.evaluate((img) => img.clientWidth)).toBe(1050)
+  await page.getByRole('button', { name: 'Close' }).click()
+  await expect(picture).toHaveCount(0)
+})
+
 test('"Check yours" on Home lands on the computer list, clear of the header', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Check yours' }).click()
@@ -112,7 +162,7 @@ test("links to the old Home's sections land on the same thing, clear of the head
     ['#work', '/#work', 'Then people build their own.'],
     ['#partners', '/#partners', 'For schools, workplaces and groups'],
     ['#start', '/#start', 'Join the list for updates'],
-    ['#path', '/faq#learning-and-support', 'Learning and support'],
+    ['#path', '/courses/python-fundamentals#course-map', 'Four steps to a report'],
     ['#home-faq', '/faq', 'What people ask before they start'],
   ]) {
     await page.goto('about:blank')

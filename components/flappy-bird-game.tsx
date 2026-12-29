@@ -257,18 +257,12 @@ export default function FlappyBirdGame() {
 
     // Subtle clouds
     ctx.fillStyle = 'rgba(255, 255, 255, 0.3)'
-    ctx.beginPath()
-    // Cloud 1
-    ctx.arc(canvas.width * 0.2, canvas.height * 0.2, 15, 0, 2 * Math.PI)
-    ctx.arc(canvas.width * 0.22, canvas.height * 0.18, 12, 0, 2 * Math.PI)
-    ctx.arc(canvas.width * 0.18, canvas.height * 0.18, 10, 0, 2 * Math.PI)
-    // Cloud 2
-    ctx.arc(canvas.width * 0.7, canvas.height * 0.15, 12, 0, 2 * Math.PI)
-    ctx.arc(canvas.width * 0.72, canvas.height * 0.13, 10, 0, 2 * Math.PI)
-    // Cloud 3
-    ctx.arc(canvas.width * 0.5, canvas.height * 0.3, 8, 0, 2 * Math.PI)
-    ctx.arc(canvas.width * 0.52, canvas.height * 0.28, 6, 0, 2 * Math.PI)
-    ctx.fill()
+    // three clouds of round puffs: across, down, and how big. Each puff is its own path, or the canvas joins them with straight edges.
+    for (const [x, y, size] of [[0.2, 0.2, 15], [0.22, 0.18, 12], [0.18, 0.18, 10], [0.7, 0.15, 12], [0.72, 0.13, 10], [0.5, 0.3, 8], [0.52, 0.28, 6]]) {
+      ctx.beginPath()
+      ctx.arc(canvas.width * x, canvas.height * y, size, 0, 2 * Math.PI)
+      ctx.fill()
+    }
   }
 
   const drawBird = (ctx: CanvasRenderingContext2D) => {

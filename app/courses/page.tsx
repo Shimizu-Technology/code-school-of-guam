@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 const COURSES = [
   { id: "python", who: "I’ve never coded.", course: python, opens: pythonOpens, finish: "You finish with an expense report you built, tested and can explain.", format: python.partsSummary, need: "A web browser" },
-  { id: "everyone", who: "I’m new to AI.", course: everyone, opens: everyoneOpens, finish: "You practice on messages, bills, notices, claims and scams, and check what the AI says.", format: everyone.partsSummary, need: "A web browser, or paper for the checks" },
+  { id: "everyone", who: "I’m new to AI.", course: everyone, opens: everyoneOpens, finish: "You practice on messages, bills, notices, claims and scams, and check what the AI says.", format: everyone.partsSummary, need: "A web browser. You can do the checks on paper." },
   { id: "advanced", who: "I use AI at work.", course: advanced, opens: advancedOpens, finish: "You leave with one task you can hand to AI safely. No coding needed.", format: "Details coming", need: ADVANCED_NEEDS.big },
 ] as const
 
@@ -83,7 +83,7 @@ export default function CoursesPage() {
             <p>Enrollment isn’t open yet, and joining the list doesn’t hold a seat.</p>
           </div>
           <div className="i-card">
-            <UnifiedInquiryForm defaultMode="course" readQueryCourse showHeading={false} showModePicker={false} />
+            <UnifiedInquiryForm defaultMode="course" readQueryCourse />
           </div>
         </div>
       </section>

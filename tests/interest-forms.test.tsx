@@ -57,7 +57,6 @@ for (const [mode, formName, ariaLabel, expectedRequired] of unifiedModes) {
     expect(form.getAttribute('name')).toBe(formName)
     const protectedRegion = form.closest('.ph-no-capture.ph-no-record')
     expect(protectedRegion).not.toBeNull()
-    expect(protectedRegion?.contains(screen.getByRole('group', { name: 'Choose inquiry topic' }))).toBe(true)
 
     const discovery = new DOMParser().parseFromString(readFileSync('public/__forms.html', 'utf8'), 'text/html').querySelector(`form[name="${formName}"]`)!
     const names = (el: Element) => Array.from(new Set(Array.from(el.querySelectorAll('[name]')).map((input) => input.getAttribute('name')))).sort()
@@ -154,31 +153,46 @@ test('UnifiedInquiryForm supports AI for Everyone audience select, accessible co
   expect(body.get('courses')).toBe('AI for Everyone, Advanced AI')
 })
 
-test('UnifiedInquiryForm preserves typed Name and Email when switching chips, and resets consent', () => {
+test('Join stays active, says what is missing under each field, and goes to the first one', () => {
+  const request = vi.fn()
+  vi.stubGlobal('fetch', request)
   const { container } = render(<UnifiedInquiryForm defaultMode="course" />)
-  const nameInput = () => container.querySelector<HTMLInputElement>('input[name="name"]')!
-  const emailInput = () => container.querySelector<HTMLInputElement>('input[name="email"]')!
-  const consentBox = () => container.querySelector<HTMLInputElement>('input[name="update_consent"]')!
+  const form = container.querySelector('form')!
+  const join = screen.getByRole('button', { name: 'Join the interest list' }) as HTMLButtonElement
+  const email = form.querySelector<HTMLInputElement>('[name="email"]')!
+  const says = (field: string) => container.querySelector(`#${field}-missing`)?.textContent
+  expect(join.disabled).toBe(false)
+  expect(form.noValidate).toBe(true)
+  fireEvent.click(screen.getByLabelText('Python Fundamentals'))
+  fireEvent.click(join)
+  expect([says('audience_role'), screen.getByRole('alert').textContent, says('email'), says('update_consent')]).toEqual([
+    'Choose who you’re looking for.', 'Please choose at least one course.', 'Enter an email address, like name@example.com.', 'Tick this box so we can email you.',
+  ])
+  expect(document.activeElement).toBe(screen.getByLabelText('Myself (18 or older)'))
+  expect(email.getAttribute('aria-describedby')).toBe('email-missing')
 
-  expect(nameInput()).toBeNull()
-  fireEvent.change(emailInput(), { target: { value: 'maria@example.invalid' } })
-  fireEvent.click(consentBox())
-  expect(consentBox().checked).toBe(true)
+  // Each message goes as its field is filled in, and the next press goes to what is left.
+  fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
+  expect(says('audience_role')).toBeUndefined()
+  fireEvent.click(screen.getByLabelText('Advanced AI'))
+  fireEvent.change(email, { target: { value: 'not an address' } })
+  fireEvent.click(join)
+  expect(says('email')).toBe('Enter an email address, like name@example.com.')
+  expect(document.activeElement).toBe(email)
+  expect(request).not.toHaveBeenCalled()
+})
 
-  fireEvent.click(screen.getByRole('button', { name: 'School or team workshop' }))
-  expect(screen.getByRole('form', { name: 'Team and school workshop inquiry form' }).getAttribute('name')).toBe('partner-inquiry')
-  expect(nameInput().value).toBe('')
-  fireEvent.change(nameInput(), { target: { value: 'Maria Santos' } })
-  expect(emailInput().value).toBe('maria@example.invalid')
-  expect(consentBox().checked).toBe(false)
-
-  fireEvent.click(consentBox())
-  expect(consentBox().checked).toBe(true)
-  fireEvent.click(screen.getByRole('button', { name: 'Full bootcamp' }))
-  expect(screen.getByRole('form', { name: 'Full bootcamp updates list' }).getAttribute('name')).toBe('next-cohort-interest')
-  expect(nameInput().value).toBe('Maria Santos')
-  expect(emailInput().value).toBe('maria@example.invalid')
-  expect(consentBox().checked).toBe(false)
+test('a workshop request that skips the format says nothing about one', async () => {
+  const request = vi.fn().mockResolvedValue({ ok: true })
+  vi.stubGlobal('fetch', request)
+  const { container } = render(<UnifiedInquiryForm defaultMode="partner" />)
+  const form = container.querySelector('form')!
+  const format = form.querySelector<HTMLSelectElement>('[name="partnership_type"]')!
+  expect(format.selectedOptions[0].textContent).toBe('Not sure yet')
+  fillRequiredFields(form)
+  fireEvent.submit(form)
+  await waitFor(() => expect(screen.getByRole('status')).toBeTruthy())
+  expect(new URLSearchParams(String((request.mock.calls[0] as [string, RequestInit])[1].body)).get('partnership_type')).toBe('')
 })
 
 test('the audience picked for AI for Everyone is cleared when that course is unticked', () => {
@@ -206,38 +220,16 @@ test('UnifiedInquiryForm clears consent when a query-driven course link switches
   expect(consentBox().checked).toBe(false)
 })
 
-test('UnifiedInquiryForm disables topic chips mid-submit and shows success for the submitted mode', async () => {
-  let finish!: (response: { ok: boolean }) => void
-  vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { finish = resolve })))
-
-  const { container } = render(<UnifiedInquiryForm defaultMode="course" />)
-  const form = container.querySelector('form')!
-  fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
-  fireEvent.change(form.querySelector('[name="email"]')!, { target: { value: 'maria@example.invalid' } })
-  fireEvent.click(form.querySelector('[name="update_consent"]')!)
-  fireEvent.submit(form)
-
-  const courseChip = screen.getByRole('button', { name: 'Courses interest list' }) as HTMLButtonElement
-  const bootcampChip = screen.getByRole('button', { name: 'Full bootcamp' }) as HTMLButtonElement
-  const partnerChip = screen.getByRole('button', { name: 'School or team workshop' }) as HTMLButtonElement
-  expect(courseChip.disabled).toBe(true)
-  expect(bootcampChip.disabled).toBe(true)
-  expect(partnerChip.disabled).toBe(true)
-
-  // Attempting to switch chips mid-flight cannot change the active mode or success copy.
-  fireEvent.click(partnerChip)
-  expect(form.getAttribute('name')).toBe('focused-courses-interest')
-
-  finish({ ok: true })
-  await waitFor(() => expect(screen.getByRole('status')).toBeTruthy())
-  expect(screen.getByRole('status').textContent).toContain("You’re on the list.")
-})
-
 test('UnifiedInquiryForm bootcamp mode collects availability without suggesting a start date', () => {
   const { container } = render(<UnifiedInquiryForm defaultMode="bootcamp" />)
   expect(container.textContent).toContain('dates, schedule, and tuition have not been announced')
   expect(container.textContent).not.toMatch(/January|February|2027/)
   expect(Array.from(container.querySelectorAll('select[name="preferred_timing"] option')).map((option) => option.textContent)).toEqual(['Select a preference', 'Weekday daytime', 'Weekday evenings', 'Weekends', "I'm flexible"])
+  // The optional questions are folded away, and still sent.
+  const folded = container.querySelector('details')!
+  expect(folded.open).toBe(false)
+  expect(Array.from(folded.querySelectorAll('[name]'), (field) => field.getAttribute('name'))).toEqual(['preferred_timing', 'experience_level', 'phone', 'primary_goal'])
+  expect(folded.querySelector('[required]')).toBeNull()
 })
 
 test('a new preselection after success opens a fresh course form with consent cleared', async () => {
@@ -255,7 +247,7 @@ test('a new preselection after success opens a fresh course form with consent cl
   rerender(<UnifiedInquiryForm readQueryCourse />)
   expect(screen.queryByRole('status')).toBeNull()
   expect((screen.getByLabelText('Advanced AI') as HTMLInputElement).checked).toBe(true)
-  expect((screen.getByRole('button', { name: 'Join the interest list' }) as HTMLButtonElement).disabled).toBe(true)
+  expect((screen.getByRole('form', { name: 'Course interest list' }).querySelector('[name="update_consent"]') as HTMLInputElement).checked).toBe(false)
 })
 
 test('course signup retains consent and inputs through HTTP and network failures and retries with a new timestamp', async () => {
@@ -267,12 +259,10 @@ test('course signup retains consent and inputs through HTTP and network failures
   render(<UnifiedInquiryForm defaultCourses={['AI for Everyone']} />)
 
   const form = screen.getByRole('form', { name: 'Course interest list' }) as HTMLFormElement
-  const button = screen.getByRole('button', { name: 'Join the interest list' }) as HTMLButtonElement
   const audience = form.querySelector<HTMLSelectElement>('[name="ai_audience"]')!
   const email = form.querySelector<HTMLInputElement>('[name="email"]')!
   const consent = form.querySelector<HTMLInputElement>('[name="update_consent"]')!
   expect(consent.checked).toBe(false)
-  expect(button.disabled).toBe(true)
   expect(audience.classList.contains('h-12')).toBe(true)
   expect(audience.classList.contains('text-base')).toBe(true)
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { faqGroups } from '../data/faq'
+import { courseAnswers, faqGroups } from '../data/faq'
 import { COURSE_LAUNCH } from '../lib/course-launch'
 import { ADVANCED_COMPUTER, ADVANCED_NEEDS } from '../lib/facts'
 
@@ -14,8 +14,17 @@ test('the short computer line says the same computers as the full Advanced AI re
 })
 
 test('the answer about taking a course from outside Guam gets its year from the course dates', () => {
-  const { answer } = faqGroups.flatMap(({ items }) => items).find(({ question }) => question === 'Can I take a course from outside Guam?')!
+  const { answer } = courseAnswers.find(({ question }) => question === 'Can I take a course from outside Guam?')!
   const years = new Set(Object.values(COURSE_LAUNCH).map(({ openingDate }) => openingDate.slice(-4)))
   expect(years.size).toBe(1)
   expect(answer).toBe(`Yes, if you live in the United States or its territories, the Federated States of Micronesia, Palau or the Marshall Islands. The ${[...years][0]} courses are self-paced online. The planned opening dates are Guam dates. Once a course opens, you can choose when to start.`)
+})
+
+test('/faq stays short, and never repeats what a course page answers', () => {
+  const questions = faqGroups.flatMap(({ items }) => items)
+  expect(questions).toHaveLength(12)
+  for (const { question } of courseAnswers) expect(questions.some((item) => item.question === question), question).toBe(false)
+  for (const { answer } of questions) expect(answer).not.toContain(COURSE_LAUNCH['advanced-ai'].requirements)
+  expect(questions.find(({ question }) => question === 'What did the March 2026 bootcamp cost?')!.answer).toMatch(/^\$7,500\./)
+  expect(questions.some(({ answer }) => answer.includes('missed live sessions'))).toBe(true)
 })

@@ -32,11 +32,8 @@ const AI_AUDIENCES = [
 const MODE_CONFIG: Record<
   InquiryMode,
   {
-    chipLabel: string
     formName: string
     ariaLabel: string
-    heading: string
-    intro: string
     submitLabel: string
     successHeading: string
     successBody: string
@@ -45,12 +42,8 @@ const MODE_CONFIG: Record<
   }
 > = {
   course: {
-    chipLabel: "Courses interest list",
     formName: "focused-courses-interest",
     ariaLabel: "Course interest list",
-    heading: "Get course updates",
-    intro:
-      "Choose the courses you want updates about.",
     submitLabel: "Join the interest list",
     successHeading: "You’re on the list.",
     successBody: "We’ll email you about the courses you picked.",
@@ -58,11 +51,8 @@ const MODE_CONFIG: Record<
     footerNote: "Joining the interest list does not reserve a seat or charge you.",
   },
   bootcamp: {
-    chipLabel: "Full bootcamp",
     formName: "next-cohort-interest",
     ariaLabel: "Full bootcamp updates list",
-    heading: "Get full bootcamp updates",
-    intro: "The March 2026 bootcamp is closed. Join the list to hear if we schedule another cohort.",
     submitLabel: "Join full bootcamp updates",
     successHeading: "You're on the bootcamp updates list.",
     successBody:
@@ -73,11 +63,8 @@ const MODE_CONFIG: Record<
       "Interest list only, not an application or seat reservation. Future full bootcamp dates, schedule, and tuition have not been announced.",
   },
   partner: {
-    chipLabel: "School or team workshop",
     formName: "partner-inquiry",
     ariaLabel: "Team and school workshop inquiry form",
-    heading: "Tell us what your team needs",
-    intro: "For Guam schools, companies, or community organizations exploring workshops or group training.",
     submitLabel: "Send team inquiry",
     successHeading: "We received your inquiry.",
     successBody: "Leon reads every note personally and will follow up by email.",
@@ -86,7 +73,13 @@ const MODE_CONFIG: Record<
   },
 }
 
-const MODES: readonly InquiryMode[] = ["course", "partner", "bootcamp"]
+/** What to do about a field that was left out, said right under it. */
+const FILL_IN: Record<string, string> = {
+  audience_role: "Choose who you’re looking for.",
+  name: "Enter your name.",
+  email: "Enter an email address, like name@example.com.",
+  update_consent: "Tick this box so we can email you.",
+}
 
 function normalizeCourseParam(raw: string | null): CourseKey | null {
   if (!raw) return null
@@ -131,15 +124,11 @@ function QueryCourseSync({ onQueryChange }: { onQueryChange: (course: CourseKey 
 export function UnifiedInquiryForm({
   defaultMode = "course",
   defaultCourses,
-  showHeading = true,
   readQueryCourse = false,
-  showModePicker = true,
 }: {
   defaultMode?: InquiryMode
   defaultCourses?: readonly CourseKey[]
-  showHeading?: boolean
   readQueryCourse?: boolean
-  showModePicker?: boolean
 }) {
   const initialCourses = defaultCourses?.length ? [...defaultCourses] : ["Python Fundamentals" as CourseKey]
   const initialCoursesKey = initialCourses.join("|")
@@ -149,6 +138,7 @@ export function UnifiedInquiryForm({
   const [audienceRole, setAudienceRole] = useState<string>("")
   const [selectedCourses, setSelectedCourses] = useState<CourseKey[]>(initialCourses)
   const [courseError, setCourseError] = useState("")
+  const [missing, setMissing] = useState<readonly string[]>([])
   const [consent, setConsent] = useState(false)
   const [submitState, setSubmitState] = useState<SubmitState>("idle")
   const [submittedMode, setSubmittedMode] = useState<InquiryMode | null>(null)
@@ -210,6 +200,10 @@ export function UnifiedInquiryForm({
   const isSubmitting = submitState === "submitting"
   const aiSelected = selectedCourses.includes("AI for Everyone")
 
+  /** Under the field, and read out with it. */
+  const wrong = (field: string) => (missing.includes(field) ? { "aria-invalid": true, "aria-describedby": `${field}-missing` } : {})
+  const fix = (field: string) => (missing.includes(field) ? <span id={`${field}-missing`} className="mt-2 block text-sm font-medium text-red-700">{FILL_IN[field]}</span> : null)
+
   function toggleCourse(course: CourseKey) {
     setCourseError("")
     setSelectedCourses((prev) =>
@@ -219,10 +213,18 @@ export function UnifiedInquiryForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (isSubmitting || !consent || !event.currentTarget.checkValidity()) return
-    if (mode === "course" && selectedCourses.length === 0) {
-      setCourseError("Please choose at least one course.")
-      firstCourseRef.current?.focus()
+    if (isSubmitting) return
+    // Say what is missing under each field, and go to the first one. The browser's own bubbles name one at a time, and some apps hide them.
+    const left = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>("input, select, textarea")).filter((field) => !field.validity.valid)
+    const noCourse = mode === "course" && selectedCourses.length === 0
+    setMissing(left.map((field) => field.name))
+    if (noCourse) setCourseError("Please choose at least one course.")
+    if (noCourse && firstCourseRef.current) left.push(firstCourseRef.current)
+    if (left.length) {
+      const first = left.reduce((first, field) => (first.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_PRECEDING ? field : first))
+      // Safari focuses a radio button without bringing it into view.
+      first.focus({ preventScroll: true })
+      first.scrollIntoView?.({ block: "center" })
       return
     }
 
@@ -298,50 +300,15 @@ export function UnifiedInquiryForm({
 
   const form = (
     <div>
-      {showHeading ? (
-        <div className="mb-5">
-          <h3 className="text-3xl font-medium text-slate-950">{config.heading}</h3>
-          <p className="mt-2 text-base leading-6 text-slate-600">{config.intro}</p>
-        </div>
-      ) : null}
-
-      {showModePicker ? <div role="group" aria-label="Choose inquiry topic" className="mb-6 flex flex-wrap gap-2">
-        {MODES.map((item) => {
-          const selected = mode === item
-          return (
-            <button
-              key={item}
-              type="button"
-              disabled={isSubmitting}
-              aria-pressed={selected}
-              onClick={() => {
-                if (isSubmitting) return
-                if (item !== mode) {
-                  setMode(item)
-                  setConsent(false)
-                  setCourseError("")
-                }
-                setSubmitState("idle")
-              }}
-              className={`csg-press min-h-11 rounded-lg border px-3.5 py-2 text-base font-medium disabled:cursor-not-allowed disabled:opacity-60 ${
-                selected
-                  ? "border-ruby-700 bg-[#eef2e4] text-ruby-800"
-                  : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:text-slate-950"
-              }`}
-            >
-              {MODE_CONFIG[item].chipLabel}
-            </button>
-          )
-        })}
-      </div> : null}
-
       <form
         name={config.formName}
         aria-label={config.ariaLabel}
         method="POST"
         data-netlify="true"
         data-netlify-honeypot="bot-field"
+        noValidate={!hydrating}
         onSubmit={handleSubmit}
+        onChange={(event) => { const { name: field } = event.target as unknown as HTMLInputElement; setMissing((all) => (all.includes(field) ? all.filter((one) => one !== field) : all)) }}
         className="space-y-5"
       >
         <input type="hidden" name="form-name" value={config.formName} />
@@ -376,6 +343,7 @@ export function UnifiedInquiryForm({
                       name="audience_role"
                       value={role}
                       required
+                      {...wrong("audience_role")}
                       checked={audienceRole === role}
                       onChange={() => setAudienceRole(role)}
                       className="h-4 w-4 shrink-0 accent-ruby-700"
@@ -384,6 +352,7 @@ export function UnifiedInquiryForm({
                   </label>
                 ))}
               </div>
+              {fix("audience_role")}
               <p className="mt-2 text-sm leading-5 text-slate-600">
                 Under 18? Ask a parent or guardian to join using their own email address.
               </p>
@@ -456,10 +425,12 @@ export function UnifiedInquiryForm({
                 type="email"
                 name="email"
                 autoComplete="email"
+                {...wrong("email")}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className={inputClass}
               />
+              {fix("email")}
               <span className="mt-1.5 block text-sm font-normal text-slate-600">
                 Use your own email address. Parents and guardians, please use your email.
               </span>
@@ -474,10 +445,12 @@ export function UnifiedInquiryForm({
                 required
                 name="name"
                 autoComplete="name"
+                {...wrong("name")}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 className={inputClass}
               />
+              {fix("name")}
             </label>
             <label className="block text-base font-medium text-slate-900">
               Email address <span className="text-ruby-700">*</span>
@@ -486,19 +459,23 @@ export function UnifiedInquiryForm({
                 type="email"
                 name="email"
                 autoComplete="email"
+                {...wrong("email")}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className={inputClass}
               />
+              {fix("email")}
             </label>
           </div>
         )}
 
         {mode === "bootcamp" ? (
-          <>
+          <details className="rounded-lg border border-slate-300">
+            <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-4 text-base font-medium text-slate-900">Tell us more <span className="font-normal text-slate-600">Optional</span></summary>
+            <div className="space-y-5 px-4 pb-5 pt-2">
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block text-base font-medium text-slate-900">
-                Usual meeting times <span className="font-normal text-slate-600">Optional</span>
+                Usual meeting times
                 <select name="preferred_timing" defaultValue="" className={selectClass}>
                   <option value="">Select a preference</option>
                   <option value="Weekday daytime">Weekday daytime</option>
@@ -508,7 +485,7 @@ export function UnifiedInquiryForm({
                 </select>
               </label>
               <label className="block text-base font-medium text-slate-900">
-                Coding experience <span className="font-normal text-slate-600">Optional</span>
+                Coding experience
                 <select name="experience_level" defaultValue="" className={selectClass}>
                   <option value="">Select your experience</option>
                   <option value="Complete beginner">Complete beginner</option>
@@ -519,11 +496,11 @@ export function UnifiedInquiryForm({
               </label>
             </div>
             <label className="block text-base font-medium text-slate-900">
-              Phone <span className="font-normal text-slate-600">Optional</span>
+              Phone
               <input type="tel" name="phone" autoComplete="tel" className={inputClass} />
             </label>
             <label className="block text-base font-medium text-slate-900">
-              What would you like to accomplish? <span className="font-normal text-slate-600">Optional</span>
+              What would you like to accomplish?
               <textarea
                 name="primary_goal"
                 rows={3}
@@ -531,7 +508,8 @@ export function UnifiedInquiryForm({
                 placeholder="For example: change careers, build a product, or request a future cohort."
               />
             </label>
-          </>
+            </div>
+          </details>
         ) : null}
 
         {mode === "partner" ? (
@@ -543,7 +521,8 @@ export function UnifiedInquiryForm({
               </label>
               <label className="block text-base font-medium text-slate-900">
                 Workshop format <span className="font-normal text-slate-600">Optional</span>
-                <select name="partnership_type" defaultValue="Workplace AI session" className={selectClass}>
+                <select name="partnership_type" defaultValue="" className={selectClass}>
+                  <option value="">Not sure yet</option>
                   <option value="Workplace AI session">Workplace AI session</option>
                   <option value="AI for Teachers PD">AI for Teachers PD</option>
                   <option value="Parent & guardian night">Parent &amp; guardian night</option>
@@ -571,6 +550,7 @@ export function UnifiedInquiryForm({
               type="checkbox"
               name="update_consent"
               value="yes"
+              {...wrong("update_consent")}
               checked={consent}
               onChange={(event) => setConsent(event.target.checked)}
               className="mt-1 h-5 w-5 shrink-0 rounded border-slate-400 text-ruby-700 focus:ring-ruby-600"
@@ -579,6 +559,7 @@ export function UnifiedInquiryForm({
               {config.consentText} <span className="text-ruby-700">*</span>
             </span>
           </label>
+          <div className="-mt-2 pl-8 empty:hidden [&>span]:mb-2 [&>span]:mt-0">{fix("update_consent")}</div>
           <p className="pl-8 text-sm text-slate-600">
             <Link href="/privacy" className="font-medium text-ruby-800 underline underline-offset-2">
               {mode === "course" ? "Course interest privacy notice" : "Privacy notice"}
@@ -607,7 +588,7 @@ export function UnifiedInquiryForm({
 
         <button
           type="submit"
-          disabled={isSubmitting || (mode === "course" && !consent)}
+          disabled={isSubmitting || (mode === "course" && hydrating)}
           className="csg-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-ruby-700 px-5 py-3 font-medium text-white hover:bg-ruby-800 active:bg-ruby-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ruby-700 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {submitState === "submitting" ? (

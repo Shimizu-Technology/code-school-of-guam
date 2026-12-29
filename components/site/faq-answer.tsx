@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react"
-import { faqGroups, type FaqItem } from "@/data/faq"
+import { courseAnswers, type FaqItem } from "@/data/faq"
 
 /** An answer from data/faq.ts, with its links put into the sentence. */
 export function FaqAnswer({ item }: { item: FaqItem }) {
@@ -17,9 +17,9 @@ export function FaqAnswer({ item }: { item: FaqItem }) {
   return <p>{nodes}</p>
 }
 
-/** The same question and answer as /faq, for a page where it matters. The build stops if the question is gone. */
+/** A question every course gets, answered once. The build stops if the question is gone. */
 export function fromFaq(question: string) {
-  const item = faqGroups.flatMap(({ items }) => items).find((i) => i.question === question)
+  const item = courseAnswers.find((i) => i.question === question)
   if (!item) throw new Error(`data/faq.ts has no question "${question}"`)
   return { q: item.question, a: <FaqAnswer item={item} /> }
 }

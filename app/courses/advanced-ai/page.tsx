@@ -42,7 +42,7 @@ export default function AdvancedAiPage() {
         <div className="d-wrap">
           <Facts facts={[
             openingFact(advancedOpens),
-            { label: "Price", big: course.offer, small: "The price and enrollment details aren’t posted yet." },
+            { label: "Price", big: course.offer, small: "The price and enrollment details aren’t posted yet.", get: course },
             { label: "How it runs", big: "Online, self-paced", small: "Start at your own pace after it opens." },
             { label: "What you need", big: ADVANCED_NEEDS.big, small: <a href="#computer">See if yours will work</a> },
           ]} />

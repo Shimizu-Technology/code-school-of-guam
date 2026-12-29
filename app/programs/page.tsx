@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { Join, Stars } from "@/components/site/parts"
+import { BOOTCAMP_TUITION } from "@/lib/facts"
 
 const WEEKS = [
   { weeks: "Weeks 1–3", title: "Build a foundation", detail: "Terminal, Git, HTML, CSS, JavaScript, Ruby and problem solving. Writing and explaining code before relying on AI." },
@@ -27,7 +28,7 @@ export default function ProgramsPage() {
           <dl className="i-facts">
             <div><dt>Original schedule</dt><dd><b>Under six months</b><span>Including prework. Enrolled learners now follow their own completion or restart schedules.</span></dd></div>
             <div><dt>Teaching</dt><dd><b>Live on Zoom</b><span>Tuesday and Thursday evenings in Guam at first, with exercises, recordings and individual support in between.</span></dd></div>
-            <div><dt>Historical tuition</dt>{" "}<dd><b>$7,500</b>{" "}<span>for the March 2026 cohort.</span></dd></div>
+            <div><dt>Historical tuition</dt>{" "}<dd><b>{BOOTCAMP_TUITION}</b>{" "}<span>for the March 2026 cohort.</span></dd></div>
           </dl>
         </div>
         <div className="d-wrap i-gap" id="curriculum">

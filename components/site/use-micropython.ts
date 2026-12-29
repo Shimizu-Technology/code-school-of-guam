@@ -25,6 +25,18 @@ export const PYTHON_SAYS: Record<PythonStatus, string | null> = {
   broke: "Python stopped before the end. Press Run again.",
 }
 
+/** The same news in two short lines, for the small space beside a Run button on a phone. */
+export const PYTHON_BRIEF: Record<PythonStatus, string[] | null> = {
+  idle: null,
+  ready: null,
+  loading: ["Starting Python", "for the first time."],
+  slow: ["Still loading Python,", "the first time only."],
+  failed: ["Python didn’t load.", "Press Run again."],
+  late: ["Python took too long to", "load. Press Run again."],
+  stopped: ["Stopped after 5 seconds.", "Press Run again."],
+  broke: ["Python stopped early.", "Press Run again."],
+}
+
 /**
  * Real Python (MicroPython, about 230 KB) for programs that draw. Nothing loads until the
  * first `run`. While one run is in flight only the newest request is kept, so

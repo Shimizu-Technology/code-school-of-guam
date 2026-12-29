@@ -5,7 +5,7 @@ import { buildSocialMetadata } from "@/lib/metadata"
 
 export const metadata: Metadata = {
   title: "Future Bootcamp Updates",
-  description: "Get notified if Code School of Guam schedules a future full bootcamp cohort, or switch to course updates or partnership inquiries.",
+  description: "Get notified if Code School of Guam schedules a future full bootcamp cohort, or go to course updates and team workshops.",
   alternates: { canonical: "/interest" },
   ...buildSocialMetadata({
     title: "Future Bootcamp Updates | Code School of Guam",
@@ -22,8 +22,8 @@ export default function InterestPage() {
           <div className="i-lead">
             <p className="d-note"># bootcamp updates</p>
             <h1>Ask about a future bootcamp</h1>
-            <p>The March 2026 bootcamp is closed, and we haven’t scheduled another. Leave your email and we’ll write if we do.</p>
-            <p>You can start sooner with <Link href="/courses">a shorter course</Link>, or see <Link href="/programs">what the bootcamp covered</Link>.</p>
+            <p>The <Link href="/programs">March 2026 bootcamp</Link> is closed. Leave your email and we’ll write if we schedule another.</p>
+            <p className="i-instead">Here for something else?<br /><Link href="/courses#course-interest">Course updates</Link><Link href="/for-teams#partner-inquiry">A workshop for your group</Link></p>
           </div>
           <div className="i-card">
             <UnifiedInquiryForm defaultMode="bootcamp" />

@@ -1,8 +1,9 @@
+import Link from "next/link"
 import { FaqAnswer } from "@/components/site/faq-answer"
 import { OpenAnswer } from "@/components/site/open-answer"
 import { Join, LIST_NOTE, Questions } from "@/components/site/parts"
 import { faqGroups } from "@/data/faq"
-import { EMAIL, PHONE, PHONE_HREF } from "@/lib/facts"
+import { advanced, EMAIL, everyone, PHONE, PHONE_HREF, python } from "@/lib/facts"
 
 export default function FAQPage() {
   return (
@@ -11,6 +12,7 @@ export default function FAQPage() {
         <div className="d-wrap i-lead">
           <p className="d-note"># questions</p>
           <h1>What people ask before they start</h1>
+          <p>Dates, prices and what you need are on each course’s page: <Link href={python.href}>{python.title}</Link>, <Link href={everyone.href}>{everyone.title}</Link> and <Link href={advanced.href}>{advanced.title}</Link>.</p>
           <p>Something missing? Call <a href={PHONE_HREF}>{PHONE}</a> or write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
         </div>
       </section>

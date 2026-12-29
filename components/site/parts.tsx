@@ -7,13 +7,15 @@ export function Stars({ hour, className = "" }: { hour: number; className?: stri
   return <div className={`i-stars ${className}`} style={{ ["--hour" as string]: hour }} aria-hidden="true"><i /></div>
 }
 
-export interface Fact { label: string; big: React.ReactNode; small?: React.ReactNode }
+type Listed = { interestHref: string; updateLabel: string }
+/** `get` puts that course's updates link under the fact. */
+export interface Fact { label: string; big: React.ReactNode; small?: React.ReactNode; get?: Listed }
 
 /** When, how much, where and what you need, in one strip. */
 export function Facts({ facts }: { facts: Fact[] }) {
   return (
     <dl className="i-facts">
-      {facts.map(({ label, big, small }) => <div key={label}><dt>{label}</dt><dd><b>{big}</b>{small ? <span>{small}</span> : null}</dd></div>)}
+      {facts.map(({ label, big, small, get }) => <div key={label}><dt>{label}</dt><dd><b>{big}</b>{small ? <span>{small}</span> : null}{get ? <Link href={get.interestHref} className="d-link">{get.updateLabel}</Link> : null}</dd></div>)}
     </dl>
   )
 }
@@ -24,9 +26,9 @@ export const openingFact = (opens: Opening): Fact => ({
   small: `${opens.weekday}, Guam time. Start any time after that.`,
 })
 /** "$229 one time · One written review of the finished project" → the price, then what it includes */
-export const priceFact = (offer: string): Fact => {
-  const [big, small] = offer.split(" · ")
-  return { label: "Price", big, small }
+export const priceFact = (course: Listed & { offer: string }): Fact => {
+  const [big, small] = course.offer.split(" · ")
+  return { label: "Price", big, small, get: course }
 }
 
 export interface Question { q: string; a: React.ReactNode; id?: string }

@@ -40,7 +40,10 @@ export default function AboutPage() {
 
       <section className="d-day d-sage i-band">
         <div className="d-wrap i-photo">
-          <Image src="/images/home/cohort1-graduation-dinner.webp" alt="Cohort 1 graduates with instructors and guests around a restaurant table at their graduation dinner" width={1600} height={1200} quality={75} sizes="(min-width: 960px) 640px, 100vw" />
+          <figure>
+            <Image src="/images/home/cohort1-graduation-dinner.webp" alt="Cohort 1 graduates with instructors and guests around a restaurant table at their graduation dinner" width={1600} height={1200} quality={75} sizes="(min-width: 960px) 640px, 100vw" />
+            <figcaption>Cohort 1 graduation dinner, June 2025</figcaption>
+          </figure>
           <div>
             <h2>What two graduates did next</h2>
             <p><b>Alanna</b> signed up the day before class began, unsure she could do it. She kept building her software career and now works at DMR.</p>

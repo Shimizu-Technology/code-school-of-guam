@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useMicroPython, type Answer, type PythonStatus } from "@/components/site/use-micropython"
+import { PYTHON_BRIEF, useMicroPython, type Answer } from "@/components/site/use-micropython"
 import { Py, RunButton } from "./editor"
 
 const USE = ["guam.py", "stars.txt"] as const
@@ -41,15 +41,6 @@ const CLEAR_MS = 420
 /** how long the `hours` line stays lit before the stars start to turn */
 const BEAT_MS = 380
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
-
-/** When Python needs another press of Run. Two short lines, because the reply has room for two on a phone. */
-const TROUBLE: Partial<Record<PythonStatus, string[]>> = {
-  slow: ["Still loading Python,", "the first time only."],
-  failed: ["Python didn’t load.", "Press Run again."],
-  late: ["Python took too long to", "load. Press Run again."],
-  stopped: ["Stopped after 5 seconds.", "Press Run again."],
-  broke: ["Python stopped early.", "Press Run again."],
-}
 
 /** 2.5 → "10:30 p.m." The program starts at 8 p.m. */
 const clock = (hours: number) => {
@@ -418,7 +409,7 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
 
   // Python never arrived, or never finished, so put back the sky that was there.
   useEffect(() => {
-    if (status === "slow" || !TROUBLE[status]) return
+    if (loading || !PYTHON_BRIEF[status]) return
     turn.current++
     if (shown.current) sky.current?.show(shown.current, still.current ? 0 : 400)
     else { sky.current?.stretch(0); sky.current?.plan(hours / 3) }
@@ -506,9 +497,8 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
   /** One or two short sentences. On a phone each takes its own line. */
   // Change the number and the sky pencils it in, before Python draws it.
   useEffect(() => { if (!line && how.current !== "drag") sky.current?.plan(changed || !ran ? hours / 3 : 0) }, [changed, ran, hours, line, picture])
-  const reply = TROUBLE[status]
-    ?? (waiting ? ["Starting Python", "for the first time."]
-    : line ? ["Python is turning", "1,147 stars."]
+  const reply = (status === "loading" && !waiting ? null : PYTHON_BRIEF[status])
+    ?? (line ? ["Python is turning", "1,147 stars."]
     : note ? [note]
     : !ran || changed ? ["Press Run to turn", `the sky ${plural(hours)}.`]
     : picture === "missing" ? ["The sky didn’t load.", "Press Run again."]

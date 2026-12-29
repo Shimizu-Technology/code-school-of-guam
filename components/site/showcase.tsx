@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import { useState } from "react"
+import { Enlarge } from "@/components/site/enlarge"
 import { Demo, Play, recording } from "@/components/site/demo"
 import { APPS } from "@/lib/facts"
 
@@ -31,8 +32,9 @@ export function Showcase() {
           <section key={app.id} id={app.id} className={`${ground} i-app`}>
             <div className="d-wrap">
               <div className="i-screen">
-                <Image src={src} alt={alt} width={w} height={h} quality={85} sizes="(min-width: 960px) 760px, 100vw" priority={app.id === "bluestar"} />
-                {on ? <Demo video={app.video} start={app.start} title={`${app.name}, presented by its builder`} /> : null}
+                <Image src={src} alt={alt} width={w} height={h} quality={85} sizes="(min-width: 960px) 760px, 100vw" priority={app.id === "bluestar"} className={app.id === "bluestar" ? "d-wide-shot" : undefined} />
+                {app.id === "bluestar" ? <Image src="/images/apps/bluestar-stars.webp" alt="One of BlueStar’s star patterns: Polaris. Direction, north. Rising point, fixed. A stable northern star used for directional orientation." width={345} height={311} quality={95} sizes="100vw" priority className="d-phone-shot" /> : null}
+                {on ? <Demo video={app.video} start={app.start} title={`${app.name}, presented by its builder`} /> : <Enlarge src={src} w={w} h={h} alt={alt} name={app.name} />}
               </div>
               <div className="i-told">
                 <h2>{app.name}</h2>

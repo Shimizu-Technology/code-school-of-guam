@@ -35,7 +35,7 @@ export default function AiForEveryonePage() {
           <div className="i-lead">
             <p className="d-note"># ai for everyone</p>
             <h1>Everyday AI, Checked.</h1>
-            <p>{course.audience}. Here’s the first thing you’ll practice.</p>
+            <p>{course.audience}. Here’s one thing you’ll practice.</p>
           </div>
           <NoticeTry />
         </div>
@@ -45,7 +45,7 @@ export default function AiForEveryonePage() {
         <div className="d-wrap">
           <Facts facts={[
             openingFact(everyoneOpens),
-            priceFact(course.offer),
+            priceFact(course),
             { label: "How it runs", big: "Online, self-paced", small: `${course.partsSummary}. Suggested pace: ${course.pace}.` },
             { label: "What you need", big: "No experience", small: "Follow along on screen. You can do the checks on paper." },
           ]} />

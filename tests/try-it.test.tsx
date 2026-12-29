@@ -67,6 +67,34 @@ test('the report loads no Python until someone uses it, runs the numbers typed, 
   expect(JSON.parse(Buffer.from(link.get('project')!, 'base64url').toString('utf8')).files[0].content).toBe(code)
 })
 
+test('on a phone the result is beside Run, a second tap is just another run, and the lines it names open once', () => {
+  const { container } = render(<ReportTry />)
+  const beside = () => container.querySelector('.t-beside')!.textContent
+  const rest = () => container.querySelector('.t-rest')!.hasAttribute('data-open')
+  const run = () => within(container).getByRole('button', { name: /Run|Starting/ })
+  expect(beside()).toBe('Can you go over?Change a number.')
+  fireEvent.change(screen.getByLabelText('Food, in dollars'), { target: { value: '75' } })
+  expect(beside()).toBe('You changed it.Press Run.')
+  fireEvent.click(run())
+  expect(beside()).toBe('Starting Pythonfor the first time.')
+  fireEvent.click(run())
+  const [python] = MockWorker.all
+  const says = 'Food: $75\nTransport: $48\nSupplies: $9\nTotal: $132\nOver by: $12\n'
+  expect(rest()).toBe(false)
+  python.answer(says)
+  python.answer(says)
+  expect(python.sent).toHaveLength(2)
+  expect(beside()).toBe('Over by: $12See the whole report')
+  expect(container.querySelector('.t-beside a')!.getAttribute('href')).toBe('#report')
+  expect(rest()).toBe(true)
+  expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled()
+  // Folded away again, they stay folded.
+  fireEvent.click(screen.getByRole('button', { name: 'Show less' }))
+  fireEvent.click(run())
+  python.answer(says)
+  expect(rest()).toBe(false)
+})
+
 test('an emptied number runs as 0 instead of breaking the program', () => {
   const { container } = render(<ReportTry />)
   fireEvent.change(screen.getByLabelText('Food, in dollars'), { target: { value: '' } })
@@ -149,12 +177,15 @@ test('the notice and the quotes each have one wrong line, and say so only when i
   const prices = within(quotes.container).getAllByRole('button')
   for (const i of [0, 2]) {
     fireEvent.click(prices[i])
-    expect(within(quotes.container).getByRole('status').textContent).toBe('This one matches. Keep checking.')
+    expect(within(quotes.container).getByRole('status').textContent).toBe(`The AI read ${prices[i].textContent}. ${['Vendor A', '', 'Vendor C'][i]}’s quote says ${prices[i].textContent}. This one matches. Keep checking.`)
     expect(quotes.container.querySelector('.t-big')!.textContent).toBe(prices[i].textContent)
   }
   fireEvent.click(prices[1])
-  expect(within(quotes.container).getByRole('status').textContent).toMatch(/^You caught it\./)
+  expect(within(quotes.container).getByRole('status').textContent).toMatch(/^The AI read \$1,180\. Vendor B’s quote says \$1,810\. You caught it\./)
   expect(quotes.container.querySelector('.t-big')!.textContent).toBe('$1,810')
+  // The corrected price keeps both amounts in its name, also after another price is opened.
+  fireEvent.click(prices[0])
+  expect(prices[1].getAttribute('aria-label')).toBe('The AI read $1,180. The quote says $1,810. Open Vendor B’s quote')
 })
 
 test('the bug on Home shows the old answers as old until the new sign has run', () => {

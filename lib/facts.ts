@@ -29,8 +29,8 @@ export const skyIsOpeningNight = `${pythonOpens.year}-${String(pythonOpens.date.
 
 // Stills and clips are cropped from the school's own capstone recordings (the local
 // originals: 2674 px wide for Cohort 1, 1920 px for Cohort 2), not from YouTube.
-// No faces, and no names that aren't already on the site. The Weekly Dish starts at 47:30:
-// the 57:16 link on /projects lands on the wrap-up, after the demo.
+// No faces, and no names that aren't already on the site. The Weekly Dish starts at 47:30,
+// just after its builder says hello (47:12 in the captions). At 57:16, where the old link went, the next student is being introduced.
 // What each line says is on screen in the demo: BlueStar's New Observation form at 45:30
 // (a star, a swell, a bird and notes), and Shared Shores' surfboard and jet ski at 1:02:51.
 // Every Shared Shores listing uses the same stock desk photo, so its picture here is
@@ -57,6 +57,9 @@ export const COURSES = [
 export const ADVANCED_COMPUTER = "a Windows laptop or an M1 or newer Mac"
 /** The link goes to "What you need" on the course page, which has all of it. */
 export const ADVANCED_NEEDS = { say: `Needs ${ADVANCED_COMPUTER}.`, big: `A${ADVANCED_COMPUTER.slice(1)}`, check: "Check yours", href: `${advanced.href}#labs` }
+
+/** What the closed March 2026 bootcamp cost. */
+export const BOOTCAMP_TUITION = "$7,500"
 
 export const PHONE = "(671) 483-0219"
 export const PHONE_HREF = "tel:+16714830219"

@@ -166,7 +166,7 @@
 .c-words a { display: flex; align-items: center; width: fit-content; min-height: 44px; font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--lit); text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .c-in::after { content: ""; position: absolute; z-index: 1; inset: 0; }
 /* above the card's own link */
-.c-needs a { position: relative; z-index: 2; margin-bottom: 8px; }
+.c-words .c-needs a { position: relative; z-index: 2; display: inline-block; min-height: 0; padding-block: 10px; margin-block: -10px; font-weight: 400; }
 .c-look { box-sizing: border-box; padding: 0 18px 14px; }
 .c-look p { margin: 0; }
 .c-look-py { display: flex; align-items: baseline; gap: clamp(12px, 4.6vw, 18px); white-space: nowrap; font: 400 clamp(15px, 4.4vw, 17px)/38px var(--d-mono), monospace; font-variant-ligatures: none; color: var(--soft); }
@@ -176,7 +176,8 @@
 .c-tag { font-size: 14px; line-height: 20px; color: #6b675d; }
 .c-notice { font: 400 16px/22px "Times New Roman", Times, serif; color: #3d3b36; }
 .c-look-ai .c-paper { margin-right: 24px; padding-bottom: 18px; }
-.c-look-ai .c-notice { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* the same two facts, marked in both */
+.c-look-ai mark { padding: 0 3px 1px; margin-inline: -1px; border-radius: 3px; background: #ffe49a; color: #191920; font-weight: 500; }
 .c-plain { position: relative; width: fit-content; max-width: min(88%, 14.5em); margin: -13px 0 0 auto !important; padding: 8px 13px 9px; border-radius: 12px 12px 2px 12px; background: #4d5d39; color: #fff; font-weight: 500; font-size: 18px; line-height: 24px; text-wrap: balance; }
 .c-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .c-row b { font-weight: 500; font-size: clamp(26px, 8.2vw, 32px); line-height: 40px; letter-spacing: -.03em; color: #191920; }
@@ -306,7 +307,6 @@
   .c-look { align-self: center; padding-top: 18px; }
   .c-paper { padding: 18px 18px 16px; }
   .c-look-ai .c-paper { padding-bottom: 32px; }
-  .c-look-ai .c-notice { white-space: normal; }
   .c-plain { margin-top: -18px !important; font-size: 21px; line-height: 27px; padding: 11px 15px 12px; }
   .c-more { display: flex; margin-top: 8px !important; }
   .c-row b { font-size: 34px; line-height: 46px; }

@@ -91,6 +91,8 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
     if (route === '/programs') {
       assert.match(publicCopy, /Bootcamp Archive/i)
       assert.match(publicCopy, /Historical tuition\s*\$7,500\s*for the March 2026 cohort/)
+    } else if (route === '/faq') {
+      assert.match(publicCopy, /What did the March 2026 bootcamp cost\?\s*\$7,500\./)
     } else {
       assert.doesNotMatch(publicCopy, /\$7,500/, route)
     }
@@ -224,36 +226,19 @@ test('/faq emits FAQPage structured data and /flappy-bird has clean single-chrom
   const scripts = Array.from(faqDoc.querySelectorAll('script[type="application/ld+json"]')).map((el) => JSON.parse(el.textContent))
   const faqSchema = scripts.find((entry) => entry['@type'] === 'FAQPage')
   assert.ok(faqSchema, 'missing FAQPage JSON-LD on /faq')
-  assert.ok(Array.isArray(faqSchema.mainEntity) && faqSchema.mainEntity.length >= 20)
+  assert.ok(Array.isArray(faqSchema.mainEntity) && faqSchema.mainEntity.length === 12)
 
   const faqByQuestion = new Map(faqSchema.mainEntity.map((item) => [item.name, item.acceptedAnswer.text]))
-  assert.ok(faqByQuestion.get('What courses is Code School of Guam offering?')?.includes('February to April 2027'))
   assert.ok(faqByQuestion.get('Can I enroll in Python Fundamentals now?')?.includes('Saturday, February 6, 2027 (Guam time)'))
-  assert.ok(faqByQuestion.get('Who is AI for Everyone for, and can kids join?')?.includes('Contact us through For Teams about versions for teachers and senior centers'))
-  assert.doesNotMatch(faqByQuestion.get('Who is AI for Everyone for, and can kids join?') || '', /stay by inquiry|no price shown/i)
+  assert.match(faqByQuestion.get('What is the attendance policy?') || '', /policy for missed live sessions, in the written terms/)
 
-  const advFaq = faqByQuestion.get('What is Advanced AI?') || ''
-  assert.ok(advFaq.includes(EXPECTED_ADVANCED_AI_PROMISE), 'FAQ What is Advanced AI missing verbatim promise')
-  assert.ok(advFaq.includes('Saturday, April 10, 2027 (Guam time)'), 'FAQ What is Advanced AI missing planned date')
-  assert.ok(advFaq.includes('Details coming'), 'FAQ What is Advanced AI missing Details coming')
-
-  const structureFaq = faqByQuestion.get('How are lessons structured?') || ''
-  assert.ok(structureFaq.includes('13 short captioned videos'), 'FAQ lesson structure missing 13 short videos')
-  assert.ok(structureFaq.includes('a short intro from Leon'), 'FAQ lesson structure missing Leon intro')
-  assert.ok(structureFaq.includes('eight short captioned parts with Leon on camera'), 'FAQ lesson structure missing eight parts')
-  assert.ok(structureFaq.includes('two parts a week for four weeks'), 'FAQ lesson structure missing four-week pace')
-  assert.doesNotMatch(structureFaq, /has Eight|plus a short intro from Leon plus/)
-
-  assert.ok((faqByQuestion.get('Do I need to install software or have a Mac?') || '').includes(EXPECTED_ADVANCED_AI_REQUIREMENTS), 'FAQ hardware answer missing full verbatim Advanced AI requirements')
-  const toolsFaq = faqByQuestion.get('What AI tools are covered in Advanced AI?') || ''
-  assert.ok(toolsFaq.includes(EXPECTED_ADVANCED_AI_PROMISE), 'FAQ tools answer missing verbatim promise')
-  assert.ok(toolsFaq.includes('comparing a folder of vendor quotes'), 'FAQ tools answer missing everyday work example')
-  assert.ok(toolsFaq.includes(EXPECTED_ADVANCED_AI_REQUIREMENTS), 'FAQ tools answer missing full verbatim Advanced AI requirements')
-
-  const priceFaq = faqByQuestion.get('Are course prices published yet?') || ''
-  assert.ok(priceFaq.includes('Python Fundamentals is $229 one time and includes one written review of your finished project.'), 'FAQ price answer missing Python price and review terms')
-  assert.ok(priceFaq.includes('AI for Everyone is $69 per adult and includes one written reply to a finished check card.'), 'FAQ price answer missing AI for Everyone price and review terms')
-  assert.ok(priceFaq.includes('Advanced AI details are coming.'), 'FAQ price answer missing Advanced AI status')
+  // The FAQ leaves these to the course pages, so they have to be there, in full.
+  const main = (route) => new JSDOM(pages.get(route)).window.document.querySelector('main').textContent.replace(/\s+/g, ' ')
+  for (const [route, facts] of [
+    ['/courses/python-fundamentals', ['February 6, 2027', '$229 one time', 'One written review of the finished project', '13 short captioned videos plus a short intro from Leon', 'You don’t need a Mac.', 'Is there an age requirement?']],
+    ['/courses/ai-for-everyone', ['February 27, 2027', '$69 per adult', 'One written reply to a finished check card', 'Eight short captioned parts with Leon on camera', 'two parts a week for four weeks', 'Ask us about versions for teachers and senior centers', 'Can my child take it?']],
+    ['/courses/advanced-ai', ['April 10, 2027', 'Details coming', EXPECTED_ADVANCED_AI_PROMISE, EXPECTED_ADVANCED_AI_REQUIREMENTS, 'comparing a folder of vendor quotes']],
+  ]) for (const fact of facts) assert.ok(main(route).includes(fact), `${route} is missing: ${fact}`)
 
   const flappyDoc = new JSDOM(pages.get('/flappy-bird')).window.document
   assert.equal(flappyDoc.querySelectorAll('header').length, 1)
@@ -375,7 +360,7 @@ test('no preview route, noindex or preview wording ships, and the sitemap lists 
 test('each interest form is introduced by a heading that names its offer', () => {
   const expectations = [
     ['/courses', 'focused-courses-interest', /Get course updates/i],
-    ['/interest', 'next-cohort-interest', /full bootcamp updates/i],
+    ['/interest', 'next-cohort-interest', /future bootcamp/i],
     ['/for-teams', 'partner-inquiry', /Tell us what your team needs/i],
   ]
   for (const [route, formName, heading] of expectations) {
@@ -383,9 +368,9 @@ test('each interest form is introduced by a heading that names its offer', () =>
     const form = doc.querySelector(`form[name="${formName}"]`)
     assert.ok(form, `${route}: missing ${formName}`)
     let card = form.parentElement
-    while (card && !card.querySelector('h2, h3')) card = card.parentElement
+    while (card && !card.querySelector('h1, h2, h3')) card = card.parentElement
     assert.ok(card, `${route}: no heading near ${formName}`)
-    assert.match(card.querySelector('h2, h3').textContent, heading)
+    assert.match(card.querySelector('h1, h2, h3').textContent, heading)
   }
 })
 
@@ -436,8 +421,8 @@ test('the homepage opens on real code, keeps reviewed claims and real media, and
   // Links to the old Home's sections still land somewhere right: five here, two on the page that has the answer now.
   for (const id of ['courses', 'work', 'teaching', 'partners', 'start']) assert.ok(main.querySelector(`#${id}`), `missing #${id}`)
   const moved = Array.from(main.querySelectorAll('script')).map((script) => script.textContent).find((code) => code.includes('#home-faq'))
-  assert.match(moved, /"#path":"\/faq#learning-and-support","#home-faq":"\/faq"/)
-  assert.match(new JSDOM(pages.get('/faq')).window.document.getElementById('learning-and-support').textContent, /Hafa Code.*Hafa Class/s)
+  assert.match(moved, /"#path":"\/courses\/python-fundamentals#course-map","#home-faq":"\/faq"/)
+  assert.match(new JSDOM(pages.get('/courses/python-fundamentals')).window.document.getElementById('course-map').textContent, /Four steps/)
   for (const file of ['worker.js', 'micropython.mjs', 'micropython.wasm', 'guam.py', 'stars.txt', 'first.bin', 'LICENSES.txt']) assert.ok(fs.existsSync(path.join('public', 'python', file)), `missing public/python/${file}`)
 })
 
@@ -552,11 +537,33 @@ test('Home’s course tiles lead with the name, and say enrollment is closed fir
   assert.match(tiles[2].textContent, /Price coming.*Needs a Windows laptop or an M1 or newer Mac\..*Sample vendor quote/)
 })
 
+test('each course page puts its updates link right under its price', () => {
+  for (const [route, course] of [['python-fundamentals', 'python'], ['ai-for-everyone', 'ai-for-everyone'], ['advanced-ai', 'advanced-ai']]) {
+    const facts = new JSDOM(pages.get(`/courses/${route}`)).window.document.querySelectorAll('.i-facts > div')
+    const price = [...facts].find((fact) => fact.querySelector('dt').textContent === 'Price')
+    assert.equal(price.querySelector('a')?.getAttribute('href'), `/courses?course=${course}#course-interest`, route)
+  }
+})
+
+test('Home’s vendor sample never shows the answer to the Advanced AI exercise', () => {
+  const home = new JSDOM(pages.get('/')).window.document
+  const exercise = new JSDOM(pages.get('/courses/advanced-ai')).window.document.querySelector('.t-quotes').textContent
+  const [quoted, read] = [...home.querySelectorAll('.c-look-adv b, .c-look-adv s')].map((el) => el.textContent)
+  assert.match(quoted, /^\$\d,\d{3}$/)
+  assert.notEqual(quoted, read)
+  for (const amount of [quoted, read, '$1,810']) assert.ok(!exercise.includes(amount), amount)
+  assert.doesNotMatch(home.querySelector('main').textContent, /\$1,810|\$1,180/)
+  // The notice and its plain version mark the same two facts.
+  const marks = (part) => [...home.querySelectorAll(`${part} mark`)].map((el) => el.textContent.replace(/\u00a0/g, ' ')).sort()
+  assert.deepEqual(marks('.c-notice'), ['$12', 'March 14'])
+  assert.deepEqual(marks('.c-plain'), marks('.c-notice'))
+})
+
 test('the approved wording on the course pages is word for word', () => {
   const text = (route) => new JSDOM(pages.get(route)).window.document.querySelector('main').textContent
   assert.ok(text('/courses/python-fundamentals').includes('After you submit your project, the closing part has you ask a free AI chatbot to change a small practice program, test what it gave you, fix it, and explain how it works.'))
   const outside = 'Yes, if you live in the United States or its territories, the Federated States of Micronesia, Palau or the Marshall Islands.'
-  for (const route of ['/courses/python-fundamentals', '/courses/ai-for-everyone', '/courses/advanced-ai', '/faq']) assert.ok(text(route).includes(outside), route)
+  for (const route of ['/courses/python-fundamentals', '/courses/ai-for-everyone', '/courses/advanced-ai']) assert.ok(text(route).includes(outside), route)
 })
 
 test('the privacy notice describes signup delivery and the course form links to it', () => {
