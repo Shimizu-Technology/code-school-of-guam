@@ -329,7 +329,7 @@ body:has(.d) { background: #0a1020; }
   .d-read :is(dt, dd) { font-size: 16px; }
 
   .d-class { padding-top: 112px; display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: 56px; align-items: end; }
-  .d-class img { width: 100%; margin: 0; border-radius: 10px; aspect-ratio: auto; }
+  .d-class img { width: 100%; margin: 0; border-radius: 10px; aspect-ratio: 690 / 430; }
   .d-class > div { padding: 0; }
   .d-courses { padding-top: 128px; }
   .d-table { margin-top: 36px; }
@@ -351,7 +351,7 @@ body:has(.d) { background: #0a1020; }
   .d-head { grid-template-columns: minmax(0, 1fr) minmax(0, 640px); gap: 56px; align-items: end; }
   .d-big { margin-top: 72px; display: grid; grid-template-columns: minmax(0, 760px) minmax(0, 1fr); gap: 56px; align-items: end; }
   .d-big .d-told { padding: 0; }
-  .d-big .d-screen img { aspect-ratio: auto; }
+  .d-big .d-screen img { aspect-ratio: 1092 / 892; }
   .d-big h3 { font-size: 34px; }
   .d-three { margin: 72px 0 0; padding: 0; grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); gap: 32px; overflow: visible; }
 
