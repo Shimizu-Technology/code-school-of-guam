@@ -68,7 +68,7 @@ for (const [route, html] of pages) {
 
 test('published routes enforce offer accuracy and Python-only AI-voice disclosure', () => {
   const offers = [
-    ['/courses/python-fundamentals', 'python', 'February 6, 2027', '$229'],
+    ['/courses/python-fundamentals', 'python', 'February 20, 2027', '$229'],
     ['/courses/ai-for-everyone', 'ai-for-everyone', 'February 27, 2027', '$69'],
     ['/courses/advanced-ai', 'advanced-ai', 'April 10, 2027', 'Details coming'],
   ]
@@ -194,7 +194,7 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
     'Advanced AI',
   ])
   assert.equal(catalog[0].url, 'https://codeschoolofguam.com/courses/python-fundamentals')
-  assert.ok(catalog[0].description.includes('Planned opening Saturday, February 6, 2027 (Guam time)'), 'JSON-LD Python missing planned date')
+  assert.ok(catalog[0].description.includes('Planned opening Saturday, February 20, 2027 (Guam time)'), 'JSON-LD Python missing planned date')
   assert.ok(catalog[0].description.includes('$229 one time'), 'JSON-LD Python missing $229 price')
   assert.ok(catalog[0].description.includes('One written review of the finished project'), 'JSON-LD Python missing review terms')
   assert.ok(catalog[0].description.includes('Ask an AI, then check it'), 'JSON-LD Python missing closing AI part')
@@ -235,13 +235,13 @@ test('/faq emits FAQPage structured data and /flappy-bird has clean single-chrom
   assert.ok(Array.isArray(faqSchema.mainEntity) && faqSchema.mainEntity.length === 12)
 
   const faqByQuestion = new Map(faqSchema.mainEntity.map((item) => [item.name, item.acceptedAnswer.text]))
-  assert.ok(faqByQuestion.get('Can I enroll in Python Fundamentals now?')?.includes('Saturday, February 6, 2027 (Guam time)'))
+  assert.ok(faqByQuestion.get('Can I enroll in Python Fundamentals now?')?.includes('Saturday, February 20, 2027 (Guam time)'))
   assert.match(faqByQuestion.get('What is the attendance policy?') || '', /policy for missed live sessions, in the written terms/)
 
   // The FAQ leaves these to the course pages, so they have to be there, in full.
   const main = (route) => new JSDOM(pages.get(route)).window.document.querySelector('main').textContent.replace(/\s+/g, ' ')
   for (const [route, facts] of [
-    ['/courses/python-fundamentals', ['February 6, 2027', '$229 one time', 'One written review of the finished project', '13 short captioned videos plus a short intro from Leon', 'You don’t need a Mac.', 'Is there an age requirement?']],
+    ['/courses/python-fundamentals', ['February 20, 2027', '$229 one time', 'One written review of the finished project', '13 short captioned videos plus a short intro from Leon', 'You don’t need a Mac.', 'Is there an age requirement?']],
     ['/courses/ai-for-everyone', ['February 27, 2027', '$69 per adult', 'One written reply to a finished check card', 'Eight short captioned parts with Leon on camera', 'two parts a week for four weeks', 'Ask us about versions for teachers and senior centers', 'Can my child take it?']],
     ['/courses/advanced-ai', ['April 10, 2027', 'Details coming', EXPECTED_ADVANCED_AI_PROMISE, EXPECTED_ADVANCED_AI_REQUIREMENTS, 'comparing a folder of vendor quotes']],
   ]) for (const fact of facts) assert.ok(main(route).includes(fact), `${route} is missing: ${fact}`)
@@ -618,7 +618,7 @@ test('assistant knowledge source and fallback enforce literal course facts, full
   const knowledgeDoc = fs.readFileSync(path.join('data', 'knowledge', 'current-offers-2027.md'), 'utf8')
 
   const requiredLiterals = [
-    'Saturday, February 6, 2027 (Guam time)',
+    'Saturday, February 20, 2027 (Guam time)',
     '$229',
     'one written review of the finished project',
     '13 short captioned videos plus a short intro from Leon',
