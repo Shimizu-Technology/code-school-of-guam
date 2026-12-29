@@ -1,14 +1,13 @@
 import Image from "next/image"
 import Link from "next/link"
 import { buildHafaCodePythonUrl } from "@/lib/hafa-code-link"
-import { COURSE_INTEREST_HREF } from "@/lib/python-offer"
 import { Foot, Top } from "../_shared/chrome"
-import { CHOICES, python, pythonOpens } from "../_shared/facts"
+import { python, pythonOpens } from "../_shared/facts"
 import { Apps } from "./apps"
+import { Courses } from "./courses"
 import { Editor, Line, Py } from "./editor"
 import { Fix } from "./fix"
 import { Lesson } from "./lesson"
-import { LOOKS } from "./looks"
 import { REPORT_FILE, REPORT_LINES } from "./report"
 
 /** The window's height, read once before the first paint. The hero is sized from this, never from svh or vh:
@@ -16,9 +15,11 @@ import { REPORT_FILE, REPORT_LINES } from "./report"
 const READ_HEIGHT = 'document.currentScript.parentElement.style.setProperty("--win",innerHeight+"px")'
 const REPORT_URL = buildHafaCodePythonUrl(REPORT_LINES.join("\n"), { title: "Expense report", filename: REPORT_FILE, starterKey: "csg-site-expense-report" })
 
-/** ?hero=d2 opens the earlier first screen, to compare. */
-export default async function DirectionD({ searchParams }: { searchParams: Promise<{ hero?: string }> }) {
-  const hero = (await searchParams).hero === "d2" ? "d2" : "d3"
+/** To compare: ?hero=d2 is the earlier first screen, ?courses=tiles the other course section. */
+export default async function DirectionD({ searchParams }: { searchParams: Promise<{ hero?: string; courses?: string }> }) {
+  const asked = await searchParams
+  const hero = asked.hero === "d2" ? "d2" : "d3"
+  const lineup = asked.courses === "tiles" ? "tiles" : "posters"
   return (
     <>
       <Top courses="#courses" />
@@ -37,35 +38,7 @@ export default async function DirectionD({ searchParams }: { searchParams: Promi
             </div>
           </div>
 
-          <div className="d-wrap d-courses" id="courses">
-            <p className="d-note"># courses</p>
-            <h2>Three courses open in 2027</h2>
-            <p className="d-how">All three are for adults, online and self-paced. Enrollment isn’t open yet. Join the list and we’ll send you updates; it doesn’t hold a seat.</p>
-            <div className="d-table">
-              {CHOICES.map((choice, i) => {
-                const { who, course, opens, get, how, help } = choice
-                const Look = LOOKS[i]
-                return (
-                  <article key={course.title}>
-                    <div className="d-for">
-                      <p className="d-who">{who}</p>
-                      <h3><Link href={course.href}>{"subtitle" in course ? `${course.title}: ${course.subtitle}` : course.title}</Link></h3>
-                      <p>{get}</p>
-                      <p className="d-format">{how}</p>
-                      {"needs" in choice ? <ul className="d-needs">{choice.needs.map(({ need, what }) => <li key={need}><b>{need}:</b> {what}</li>)}</ul> : null}
-                    </div>
-                    <dl className="d-deal">
-                      <div><dt>Planned opening</dt><dd><b>{opens.month.slice(0, 3)} {opens.day}</b><span>{opens.weekday}, {opens.year}</span></dd></div>
-                      <div data-tbd={!help || undefined}><dt>Price</dt><dd><b>{"price" in course ? course.price : course.offer}</b>{help ? <span>{help}</span> : null}</dd></div>
-                    </dl>
-                    <Look />
-                    <Link href={course.interestHref} className="d-link d-get">{course.updateLabel}</Link>
-                  </article>
-                )
-              })}
-            </div>
-            <Link href={COURSE_INTEREST_HREF} className="d-btn d-join">Join the course list</Link>
-          </div>
+          <Courses lineup={lineup} />
         </section>
 
         <section className="d-night d-write">

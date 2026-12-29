@@ -37,27 +37,17 @@ export const APPS = [
   { id: "shared-shores", name: "Shared Shores GU", who: "For people who’d rather rent than buy", say: "Rent things by the day, like a jet ski or a surfboard.", ...CSG2, start: 3627 },
 ] as const
 
-/** The one requirements sentence in lib/course-launch.ts, cut into three short lines. If its wording ever changes, it shows whole. */
-function advancedNeeds(): { need: string; what: string }[] {
-  const all = advanced.requirements
-  const m = all.match(/^An (Apple Silicon Mac \(.+?\)), or a (Windows laptop) with (at least 8 GB) of memory that (passes our .+? check)\. (Intel Macs, .+? can't do this course)\. (16 GB) of memory is recommended\. You'll also need a (free personal) Google account \((.+?)\)\.$/)
-  const lines = m
-    ? [
-        { need: "Computer", what: `${m[1]}, or a ${m[2]} that ${m[4]}. ${m[5]}.` },
-        { need: "Memory", what: `${m[3][0].toUpperCase()}${m[3].slice(1)} on Windows. ${m[6]} recommended.` },
-        { need: "Google account", what: `${m[7][0].toUpperCase()}${m[7].slice(1)} one, ${m[8]}.` },
-      ]
-    : [{ need: "You’ll need", what: all }]
-  return lines.map(({ need, what }) => ({ need, what: what.replace(/'/g, "’").replace("2-m", "2-\u2060m") }))
-}
+const planned = (o: Opening) => `Planned for ${o.month.slice(0, 3)} ${o.day}`
 
-/** Which course is for me, in the visitor's own words. Facts come from lib/course-launch.ts and the course pages. */
-export const CHOICES = [
-  { who: "I’ve never coded.", course: python, opens: pythonOpens, get: "Build an expense report in Python that you tested yourself and can explain.", how: `${PYTHON_PARTS} short captioned videos. You write Python in your browser.`, help: "Includes one written review of your project" },
-  { who: "I want to use AI safely at home.", course: everyone, opens: everyoneOpens, get: "Rewrite a message, make sense of a confusing bill, spot a scam. Then check what the AI said.", how: "Eight short captioned parts. You can do the checks on paper.", help: "Includes one written reply to your work" },
-  // the approved promise, word for word
-  { who: "I already use AI at work.", course: advanced, opens: advancedOpens, get: advanced.summary, how: "No coding needed. You’ll need:", needs: advancedNeeds(), help: "" },
+/** Home says only this much. Videos, format, what the price includes and the full computer list are on each course's page. */
+export const COURSES = [
+  { id: "python", name: python.title, line: "Never coded? Finish with an expense report you built, tested and can explain.", when: `${planned(pythonOpens)}\u00a0· ${python.price}`, href: python.href, see: "See what you’ll build" },
+  { id: "everyone", name: everyone.title, line: "New to AI? Learn to use it on messages and bills, and to check what it says.", when: `${planned(everyoneOpens)}\u00a0· ${everyone.price}`, href: everyone.href, see: "See what you’ll practice" },
+  // the approved promise is "one task you can hand to AI safely"
+  { id: "advanced", name: advanced.title, line: "Already use AI at work? Leave with one task you can hand to it safely.", when: `${planned(advancedOpens)}\u00a0· Price coming`, href: advanced.href, see: "See how it works" },
 ] as const
+/** Shortened from advanced.requirements. The link goes to "What you need" on the course page, which has all of it. */
+export const ADVANCED_NEEDS = { say: "Needs a newer Mac or Windows laptop.", check: "Check yours", href: `${advanced.href}#labs` }
 
 export const PHONE = "(671) 483-0219"
 export const PHONE_HREF = "tel:+16714830219"
