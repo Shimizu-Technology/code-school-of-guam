@@ -126,7 +126,7 @@ Assign one CSG staff member as list owner, and rehearse these steps with a test 
 2. In Resend, look through the Contacts marked **Unsubscribed** and add anyone missing to the do-not-email record. Then leave out everyone on the record, and QA tests.
 3. Use an older signup only if its recorded consent covers these updates.
 
-**When someone on the do-not-email record signs up again:** the form alone isn't enough, because anyone can type an address. Reply once to their signup from the CSG Gmail account and ask if they want course updates again. If they don't answer, leave them off. If they say yes, first check that they haven't asked to stop or be deleted since that reply: a newer request wins, so leave them on the record. Compare the request's time on the record with the time of their reply. If you can't tell which came first, treat the stop or deletion request as newer. Otherwise look at their Contact before changing anything:
+**When someone on the do-not-email record signs up again:** the form alone isn't enough, because anyone can type an address. Reply once to their signup from the CSG Gmail account and ask if they want course updates again. If they don't answer, leave them off. If they say yes, first check that they haven't asked to stop or be deleted since that reply: a newer request wins, so leave them on the record. Compare the request's time on the record with the time of their reply, both in Guam time. Gmail shows times in the account's time zone, and the form's consent time is in UTC (Guam is UTC+10). If you can't tell which came first, treat the stop or deletion request as newer. Otherwise look at their Contact before changing anything:
 
 - **No Contact, or only in the course-interest Segment:** take them off the record, set the Contact (if there is one) back to subscribed, and keep the date of their reply with the signup.
 - **Also in another Segment, and marked Unsubscribed:** change nothing and tell the list owner. Setting it back to subscribed would restart the other emails too, and they only said yes to course updates. The list owner can ask them about both.
@@ -151,7 +151,7 @@ Use this when someone asks us to delete their course signup.
 2. **Gmail:** search `in:anywhere from:formresponses@netlify.com "<email>"` and delete each course signup notification it finds.
 3. **Resend:** if there's a Contact, follow the other-Segments rule: delete it, or take it out of the course-interest Segment.
 4. **Local exports:** remove the row.
-5. **Do-not-email record:** add the address and request date.
+5. **Do-not-email record:** add the address and the request's date and time.
 
 **Check:** no matches are left in the `focused-courses-interest` form, its **Spam** list or local exports, and the Gmail search finds no course signups. The Contact is gone, or it's only in its other Segments.
 
@@ -176,7 +176,7 @@ Work through **signups, not addresses**: someone with an old signup may also hav
 
 1. In Resend, look through the Contacts marked **Unsubscribed** and add anyone missing to the do-not-email record, so someone who used the link since the last send counts in step 3.
 2. Mark every QA test for deletion and set those aside. Then group the real signups by address.
-3. Mark a real signup for deletion if it's an older copy of a newer real signup from the same person, from someone on the do-not-email record, or only for courses that opened more than 90 days ago. One exception: keep a signup made after the time on the person's do-not-email entry (if you can't tell which came first, treat the entry as newer) while you wait for their answer to the confirmation reply (see **Before each import or send**). If they haven't said yes by the next review, delete it then.
+3. Mark a real signup for deletion if it's an older copy of a newer real signup from the same person, from someone on the do-not-email record, or only for courses that opened more than 90 days ago. One exception: keep a signup made after the time on the person's do-not-email entry (compare in Guam time: the signup's consent time is in UTC, which is 10 hours behind Guam; if you can't tell which came first, treat the entry as newer) while you wait for their answer to the confirmation reply (see **Before each import or send**). If they haven't said yes by the next review, delete it then.
 4. Delete each marked submission in Netlify, then its Gmail notification. Match them by address and by the consent time inside both (`consent_timestamp` in Netlify, **Consent Timestamp** in the email), not by when Gmail received it. The oldest signups have no consent time, so match those by address and the fields they list. Leave the signups you're keeping.
 5. Delete a Contact only if none of that person's real signups are left, and follow the other-Segments rule.
 6. Delete old local exports. Keep real entries on the do-not-email record.
