@@ -468,7 +468,7 @@
    data-motion and data-still keep the choice stable across toolbar resizes. */
 .home-expand {
   --p: 1;
-  --stage: clamp(40rem, 200vw - 7rem, 50rem);
+  --stage: min(var(--screen-height, 100svh), clamp(40rem, 200vw - 7rem, 50rem));
   --travel: 1.75;
   --photo-height: clamp(14rem, var(--stage) - 26rem, 30rem);
   height: var(--reserve, auto);
@@ -476,12 +476,15 @@
   background: #0e1219;
   color: #fff;
 }
-@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
-  .home-expand { --stage: 100svh; }
+@media (min-width: 900px) {
+  .home-expand { --stage: var(--screen-height, 100svh); }
 }
 .home-expand-sticky { position: relative; height: min(calc(var(--stage) - 72px), 54rem); min-height: 34rem; overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) and (min-height: 640px) and (scripting: enabled) {
   .home-expand:not([data-still]) { --reserve: calc(var(--stage) * var(--travel)); --media-height: var(--photo-height); }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) and (min-height: 640px) and (scripting: enabled) {
+  .home-expand:not([data-still]) .home-expand-sticky { height: calc(var(--stage) - 72px); }
 }
 .home-expand[data-motion] { --reserve: calc(var(--stage) * var(--travel)); --media-height: var(--photo-height); background: #fffdf8; border-block: 1px solid var(--home-line); }
 .home-expand[data-motion] .home-expand-sticky { position: sticky; top: 72px; min-height: calc(var(--stage) - 72px); }

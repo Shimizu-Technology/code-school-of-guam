@@ -3,7 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { type CSSProperties, useEffect, useRef, useState } from "react"
 import { useMotionOK } from "./use-motion-ok"
 
 // Keep the short-screen fallback, but never switch layouts when mobile bars
@@ -12,25 +12,30 @@ export function useStableScreen() {
   const [screen, setScreen] = useState<{ height: number; tall: boolean } | null>(null)
   useEffect(() => {
     const media = window.matchMedia("(min-height: 640px)")
-    const touch = navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    const touch = !fine && (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches)
     let width = 0
     let height = 0
     let rotatingWithKeyboard = false
     let timer = 0
+    let rotationTimer = 0
     const settle = () => {
       if (!rotatingWithKeyboard) return
       window.clearTimeout(timer)
       timer = window.setTimeout(() => { rotatingWithKeyboard = false }, 350)
     }
-    const measure = () => {
+    const readScreen = (afterRotation = false) => {
       const root = document.documentElement
       if (touch) {
         if (!root.clientWidth || root.clientHeight < 200 || document.hidden || (window.visualViewport?.scale ?? 1) > 1.01) return
         if (width === root.clientWidth) {
-          if (!rotatingWithKeyboard) return
+          if (!rotatingWithKeyboard && !afterRotation) return
           if (root.clientHeight > height) settle()
         } else {
           window.clearTimeout(timer)
+          window.clearTimeout(rotationTimer)
+          // Some devices report the new width before the height settles.
+          if (width) rotationTimer = window.setTimeout(() => readScreen(true), 250)
           const field = document.activeElement
           rotatingWithKeyboard = !!(field?.matches("input, textarea") || (field instanceof HTMLElement && field.isContentEditable))
         }
@@ -39,6 +44,7 @@ export function useStableScreen() {
       }
       setScreen(touch ? { height, tall: height >= 640 } : { height: window.innerHeight, tall: media.matches })
     }
+    const measure = () => readScreen()
     measure()
     media.addEventListener("change", measure)
     window.addEventListener("resize", measure)
@@ -48,6 +54,7 @@ export function useStableScreen() {
     document.addEventListener("focusout", settle)
     return () => {
       window.clearTimeout(timer)
+      window.clearTimeout(rotationTimer)
       media.removeEventListener("change", measure)
       window.removeEventListener("resize", measure)
       window.removeEventListener("pageshow", measure)
@@ -62,7 +69,8 @@ export function useStableScreen() {
 /** CSS reserves the teaching photo's scroll space before hydration. */
 export function OpeningPhoto() {
   const motionAllowed = useMotionOK()
-  const tallEnough = useStableScreen()?.tall ?? null
+  const screen = useStableScreen()
+  const tallEnough = screen?.tall ?? null
   const motionOK = motionAllowed && tallEnough
   const sectionRef = useRef<HTMLElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
@@ -110,7 +118,15 @@ export function OpeningPhoto() {
   }, [motionOK])
 
   return (
-    <section ref={sectionRef} id="teaching" className="home-expand" data-motion={motionOK ? "" : undefined} data-still={tallEnough === false ? "" : undefined} aria-labelledby="home-teaching-title">
+    <section
+      ref={sectionRef}
+      id="teaching"
+      className="home-expand"
+      style={screen ? { "--screen-height": `${screen.height}px` } as CSSProperties : undefined}
+      data-motion={motionOK ? "" : undefined}
+      data-still={tallEnough === false ? "" : undefined}
+      aria-labelledby="home-teaching-title"
+    >
       <div ref={stickyRef} className="home-expand-sticky">
         <div className="home-expand-figure">
           <div className="home-expand-media">
