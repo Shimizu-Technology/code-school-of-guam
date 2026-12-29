@@ -3,26 +3,59 @@
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
-import { useEffect, useRef } from "react"
-import { motionAllowedNow, useMediaQuery, useMotionOK } from "./use-motion-ok"
+import { useEffect, useRef, useState } from "react"
+import { useMotionOK } from "./use-motion-ok"
 
-/**
- * The Cohort 1 hybrid-class photo opens from a framed card to full width as the
- * section scrolls. The section is only tall and sticky when motion is allowed;
- * otherwise (and before scripts run) it is a normal, fully open photo section.
- */
+// Keep the short-screen fallback, but never switch layouts when mobile bars
+// cross 640px. A rotation changes layout width; pinch zoom does not.
+function useTallScreen() {
+  const [tall, setTall] = useState<boolean | null>(null)
+  useEffect(() => {
+    const media = window.matchMedia("(min-height: 640px)")
+    const touch = navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches
+    let width = 0
+    let timer = 0
+    const measure = () => {
+      const next = document.documentElement.clientWidth
+      if (touch && width) {
+        if (next === width || (window.visualViewport && window.visualViewport.scale !== 1)) return
+        if (timer || document.activeElement?.matches("input, textarea, [contenteditable=true]")) return
+      }
+      width = next
+      setTall(media.matches)
+    }
+    const onBlur = () => {
+      if (width === document.documentElement.clientWidth) return
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => { timer = 0; measure() }, 350)
+    }
+    measure()
+    media.addEventListener("change", measure)
+    window.addEventListener("resize", measure)
+    window.addEventListener("pageshow", measure)
+    window.visualViewport?.addEventListener("resize", measure)
+    document.addEventListener("focusout", onBlur)
+    return () => {
+      window.clearTimeout(timer)
+      media.removeEventListener("change", measure)
+      window.removeEventListener("resize", measure)
+      window.removeEventListener("pageshow", measure)
+      window.visualViewport?.removeEventListener("resize", measure)
+      document.removeEventListener("focusout", onBlur)
+    }
+  }, [])
+  return tall
+}
+
+/** CSS reserves the teaching photo's scroll space before hydration. */
 export function OpeningPhoto() {
   const motionAllowed = useMotionOK()
-  // Short screens (an iPhone SE in portrait) get the still layout: a sticky
-  // stage there would squeeze the photo and hide the copy.
-  const tallEnough = useMediaQuery("(min-height: 640px)")
+  const tallEnough = useTallScreen()
   const motionOK = motionAllowed && tallEnough
   const sectionRef = useRef<HTMLElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    // During hydration the first pass is the still version; wait for the real preference.
-    if (!motionOK && motionAllowedNow() && window.matchMedia("(min-height: 640px)").matches) return
     const section = sectionRef.current
     const sticky = stickyRef.current
     if (!section || !sticky) return
@@ -65,7 +98,7 @@ export function OpeningPhoto() {
   }, [motionOK])
 
   return (
-    <section ref={sectionRef} id="teaching" className="home-expand" data-motion={motionOK ? "" : undefined} aria-labelledby="home-teaching-title">
+    <section ref={sectionRef} id="teaching" className="home-expand" data-motion={motionOK ? "" : undefined} data-still={tallEnough === false ? "" : undefined} aria-labelledby="home-teaching-title">
       <div ref={stickyRef} className="home-expand-sticky">
         <div className="home-expand-figure">
           <div className="home-expand-media">
