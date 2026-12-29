@@ -95,6 +95,24 @@ test('on a phone the result is beside Run, a second tap is just another run, and
   expect(rest()).toBe(false)
 })
 
+test('a tap on Run never moves the page, even when Run is half under the header. Enter in a number brings the answer back', () => {
+  const { container } = render(<ReportTry />)
+  const row = container.querySelector<HTMLElement>('.t-beside')!
+  // jsdom lays nothing out, so say that the row is on the page and partly above the screen.
+  Object.defineProperty(row, 'offsetParent', { value: container })
+  row.getBoundingClientRect = () => ({ top: 48 }) as DOMRect
+  const food = screen.getByLabelText('Food, in dollars')
+  const run = within(container).getByRole('button', { name: 'Run' })
+  const tap = () => { fireEvent.pointerDown(run); fireEvent.click(run); MockWorker.all[0].answer('Food: $61\nLeft: $2\n') }
+  const enter = () => { fireEvent.keyDown(food, { key: 'Enter' }); fireEvent.submit(container.querySelector('form')!); MockWorker.all[0].answer('Food: $61\nLeft: $2\n') }
+  tap()
+  expect(row.scrollIntoView).not.toHaveBeenCalled()
+  enter()
+  expect(row.scrollIntoView).toHaveBeenCalledTimes(1)
+  tap()
+  expect(row.scrollIntoView).toHaveBeenCalledTimes(1)
+})
+
 test('an emptied number runs as 0 instead of breaking the program', () => {
   const { container } = render(<ReportTry />)
   fireEvent.change(screen.getByLabelText('Food, in dollars'), { target: { value: '' } })
@@ -152,9 +170,10 @@ test('loading and running are timed apart, and each ends in plain words and a Ru
 
 test('the worker says when loading is over, before it runs the program', () => {
   const worker = readFileSync('public/python/worker.js', 'utf8')
-  const [started, ran] = [worker.indexOf('postMessage({ id, started: true })'), worker.indexOf('mp.runPython(code)')]
-  expect(worker.indexOf('await put(mp, name)')).toBeLessThan(started)
-  expect(started).toBeGreaterThan(0)
+  const [loaded, started, ran] = ['await put(mp, name)', 'postMessage({ id, started: true })', 'mp.runPython(code)'].map((step) => worker.indexOf(step))
+  // A step that isn't there is at -1, which comes before everything. So first: all three are there.
+  for (const at of [loaded, started, ran]) expect(at).toBeGreaterThanOrEqual(0)
+  expect(loaded).toBeLessThan(started)
   expect(started).toBeLessThan(ran)
 })
 
@@ -170,6 +189,7 @@ test('the notice and the quotes each have one wrong line, and say so only when i
   expect(within(notice.container).getByRole('status').textContent).toMatch(/^You caught it\. The notice says 3 p\.m\./)
   expect(lines[1].querySelector('s')!.textContent).toBe('1 p.m.')
   expect(lines[1].querySelector('ins')!.textContent).toBe('3 p.m.')
+  expect(within(notice.container).getByRole('button', { name: 'AI said 1 p.m. The notice says 3 p.m.' })).toBe(lines[1])
   expect(notice.container.querySelector('blockquote')!.textContent).toContain('9:00 a.m. and 3:00 p.m.')
   notice.unmount()
 
@@ -226,7 +246,13 @@ test('replays never show what was typed: the programs, their answers and their l
   const slider = container.querySelector('.d-slide')!
   expect(maskReplayAttribute('aria-valuetext', slider.getAttribute('aria-valuetext')!, slider)).toMatch(/^[* ]+$/)
   expect(maskReplayAttribute('aria-label', container.querySelector('canvas')!.getAttribute('aria-label')!, container.querySelector('canvas')!)).toMatch(/^[* ]+$/)
-  expect(maskReplayAttribute('class', 'd-slide', slider)).toBe('d-slide')
+  // Its handle's place (--at) is the number typed, and no mask covers a style, so replays leave the whole slider out.
+  fireEvent.change(screen.getByLabelText('hours, from 0 to 9'), { target: { value: '6' } })
+  expect(slider.getAttribute('style')).toContain('0.6666')
+  const typed = Array.from(container.querySelectorAll('[data-ph-mask] [style]')).filter((el) => !el.closest('.ph-no-capture, .ph-no-record'))
+  expect(typed.length).toBeGreaterThan(0)
+  // Everything else that is styled as you type says only how long it is, which the stars of a mask say too.
+  for (const el of typed) expect(el.getAttribute('style')).toMatch(/^(width: [\d.]+ch|(--[in]: \d+;? ?)+);?$/)
   expect(maskReplayAttribute('aria-label', 'Learn', container.querySelector('h1')!)).toBe('Learn')
 })
 

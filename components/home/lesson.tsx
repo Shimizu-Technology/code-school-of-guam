@@ -257,6 +257,9 @@ function painter(canvas: HTMLCanvasElement, steps: number[], first: Float32Array
   }
 }
 
+/** How long the picture of the stars may take. After that it counts as not loaded, and the next Run asks again. */
+export const PICTURE_LIMIT_MS = 20_000
+
 /** Where the sky has to be empty: behind the headline and, above all, behind the code. */
 function around(canvas: HTMLCanvasElement): Fade[] {
   const sky = canvas.getBoundingClientRect(), bench = canvas.closest(".d-bench")!
@@ -319,15 +322,16 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
     const heed = () => { still.current = calm.matches; if (calm.matches) finish.current?.() }
     still.current = calm.matches
     calm.addEventListener("change", heed)
-    const get = (file: string) => fetch(`/python/${file}`).then((r) => { if (!r.ok) throw new Error(`${file}: ${r.status}`); return r })
-    let asking = false
+    const get = (file: string, signal: AbortSignal) => fetch(`/python/${file}`, { signal }).then((r) => { if (!r.ok) throw new Error(`${file}: ${r.status}`); return r })
+    let asking: AbortController | null = null
     // first.bin is this same program's answer for hours = 3, saved so the page needn't load Python to open.
-    // If either file doesn't come, the next Run asks again.
+    // If either file doesn't come, or takes too long, the next Run asks again.
     fetchPicture.current = () => {
       if (asking || sky.current) return
-      asking = true
+      const ask = asking = new AbortController()
+      const late = setTimeout(() => ask.abort(), PICTURE_LIMIT_MS)
       setPicture("coming")
-      Promise.all([get("stars.txt").then((r) => r.text()), get("first.bin").then((r) => r.arrayBuffer())]).then(([list, first]) => {
+      Promise.all([get("stars.txt", ask.signal).then((r) => r.text()), get("first.bin", ask.signal).then((r) => r.arrayBuffer())]).then(([list, first]) => {
         if (gone || !canvas.current) return
         const steps = list.trim().split("\n").map((l) => STEPS.findIndex(([m]) => Number(l.split(" ")[2]) < m))
         sky.current = painter(canvas.current, steps, new Float32Array(first), () => around(canvas.current!))
@@ -338,11 +342,11 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
         canvas.current.dataset.on = ""
         watch = new ResizeObserver(() => sky.current?.resize())
         watch.observe(canvas.current)
-      }).catch(() => { if (!gone) setPicture("missing") }).finally(() => { asking = false })
+      }).catch(() => { if (!gone) setPicture("missing") }).finally(() => { clearTimeout(late); asking = null })
     }
     fetchPicture.current()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a counter, not a node
-    return () => { gone = true; turn.current++; calm.removeEventListener("change", heed); watch?.disconnect(); sky.current?.stop(); sky.current = null }
+    return () => { gone = true; asking?.abort(); turn.current++; calm.removeEventListener("change", heed); watch?.disconnect(); sky.current?.stop(); sky.current = null }
   }, [])
 
   // page.tsx read the window's height before the first paint. Read it again when the width changes. A height-only
@@ -546,8 +550,9 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
           <p>Here’s what each part does.</p>
           <dl>
             <div><dt><Py>{IMPORT}</Py></dt><dd>Brings in two things we made for this page: <code>stars</code>, Guam’s night sky, and <code>draw</code>, which draws one star’s path.</dd></div>
+            {/* The slider is left out of session replays: where its handle stands (--at) is the number someone typed. */}
             <div><dt>hours = <b className="d-yours">{hours}</b></dt><dd>A name for a number, so you can use it again.
-              <input className="d-slide" ref={slide} type="range" min={0} max={MOST} step={onQuarter ? 0.25 : 0.01} value={hours} aria-label="hours" aria-valuetext={`${plural(hours)}, 8 p.m. to ${clock(hours)}`}
+              <input className="d-slide ph-no-capture ph-no-record" ref={slide} type="range" min={0} max={MOST} step={onQuarter ? 0.25 : 0.01} value={hours} aria-label="hours" aria-valuetext={`${plural(hours)}, 8 p.m. to ${clock(hours)}`}
                 style={{ ["--at" as string]: hours / MOST }}
                 onPointerDown={start} onFocus={start} onChange={(e) => drag(Number(e.target.value))} /></dd></div>
             <div><dt data-k="c">{hint(hours)}</dt><dd>A # starts a note for people. Python skips it.</dd></div>

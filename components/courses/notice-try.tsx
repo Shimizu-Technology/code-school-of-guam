@@ -39,7 +39,7 @@ export function NoticeTry() {
         <ul>
           {PARTS.map(({ ai }, i) => (
             <li key={i}>
-              <button type="button" aria-pressed={lit === i} data-bad={(caught && i === WRONG) || undefined} onClick={() => pick(i)}>
+              <button type="button" aria-pressed={lit === i} data-bad={(caught && i === WRONG) || undefined} aria-label={caught && i === WRONG ? `AI said ${ai[1]} The notice says ${ai[2]}` : undefined} onClick={() => pick(i)}>
                 {ai[0]}{ai.length > 1 ? caught ? <span className="t-both"><s>{ai[1]}</s> <ins>{ai[2]}</ins></span> : <span>{ai[1]}</span> : null}
               </button>
             </li>

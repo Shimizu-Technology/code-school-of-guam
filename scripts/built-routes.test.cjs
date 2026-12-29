@@ -152,6 +152,8 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
       // The check itself is written out where "Check yours" lands. The only thing to link is LM Studio's own download.
       const check = doc.querySelector('#computer .i-check')
       assert.equal(check.querySelectorAll('li').length, 4)
+      assert.equal(check.querySelector('h3').textContent, 'The LM Studio check, for a Windows laptop')
+      assert.match(check.textContent, /We haven’t tested Windows laptops with ARM chips yet\./)
       for (const word of ['Hardware', 'CPU', 'Compatible', 'Memory Capacity', '8 GB', 'M1 or newer', 'macOS 14 or later']) assert.ok(check.textContent.includes(word), `the LM Studio check is missing ${word}`)
       assert.deepEqual(Array.from(doc.querySelectorAll('a')).filter((a) => /LM Studio|2-minute/i.test(a.textContent || '')).map((a) => a.href), ['https://lmstudio.ai/download'])
     }
@@ -387,8 +389,8 @@ test('the /courses page puts the three courses first, each with its date, price 
   assert.match(cta.textContent, /Get Python updates/)
   assert.doesNotMatch(cta.className + ' ' + cta.parentElement.className, /(^|\s)hidden(\s|$)/)
   assert.ok(doc.getElementById('course-interest'))
-  // A plain link to the list starts with Python ticked. A link that names a course ticks that one.
-  assert.deepEqual(Array.from(doc.querySelectorAll('#course-interest input[type="checkbox"][checked]')).map((box) => box.value), ['Python Fundamentals'])
+  // A plain link to the list ticks nothing. A link that names a course ticks that one.
+  assert.deepEqual(Array.from(doc.querySelectorAll('#course-interest input[type="checkbox"][checked]')).map((box) => box.value), [])
 })
 
 test('the homepage opens on real code, keeps reviewed claims and real media, and has no testimonials', () => {

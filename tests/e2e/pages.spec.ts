@@ -215,10 +215,12 @@ test("links to the old Home's sections land on the same thing, clear of the head
   }
 })
 
-test('a plain link to the list starts with Python ticked, and a course link with that course', async ({ page }) => {
+test('a plain link to the list starts with no course ticked, and a course link with that course', async ({ page }) => {
   const ticked = () => page.locator('#course-interest input[type="checkbox"]:checked').evaluateAll((boxes) => boxes.map((box) => (box as HTMLInputElement).value))
   await page.goto('/courses#course-interest')
-  expect(await ticked()).toEqual(['Python Fundamentals'])
+  expect(await ticked()).toEqual([])
+  await page.locator('#course-interest').getByRole('checkbox', { name: 'AI for Everyone' }).check()
+  expect(await page.locator('form[name="focused-courses-interest"]').evaluate((form) => new FormData(form as HTMLFormElement).get('courses'))).toBe('AI for Everyone')
   await page.goto('/courses?course=advanced-ai#course-interest')
   await expect.poll(ticked).toEqual(['Advanced AI'])
 })

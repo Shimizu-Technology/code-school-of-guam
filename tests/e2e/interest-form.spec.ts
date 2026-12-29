@@ -49,7 +49,6 @@ test('courses changed while the page is still loading win over the link', async 
   await page.goto('/courses?course=ai-for-everyone#course-interest', { waitUntil: 'commit' })
   const form = page.locator('form[name="focused-courses-interest"]')
   const course = (name: string) => form.getByRole('checkbox', { name })
-  await course('Python Fundamentals').uncheck()
   await course('Advanced AI').check()
   const ready = page.waitForLoadState('load')
   release()

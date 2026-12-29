@@ -84,6 +84,7 @@ for (const [mode, formName, ariaLabel, expectedRequired] of unifiedModes) {
       // Deliberate audience choice: no radio preselected initially.
       expect(Array.from(form.querySelectorAll<HTMLInputElement>('input[name="audience_role"]')).some((r) => r.checked)).toBe(false)
       fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
+      fireEvent.click(screen.getByLabelText('Python Fundamentals'))
     } else {
       fireEvent.change(form.querySelector('[name="name"]')!, { target: { value: 'Guam Learner' } })
     }
@@ -108,6 +109,32 @@ for (const [mode, formName, ariaLabel, expectedRequired] of unifiedModes) {
   })
 }
 
+const ticked = () => ['Python Fundamentals', 'AI for Everyone', 'Advanced AI'].filter((name) => (screen.getByLabelText(name) as HTMLInputElement).checked)
+
+test('without a named link no course is picked for anyone: only the one they tick is sent, and the next form starts empty', async () => {
+  const request = vi.fn().mockResolvedValue({ ok: true })
+  vi.stubGlobal('fetch', request)
+  const { container } = render(<UnifiedInquiryForm defaultMode="course" readQueryCourse />)
+  const form = container.querySelector('form')!
+  expect(ticked()).toEqual([])
+  expect(new FormData(form).get('courses')).toBe('')
+
+  // Nothing chosen: the form asks for a choice instead of guessing one.
+  fillRequiredFields(form)
+  fireEvent.submit(form)
+  expect(screen.getByRole('alert').textContent).toBe('Please choose at least one course.')
+  expect(request).not.toHaveBeenCalled()
+
+  fireEvent.click(screen.getByLabelText('AI for Everyone'))
+  fireEvent.submit(form)
+  await waitFor(() => expect(screen.getByRole('status')).toBeTruthy())
+  expect(new URLSearchParams(String((request.mock.calls[0] as [string, RequestInit])[1].body)).get('courses')).toBe('AI for Everyone')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Submit another response' }))
+  expect(ticked()).toEqual([])
+  expect(new FormData(container.querySelector('form')!).get('courses')).toBe('')
+})
+
 test('UnifiedInquiryForm supports AI for Everyone audience select, accessible course error focus, and query sync reset', async () => {
   const request = vi.fn().mockResolvedValue({ ok: true })
   vi.stubGlobal('fetch', request)
@@ -116,11 +143,11 @@ test('UnifiedInquiryForm supports AI for Everyone audience select, accessible co
   expect((screen.getByLabelText('Advanced AI') as HTMLInputElement).checked).toBe(true)
   expect((screen.getByLabelText('Python Fundamentals') as HTMLInputElement).checked).toBe(false)
 
-  // Removing ?course= resets back to default course selection.
+  // Removing ?course= leaves no course ticked, and nothing stray in what would be sent.
   mockSearch = ''
   rerender(<UnifiedInquiryForm defaultMode="course" readQueryCourse />)
-  expect((screen.getByLabelText('Python Fundamentals') as HTMLInputElement).checked).toBe(true)
-  expect((screen.getByLabelText('Advanced AI') as HTMLInputElement).checked).toBe(false)
+  expect(ticked()).toEqual([])
+  expect(new FormData(container.querySelector('form')!).get('courses')).toBe('')
 
   // Selecting AI for Everyone reveals the audience select.
   fireEvent.click(screen.getByLabelText('AI for Everyone'))
@@ -130,7 +157,6 @@ test('UnifiedInquiryForm supports AI for Everyone audience select, accessible co
   fireEvent.change(aiSelect, { target: { value: 'For teachers' } })
 
   // Unchecking all courses blocks submit, links error with aria-describedby, and moves focus to the first checkbox.
-  fireEvent.click(screen.getByLabelText('Python Fundamentals'))
   fireEvent.click(screen.getByLabelText('AI for Everyone'))
   fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
   fireEvent.change(form.querySelector('[name="email"]')!, { target: { value: 'maria@example.invalid' } })
@@ -163,7 +189,6 @@ test('Join stays active, says what is missing under each field, and goes to the 
   const says = (field: string) => container.querySelector(`#${field}-missing`)?.textContent
   expect(join.disabled).toBe(false)
   expect(form.noValidate).toBe(true)
-  fireEvent.click(screen.getByLabelText('Python Fundamentals'))
   fireEvent.click(join)
   expect([says('audience_role'), screen.getByRole('alert').textContent, says('email'), says('update_consent')]).toEqual([
     'Choose who you’re looking for.', 'Please choose at least one course.', 'Enter an email address, like name@example.com.', 'Tick this box so we can email you.',

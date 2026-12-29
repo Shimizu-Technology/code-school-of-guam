@@ -23,16 +23,19 @@ export function ReportTry() {
   const [all, setAll] = useState(false)
   const beside = useRef<HTMLDivElement>(null)
   const opened = useRef(false)
+  /** Whether Enter in a number asked for this run, and whether the answer on its way is for that run. */
+  const entered = useRef(false)
+  const follow = useRef(false)
   const code = program(values)
   const answer = useCallback((a: Answer) => {
     setRan((r) => ({ code: a.code, said: a.text.trim().split("\n"), times: r.times + 1 }))
     // The explanation names lines a phone keeps folded. They open under the ones on screen, so nothing above them moves.
     if (!opened.current) setAll(true)
     opened.current = true
-    // On a phone the result is beside Run, so a tap on Run never moves the page: a quick second tap has to land on Run again.
-    // Only after Enter in a number can that row be up under the header.
+    // On a phone the result is beside Run, so a tap on Run never moves the page, not even when Run is half under the header:
+    // a quick second tap has to land on Run again. After Enter in a number, that row can be out of sight, so bring it back.
     const row = beside.current
-    if (row?.offsetParent && row.getBoundingClientRect().top < 64) row.scrollIntoView({ block: "start", behavior: "instant" })
+    if (follow.current && row?.offsetParent && row.getBoundingClientRect().top < 64) row.scrollIntoView({ block: "start", behavior: "instant" })
   }, [])
   const { status, waiting, run, start } = useMicroPython(NONE, answer)
   const last = ran.said[ran.said.length - 1]
@@ -56,6 +59,7 @@ export function ReportTry() {
           inputMode="numeric" autoComplete="off" enterKeyHint="go" maxLength={4} value={values[n]} aria-label={`${NUMBERS[n].name}, in dollars`}
           style={{ width: `${Math.max(2, values[n].length) + 1.2}ch` }}
           onFocus={(e) => { start(); e.target.select() }}
+          onKeyDown={(e) => { entered.current = e.key === "Enter" }}
           onChange={(e) => setValues((v) => v.map((x, k) => (k === n ? e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "") : x)))}
           onBlur={() => setValues((v) => v.map((x, k) => (k === n ? x || "0" : x)))}
         />{after}</label>
@@ -65,6 +69,8 @@ export function ReportTry() {
   return (
     <form className="t-report" data-ph-mask="" onSubmit={(e) => {
       e.preventDefault()
+      follow.current = entered.current
+      entered.current = false
       const ready = values.map((v) => v || "0")
       setValues(ready)
       if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()

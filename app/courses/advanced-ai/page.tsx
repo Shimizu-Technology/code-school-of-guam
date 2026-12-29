@@ -62,13 +62,14 @@ export default function AdvancedAiPage() {
             <p>This is the one course that needs a particular computer, because part of it runs offline on your laptop.</p>
             {/* LM Studio's own hardware page, word for word (Settings > Hardware, version 0.4.28). It reads "Incompatible" on a Windows laptop without AVX2. */}
             <div className="i-check">
-              <h3>The 2-minute LM Studio check, for a Windows laptop</h3>
+              <h3>The LM Studio check, for a Windows laptop</h3>
               <ol>
                 <li><span>Install <a href="https://lmstudio.ai/download" target="_blank" rel="noopener noreferrer">LM Studio</a>. It’s free.</span></li>
                 <li><span>Open its Settings and choose <b>Hardware</b>.</span></li>
                 <li><span>Beside <b>CPU</b>, it should say <b>Compatible</b>.</span></li>
                 <li><span>Under <b>Memory Capacity</b>, look for at least {ADVANCED_CHECK.memory}. An {ADVANCED_CHECK.memory} laptop can show slightly less.</span></li>
               </ol>
+              <p>We haven’t tested Windows laptops with ARM chips yet.</p>
               <p>A Mac doesn’t need the check: any Apple Silicon Mac, {ADVANCED_CHECK.mac[0]}, with {ADVANCED_CHECK.mac[1]}.</p>
             </div>
           </div>

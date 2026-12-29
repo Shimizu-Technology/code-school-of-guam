@@ -90,6 +90,9 @@ function normalizeCourseParam(raw: string | null): CourseKey | null {
   return null
 }
 
+/** An empty key is no course, not one course with an empty name. */
+const coursesFrom = (key: string) => key.split("|").filter(Boolean) as CourseKey[]
+
 type EarlyAnswers = { name: string; email: string; audienceRole: string; courses: CourseKey[] }
 
 // On a slow connection, people can start the form before React takes over, and
@@ -130,13 +133,13 @@ export function UnifiedInquiryForm({
   defaultCourses?: readonly CourseKey[]
   readQueryCourse?: boolean
 }) {
-  const initialCourses = defaultCourses?.length ? [...defaultCourses] : ["Python Fundamentals" as CourseKey]
-  const initialCoursesKey = initialCourses.join("|")
+  // No course is ticked unless a link or the page names one. A guess here would sign people up for a course they never picked.
+  const initialCoursesKey = (defaultCourses ?? []).join("|")
   const [mode, setMode] = useState<InquiryMode>(defaultMode)
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [audienceRole, setAudienceRole] = useState<string>("")
-  const [selectedCourses, setSelectedCourses] = useState<CourseKey[]>(initialCourses)
+  const [selectedCourses, setSelectedCourses] = useState<CourseKey[]>(() => coursesFrom(initialCoursesKey))
   const [courseError, setCourseError] = useState("")
   const [missing, setMissing] = useState<readonly string[]>([])
   const [consent, setConsent] = useState(false)
@@ -170,7 +173,7 @@ export function UnifiedInquiryForm({
       if (course) setMode("course")
       if (keepCourses) return
       setConsent(false)
-      setSelectedCourses(course ? [course] : initialCoursesKey.split("|") as CourseKey[])
+      setSelectedCourses(course ? [course] : coursesFrom(initialCoursesKey))
     },
     [initialCoursesKey],
   )
@@ -258,7 +261,7 @@ export function UnifiedInquiryForm({
       setName("")
       setEmail("")
       setAudienceRole("")
-      setSelectedCourses(queryCourseRef.current ? [queryCourseRef.current] : initialCoursesKey.split("|") as CourseKey[])
+      setSelectedCourses(queryCourseRef.current ? [queryCourseRef.current] : coursesFrom(initialCoursesKey))
       setCourseError("")
       setConsent(false)
       setSubmittedMode(targetMode)
