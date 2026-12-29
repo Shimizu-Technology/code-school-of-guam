@@ -4,7 +4,7 @@ import { Py } from "@/components/home/editor"
 import { fromFaq } from "@/components/site/faq-answer"
 import { Facts, Join, LIST_NOTE, openingFact, priceFact, Questions, Stars } from "@/components/site/parts"
 import { courseDescription } from "@/lib/course-launch"
-import { python as course, pythonOpens } from "@/lib/facts"
+import { HOW_IT_RUNS, python as course, pythonOpens } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
 import { LESSON_FORMAT_SUMMARY, PYTHON_AI_VOICE_DISCLOSURE } from "@/lib/python-offer"
 import { STAGES } from "@/lib/python-stages"
@@ -41,7 +41,7 @@ export default function PythonFundamentalsPage() {
           <Facts facts={[
             openingFact(pythonOpens),
             priceFact(course),
-            { label: "How it runs", big: "Online, self-paced", small: course.partsSummary },
+            { label: "How it runs", big: HOW_IT_RUNS, small: course.partsSummary },
             { label: "What you need", big: "A web browser", small: "Nothing to install, and no coding experience" },
           ]} />
         </div>

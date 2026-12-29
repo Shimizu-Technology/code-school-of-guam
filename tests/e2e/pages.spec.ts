@@ -168,6 +168,61 @@ test("Enlarge shows an app's screen bigger than the page does", async ({ page })
   await expect(picture).toHaveCount(0)
 })
 
+test('phone: Enlarge opens a centered screen in the middle, and the others at their left edge', async ({ page }, testInfo) => {
+  test.skip(!isTouch(testInfo.project.name), 'A wide window shows all of it')
+  await page.goto('/projects')
+  for (const [name, middle] of [['Indecisive', true], ['BlueStar', false]] as const) {
+    await page.getByRole('button', { name: new RegExp(`^Enlarge ${name}`) }).tap()
+    const picture = page.locator('dialog[open] img')
+    await expect.poll(() => picture.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    const [at, most] = await page.locator('dialog[open] div').evaluate((box) => [box.scrollLeft, box.scrollWidth - box.clientWidth])
+    expect(most).toBeGreaterThan(100)
+    expect(Math.abs(at - (middle ? most / 2 : 0))).toBeLessThanOrEqual(1)
+    await page.getByRole('button', { name: 'Close' }).tap()
+  }
+})
+
+test('phone: a phone number or an address in a sentence is 44px to a finger, and moves no line', async ({ page }, testInfo) => {
+  test.skip(!isTouch(testInfo.project.name), 'For fingers')
+  for (const path of ['/for-teams', '/faq', '/privacy']) {
+    await page.goto(path)
+    const links = page.locator('main p a:is([href^="tel:"], [href^="mailto:"])')
+    expect(await links.count()).toBeGreaterThanOrEqual(2)
+    for (const link of await links.all()) {
+      // What a finger can really hit: the two in a sentence stand on lines that touch, and must not cover each other.
+      const [reach, lines, plain] = await link.evaluate((a) => {
+        a.scrollIntoView({ block: 'center', behavior: 'instant' })
+        const box = a.getClientRects()[0], lines = a.closest('p')!.offsetHeight
+        let reach = 0
+        for (let y = Math.ceil(box.top); y < box.bottom; y++) if (a.contains(document.elementFromPoint(box.x + box.width / 2, y))) reach++
+        ;(a as HTMLElement).style.padding = '0'
+        const plain = a.closest('p')!.offsetHeight
+        ;(a as HTMLElement).style.padding = ''
+        return [reach, lines, plain]
+      })
+      expect(reach).toBeGreaterThanOrEqual(43) // 44, less a part of a pixel at each end
+      expect(lines).toBe(plain)
+    }
+  }
+})
+
+test('phone: with the menu open, a tap on the page only closes the menu', async ({ page }, testInfo) => {
+  test.skip(!isTouch(testInfo.project.name), 'The menu is for phones')
+  await page.goto('/courses')
+  const menu = page.locator('.top-menu')
+  const box = (await page.locator('main a[href="/courses/python-fundamentals"]').first().boundingBox())!
+  const tap = () => page.touchscreen.tap(box.x + 20, box.y + box.height / 2)
+  await menu.locator('summary').tap()
+  await expect(menu).toHaveAttribute('open', '')
+  await tap()
+  await expect(menu).not.toHaveAttribute('open', /.*/)
+  await page.waitForTimeout(400)
+  expect(new URL(page.url()).pathname).toBe('/courses')
+  // The same tap opens the link once the menu is out of the way.
+  await tap()
+  await page.waitForURL('**/courses/python-fundamentals')
+})
+
 test('"Check yours" on Home lands on the computer list, clear of the header', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Check yours' }).click()

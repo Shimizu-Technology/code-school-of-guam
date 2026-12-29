@@ -8,9 +8,9 @@ import { APPS } from "@/lib/facts"
 
 /** Each app's screen at its own size, and the ground it stands on. */
 const SHOW = {
-  bluestar: { src: "/images/apps/bluestar-patterns.webp", w: 1050, h: 690, alt: "BlueStar’s dashboard: star patterns, wave patterns and bird migrations, with where each one points", ground: "d-night" },
-  indecisive: { src: "/images/apps/indecisive-dishes.webp", w: 822, h: 587, alt: "Indecisive’s matching suggestions for a couple: apple pie, served hot, and chocolate lava cake", ground: "d-day" },
-  "weekly-dish": { src: "/images/apps/weekly-dish-plan.webp", w: 1000, h: 714, alt: "The Weekly Dish: Plan Your Week. Organize your meals for each day of the week.", ground: "d-day d-sage" },
+  bluestar: { src: "/images/apps/bluestar-patterns.webp", w: 1050, h: 688, alt: "BlueStar’s dashboard: star patterns, wave patterns and bird migrations, with where each one points", ground: "d-night" },
+  indecisive: { src: "/images/apps/indecisive-dishes.webp", w: 822, h: 587, alt: "Indecisive’s matching suggestions for a couple: apple pie, served hot, and chocolate lava cake", middle: true, ground: "d-day" },
+  "weekly-dish": { src: "/images/apps/weekly-dish-plan.webp", w: 824, h: 588, alt: "The Weekly Dish: Plan Your Week. Organize your meals for each day of the week.", ground: "d-day d-sage" },
   "shared-shores": { src: "/images/apps/shared-shores-form.webp", w: 871, h: 622, alt: "Shared Shores GU’s rental form: start date December 24, 6 days, total price $300, and a Request Rental button", ground: "d-day i-advanced" },
 } as const
 
@@ -26,7 +26,7 @@ export function Showcase() {
   return (
     <>
       {APPS.map((app) => {
-        const { src, w, h, alt, ground } = SHOW[app.id]
+        const { src, w, h, alt, ground, ...how } = SHOW[app.id]
         const on = playing === app.id
         return (
           <section key={app.id} id={app.id} className={`${ground} i-app`}>
@@ -34,7 +34,7 @@ export function Showcase() {
               <div className="i-screen">
                 <Image src={src} alt={alt} width={w} height={h} quality={85} sizes="(min-width: 960px) 760px, 100vw" priority={app.id === "bluestar"} className={app.id === "bluestar" ? "d-wide-shot" : undefined} />
                 {app.id === "bluestar" ? <Image src="/images/apps/bluestar-stars.webp" alt="One of BlueStar’s star patterns: Polaris. Direction, north. Rising point, fixed. A stable northern star used for directional orientation." width={345} height={311} quality={95} sizes="100vw" priority className="d-phone-shot" /> : null}
-                {on ? <Demo video={app.video} start={app.start} title={`${app.name}, presented by its builder`} /> : <Enlarge src={src} w={w} h={h} alt={alt} name={app.name} />}
+                {on ? <Demo video={app.video} start={app.start} title={`${app.name}, presented by its builder`} /> : <Enlarge src={src} w={w} h={h} alt={alt} name={app.name} {...how} />}
               </div>
               <div className="i-told">
                 <h2>{app.name}</h2>

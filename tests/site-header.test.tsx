@@ -38,6 +38,17 @@ test('the phone menu has every page, and closes on Escape, a tap outside, or cho
   fireEvent.pointerDown(screen.getByText('outside'))
   expect(menu.open).toBe(false)
 
+  // A tap on the page lands on the sheet over it, and so does a finger that starts to scroll.
+  const sheet = menu.querySelector('.top-away')!
+  for (const end of [fireEvent.click, fireEvent.pointerCancel]) {
+    menu.open = true
+    fireEvent.pointerDown(sheet)
+    // Closing this early would let the rest of the tap through to the page.
+    expect(menu.open).toBe(true)
+    end(sheet)
+    expect(menu.open).toBe(false)
+  }
+
   menu.open = true
   links[1].addEventListener('click', (event) => event.preventDefault())
   fireEvent.click(links[1])

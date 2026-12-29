@@ -4,7 +4,7 @@ import { NoticeTry } from "@/components/courses/notice-try"
 import { fromFaq } from "@/components/site/faq-answer"
 import { Facts, Join, LIST_NOTE, openingFact, priceFact, Questions } from "@/components/site/parts"
 import { courseDescription } from "@/lib/course-launch"
-import { everyone as course, everyoneOpens } from "@/lib/facts"
+import { everyone as course, everyoneOpens, HOW_IT_RUNS } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
 
 export const metadata: Metadata = {
@@ -46,7 +46,7 @@ export default function AiForEveryonePage() {
           <Facts facts={[
             openingFact(everyoneOpens),
             priceFact(course),
-            { label: "How it runs", big: "Online, self-paced", small: `${course.partsSummary}. Suggested pace: ${course.pace}.` },
+            { label: "How it runs", big: HOW_IT_RUNS, small: `${course.partsSummary}. Suggested pace: ${course.pace}.` },
             { label: "What you need", big: "No experience", small: "Follow along on screen. You can do the checks on paper." },
           ]} />
         </div>

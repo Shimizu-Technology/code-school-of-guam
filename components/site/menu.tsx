@@ -2,7 +2,10 @@
 
 import { useEffect, useRef } from "react"
 
-/** The phone menu. Closes on Escape, a tap outside, choosing a link, or when focus moves on. */
+/**
+ * The phone menu. Closes on Escape, a tap outside, choosing a link, or when focus moves on.
+ * While it is open a clear sheet lies over the page, so the tap that closes it doesn't also press what is underneath.
+ */
 export function Menu({ children, onOpen }: { children: React.ReactNode; onOpen?: () => void }) {
   const box = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
@@ -25,10 +28,15 @@ export function Menu({ children, onOpen }: { children: React.ReactNode; onOpen?:
       document.removeEventListener("keydown", escape)
     }
   }, [])
+  const close = () => { box.current!.open = false }
   return (
     <details className="top-menu" ref={box} onToggle={(e) => { if (e.currentTarget.open) onOpen?.() }}>
       <summary>Menu</summary>
-      <div>{children}</div>
+      <div>
+        {/* pointercancel: the finger began to scroll the page instead */}
+        <button type="button" className="top-away" tabIndex={-1} aria-hidden="true" onClick={close} onPointerCancel={close} />
+        {children}
+      </div>
     </details>
   )
 }

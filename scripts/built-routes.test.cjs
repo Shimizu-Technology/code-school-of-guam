@@ -380,6 +380,12 @@ test('each interest form is introduced by a heading that names its offer', () =>
   }
 })
 
+test('Advanced AI says how it runs in the same words on /courses and on its own page', () => {
+  const facts = (route) => Array.from(new JSDOM(pages.get(route)).window.document.querySelectorAll('main dl > div'), (row) => [row.querySelector('dt').textContent, (row.querySelector('dd b') ?? row.querySelector('dd')).textContent])
+  assert.deepEqual(facts('/courses').filter(([label]) => label === 'Format').at(-1), ['Format', 'Online, self-paced'])
+  assert.deepEqual(facts('/courses/advanced-ai').find(([label]) => label === 'How it runs'), ['How it runs', 'Online, self-paced'])
+})
+
 test('the /courses page puts the three courses first, each with its date, price and a way onto the list', () => {
   const doc = new JSDOM(pages.get('/courses')).window.document
   const hero = doc.querySelector('main section')
