@@ -1,10 +1,11 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
-import { COURSE_LAUNCH, courseDescription } from "@/lib/course-launch"
+import { QuotesTry } from "@/components/courses/quotes-try"
+import { fromFaq } from "@/components/site/faq-answer"
+import { Facts, Join, LIST_NOTE, openingFact, Questions } from "@/components/site/parts"
+import { courseDescription } from "@/lib/course-launch"
+import { advanced as course, advancedOpens } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
-
-const course = COURSE_LAUNCH["advanced-ai"]
 
 export const metadata: Metadata = {
   title: course.title,
@@ -17,53 +18,65 @@ export const metadata: Metadata = {
   }),
 }
 
+/** The one approved requirements paragraph, a sentence to a line. Every word and space is kept. */
+const NEEDS = course.requirements.split(/(?<=\.) /)
+/** What you leave with, from the approved promise: "…safely: a spec, an agent run you checked, …" */
+const [PROMISE, KEEP] = course.summary.split(/(?<=safely: )/)
+
 export default function AdvancedAiPage() {
   return (
-    <div className="bg-[#fbfaf7]">
-      <section className="csg-page-hero relative overflow-hidden bg-[#faf7f0] text-slate-950">
-        <div className="container relative mx-auto grid gap-10 px-4 py-16 sm:px-8 md:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-28">
-          <div>
-            <p className="csg-label text-ruby-700">{course.title} · {course.format}</p>
-            <h1 className="mt-6 max-w-3xl font-serif text-5xl font-semibold leading-[0.98] tracking-[-0.045em] sm:text-6xl md:text-7xl">
-              Hand one repeating task to AI safely.
-            </h1>
-            <p className="mt-5 text-sm font-semibold leading-6 text-slate-800">{course.opening} (Guam time)<br />{course.offer}</p>
-            <Link href={course.interestHref} className="csg-button mt-6">
-              {course.updateLabel} <ArrowRight className="h-5 w-5" aria-hidden="true" />
-            </Link>
+    <div>
+      <section className="d-day i-advanced i-hero">
+        <div className="d-wrap">
+          <div className="i-lead">
+            <p className="d-note"># advanced ai</p>
+            <h1>Hand one repeating task to AI safely.</h1>
+            <p>{course.audience}.</p>
           </div>
-          <div className="rounded-2xl border border-[#ded7c9] bg-white p-7 sm:p-9">
-            <p className="font-semibold text-slate-950">{course.audience}.</p>
-            <p className="mt-4 leading-7 text-slate-700">{course.summary}</p>
-            <p className="mt-4 border-t border-[#ece6da] pt-4 text-sm leading-6 text-slate-600">{course.example}</p>
-            <p className="mt-4 text-sm leading-6 text-slate-600">Start at your own pace after opening. Public enrollment is closed.</p>
-          </div>
+          <QuotesTry />
         </div>
       </section>
 
-      <section id="labs" className="scroll-mt-24 border-b border-slate-200 bg-white py-16 md:py-24">
-        <div className="container mx-auto grid gap-10 px-4 sm:px-8 lg:grid-cols-2 lg:gap-14">
-          <div>
-            <h2 className="font-serif text-3xl font-semibold text-slate-950">What you need</h2>
-            <p className="mt-4 max-w-2xl leading-7 text-slate-700">{course.requirements}</p>
-          </div>
-          <div className="rounded-2xl border border-[#ded7c9] bg-[#faf7f0] p-7 sm:p-8">
-            <h2 className="font-serif text-3xl font-semibold text-slate-950">{course.offer}</h2>
-            <p className="mt-4 leading-7 text-slate-700">Pricing and enrollment details are not posted yet. Join the updates list to hear when full course details and enrollment open.</p>
-            <p className="mt-5 leading-7 text-slate-700">New to chat AI? <Link href="/courses/ai-for-everyone" className="font-semibold text-ruby-800 underline underline-offset-4">Start with AI for Everyone</Link> to practice everyday tasks and checking answers.</p>
-          </div>
+      <section className="d-day i-band">
+        <div className="d-wrap">
+          <Facts facts={[
+            openingFact(advancedOpens),
+            { label: "Price", big: course.offer, small: "The price and enrollment details aren’t posted yet." },
+            { label: "How it runs", big: "Online, self-paced", small: "Start at your own pace after it opens." },
+            { label: "What you need", big: "A newer laptop", small: <a href="#computer">See if yours will work</a> },
+          ]} />
+        </div>
+        <div className="d-wrap i-gap">
+          <p className="i-promise">{PROMISE}<strong>{KEEP}</strong></p>
+          <p className="i-example">{course.example}</p>
         </div>
       </section>
 
-      <section id="interest" className="csg-dark-band scroll-mt-24 py-16 md:py-24">
-        <div className="container mx-auto px-4 sm:px-8">
-          <h2 className="font-serif text-4xl font-semibold text-white">{course.updateLabel}</h2>
-          <p className="mt-4 max-w-lg leading-7 text-slate-300">Join the shared course interest list for dates and enrollment updates.</p>
-          <Link href={course.interestHref} className="csg-button mt-6">
-            {course.updateLabel} <ArrowRight className="h-5 w-5" aria-hidden="true" />
-          </Link>
+      <section className="d-night i-band i-computer" id="computer">
+        {/* older links, and Home's "Check yours" */}
+        <span id="labs" />
+        <div className="d-wrap i-two">
+          <div>
+            <h2>What you need</h2>
+            <p>This is the one course that needs a particular computer, because part of it runs offline on your laptop.</p>
+          </div>
+          <p className="i-needs">{NEEDS.map((need, i) => <span key={need}>{need}{i < NEEDS.length - 1 ? " " : ""}</span>)}</p>
         </div>
       </section>
+
+      <section className="d-day i-band">
+        <div className="d-wrap i-asks">
+          <h2>Before you join</h2>
+          <Questions items={[
+            { q: "I’m new to chat AI. Is this for me?", a: <p>Not yet. <Link href="/courses/ai-for-everyone">Start with AI for Everyone</Link> to practice everyday tasks and checking answers.</p> },
+            { q: "Do I need to know how to code?", a: <p>No. It’s for working adults who already use chat AI, and there’s no coding.</p> },
+            fromFaq("Can I take a course from outside Guam?"),
+            { q: "Do you teach teams?", a: <p>Yes. In a Workplace AI session, your team picks one repeating task and practices it on safe sample files. <Link href="/for-teams">See workshops for teams</Link>.</p> },
+          ]} />
+        </div>
+      </section>
+
+      <Join hour={19} title="Get a note when Advanced AI opens" href={course.interestHref} label={course.updateLabel}>{LIST_NOTE}</Join>
     </div>
   )
 }

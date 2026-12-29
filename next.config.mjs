@@ -21,6 +21,9 @@ const nextConfig = {
       { source: '/policies', destination: '/faq#tuition-and-policies', statusCode: 301 },
       // Partners moved to For Teams; keep the old path working permanently.
       { source: '/partners', destination: '/for-teams', statusCode: 301 },
+      // The curriculum is part of the bootcamp archive, and the internship answer is one of the questions.
+      { source: '/curriculum', destination: '/programs#curriculum', statusCode: 301 },
+      { source: '/internship', destination: '/faq#internship', statusCode: 301 },
     ];
   },
 };

@@ -1,10 +1,11 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
-import { COURSE_LAUNCH, courseDescription } from "@/lib/course-launch"
+import { NoticeTry } from "@/components/courses/notice-try"
+import { fromFaq } from "@/components/site/faq-answer"
+import { Facts, Join, LIST_NOTE, openingFact, priceFact, Questions } from "@/components/site/parts"
+import { courseDescription } from "@/lib/course-launch"
+import { everyone as course, everyoneOpens } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
-
-const course = COURSE_LAUNCH["ai-for-everyone"]
 
 export const metadata: Metadata = {
   title: course.displayTitle,
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   }),
 }
 
-const everydayUses = [
+const USES = [
   "Rewriting a message and checking it kept the facts",
   "Explaining a confusing bill",
   "Translating a notice and checking the translation",
@@ -27,62 +28,63 @@ const everydayUses = [
 
 export default function AiForEveryonePage() {
   return (
-    <div className="bg-[#fbfaf7]">
-      <section className="csg-page-hero relative overflow-hidden bg-[#faf7f0] text-slate-950">
-        <div className="container relative mx-auto grid gap-10 px-4 py-16 sm:px-8 md:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-28">
+    <div>
+      <section className="d-day i-everyone i-hero">
+        <div className="d-wrap">
+          <div className="i-lead">
+            <p className="d-note"># ai for everyone</p>
+            <h1>Everyday AI, Checked.</h1>
+            <p>{course.audience}. Here’s the first thing you’ll practice.</p>
+          </div>
+          <NoticeTry />
+        </div>
+      </section>
+
+      <section className="d-day i-band">
+        <div className="d-wrap">
+          <Facts facts={[
+            openingFact(everyoneOpens),
+            priceFact(course.offer),
+            { label: "How it runs", big: "Online, self-paced", small: `${course.partsSummary}. Suggested pace: ${course.pace}.` },
+            { label: "What you need", big: "No experience", small: "Follow along on screen. You can do the checks on paper." },
+          ]} />
+        </div>
+        <div className="d-wrap i-gap">
+          <div className="i-head">
+            <h2>Five things you’ll do with AI, and check yourself</h2>
+          </div>
+          <ul className="i-uses">{USES.map((use) => <li key={use}>{use}</li>)}</ul>
+        </div>
+      </section>
+
+      <section className="d-day d-sage i-band">
+        <div className="d-wrap i-two">
           <div>
-            <p className="csg-label text-ruby-700">{course.title} · {course.format}</p>
-            <h1 className="mt-6 max-w-3xl font-serif text-5xl font-semibold leading-[0.98] tracking-[-0.045em] sm:text-6xl md:text-7xl">
-              Everyday AI, Checked.
-            </h1>
-            <p className="mt-5 text-sm font-semibold leading-6 text-slate-800">{course.opening} (Guam time)<br />{course.offer}</p>
-            <Link href={course.interestHref} className="csg-button mt-6">
-              {course.updateLabel} <ArrowRight className="h-5 w-5" aria-hidden="true" />
-            </Link>
+            <h2>You finish with a check card, and we write back</h2>
+            <p>Fill in a check card on a public or practice example. Turn it in through Hafa Class (formerly CSG Learn), and you get one written reply.</p>
           </div>
-          <div className="rounded-2xl border border-[#ded7c9] bg-white p-7 sm:p-9">
-            <p className="font-semibold text-slate-950">{course.audience}.</p>
-            <p className="mt-4 leading-7 text-slate-700">{course.summary}</p>
-            <p className="mt-4 text-sm leading-6 text-slate-600">Start at your own pace after opening. Public enrollment is closed.</p>
+          <div>
+            <h3>For teachers and senior centers</h3>
+            <p>Ask us about versions for teachers and senior centers. Tell us about your group and we’ll share options.</p>
+            <Link href="/for-teams#partner-inquiry" className="d-link">Ask about your group</Link>
           </div>
         </div>
       </section>
 
-      <section className="scroll-mt-24 border-b border-slate-200 bg-white py-16 md:py-24">
-        <div className="container mx-auto px-4 sm:px-8">
-          <h2 className="font-serif text-4xl font-semibold text-slate-950">Practice with everyday examples you can use at home.</h2>
-          <p className="mt-4 max-w-3xl leading-7 text-slate-700">Try AI on real everyday tasks and practice simple checks before you rely on what it gives you:</p>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {everydayUses.map((use) => (
-              <li key={use} className="rounded-xl border border-[#ded7c9] bg-[#faf7f0] px-5 py-4 text-sm font-semibold leading-6 text-slate-800">
-                {use}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-10 grid gap-px border border-slate-300 bg-slate-300 md:grid-cols-2">
-            <article className="bg-white p-7 sm:p-9">
-              <h3 className="font-serif text-3xl font-semibold text-slate-950">Learn at your own pace</h3>
-              <p className="mt-4 leading-7 text-slate-700">{course.partsSummary}. Suggested pace: {course.pace}. You can follow along and do the checks on paper.</p>
-              <p className="mt-3 leading-7 text-slate-700">Submit a finished check card in CSG Learn using a public or practice example for one written reply.</p>
-            </article>
-            <article className="bg-[#fbfaf7] p-7 sm:p-9">
-              <h3 className="font-serif text-3xl font-semibold text-slate-950">Teachers and senior centers</h3>
-              <p className="mt-4 leading-7 text-slate-700">Contact us about versions for teachers and senior centers. Tell us about your group and we’ll share options.</p>
-              <Link href="/for-teams#partner-inquiry" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-ruby-800 underline underline-offset-4">Ask us through For Teams <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-            </article>
-          </div>
+      <section className="d-day i-band">
+        <div className="d-wrap i-asks">
+          <h2>Before you join</h2>
+          <Questions items={[
+            fromFaq("Do I need prior coding experience?"),
+            fromFaq("Can I take a course from outside Guam?"),
+            { q: "Can my child take it?", a: <p>This course is for adults. For a supervised youth workshop, <Link href="/for-teams">ask us through For Teams</Link>.</p> },
+            fromFaq("How long do I have access to course materials?"),
+            fromFaq("Is there a refund policy?"),
+          ]} />
         </div>
       </section>
 
-      <section id="interest" className="csg-dark-band scroll-mt-24 py-16 md:py-24">
-        <div className="container mx-auto px-4 sm:px-8">
-          <h2 className="font-serif text-4xl font-semibold text-white">{course.updateLabel}</h2>
-          <p className="mt-4 max-w-lg leading-7 text-slate-300">Join the shared course interest list for dates and enrollment updates.</p>
-          <Link href={course.interestHref} className="csg-button mt-6">
-            {course.updateLabel} <ArrowRight className="h-5 w-5" aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
+      <Join hour={13} title="Get a note when AI for Everyone opens" href={course.interestHref} label={course.updateLabel}>{LIST_NOTE}</Join>
     </div>
   )
 }

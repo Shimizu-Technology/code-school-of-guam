@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next'
 
-const LAST_MODIFIED = new Date('2026-11-30')
+const LAST_MODIFIED = new Date('2026-12-29')
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://codeschoolofguam.com'
@@ -68,18 +68,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/programs`,
-      lastModified: LAST_MODIFIED,
-      changeFrequency: 'yearly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/curriculum`,
-      lastModified: LAST_MODIFIED,
-      changeFrequency: 'yearly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/internship`,
       lastModified: LAST_MODIFIED,
       changeFrequency: 'yearly',
       priority: 0.5,

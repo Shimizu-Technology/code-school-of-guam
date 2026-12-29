@@ -7,6 +7,8 @@ export interface FaqLink {
 }
 
 export interface FaqItem {
+  /** An address of its own, for a page that links to this answer. */
+  id?: string
   question: string
   answer: string
   links?: FaqLink[]
@@ -55,7 +57,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "What is the difference between these courses and the full bootcamp?",
-        answer: "The 2027 courses focus on individual skills. The March 2026 full bootcamp covered frontend, backend, databases, and AI over larger multi-month projects. That cohort is closed, and its details live in the bootcamp archive.",
+        answer: "These courses focus on individual skills. The March 2026 full bootcamp covered frontend, backend, databases, and AI over larger multi-month projects. That cohort is closed, and its details live in the bootcamp archive.",
         links: [{ label: "bootcamp archive", href: "/programs" }],
       },
       {
@@ -64,11 +66,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Can I take a course from outside Guam?",
-        answer: "The 2027 courses are self-paced online. The planned opening dates are Guam dates. Once a course opens, you can choose when to start.",
-      },
-      {
-        question: "When is self-paced Python planned to open?",
-        answer: `Python Fundamentals is planned to open ${COURSE_LAUNCH.python.openingDate} (Guam time). Once it opens, you can start at your own pace.`,
+        answer: "Our courses are self-paced online. The planned opening dates are Guam dates. Once a course opens, you can choose when to start.",
       },
       {
         question: "Is the full bootcamp open?",
@@ -92,7 +90,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Are classes held in-person or online?",
-        answer: "The 2027 courses are self-paced online. Schools, workplaces, and community groups can ask about live workshops through For Teams.",
+        answer: "Our courses are self-paced online. Schools, workplaces, and community groups can ask about live workshops through For Teams.",
       },
       {
         question: "How do I log in if I'm already a student or alumnus?",
@@ -100,10 +98,7 @@ export const faqGroups: FaqGroup[] = [
         links: [{ label: "CSG Learn", href: "https://learn.codeschoolofguam.com/" }],
       },
       {
-        question: "Why did the full bootcamp teach Ruby on Rails?",
-        answer: "Ruby on Rails was part of the full bootcamp because it lets learners build and understand a complete web application.",
-      },
-      {
+        id: "internship",
         question: "How does the internship work?",
         answer: "Some graduates have practiced on real software through Shimizu Technology. Internships, contracts, teaching roles, and jobs depend on available projects and each graduate's readiness; none is guaranteed by completing a course or the bootcamp. Any defined internship for a future cohort will be described in that cohort's written offer.",
       },
@@ -134,7 +129,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "Are course prices published yet?",
-        answer: "Python Fundamentals is $229 one time and includes one written review of your finished project. AI for Everyone is $69 per adult and includes one written reply to a finished check card. Advanced AI details are coming. Public enrollment is closed, and we will share full written terms before enrollment opens.",
+        answer: `Python Fundamentals is ${COURSE_LAUNCH.python.price} one time and includes one written review of your finished project. AI for Everyone is ${COURSE_LAUNCH["ai-for-everyone"].price} per adult and includes one written reply to a finished check card. Advanced AI details are coming. Public enrollment is closed, and we will share full written terms before enrollment opens.`,
       },
       {
         question: "What did the March 2026 bootcamp cost?",
@@ -144,10 +139,6 @@ export const faqGroups: FaqGroup[] = [
       {
         question: "Do you offer payment plans?",
         answer: "Payment options depend on the specific offer. The March 2026 bootcamp had installment options; terms for future courses or cohorts will be published in writing before payment.",
-      },
-      {
-        question: "What is the attendance policy?",
-        answer: "Attendance expectations depend on the course or cohort. We provide them, including any policy for missed live sessions, in the written terms for that offer before payment.",
       },
       {
         question: "Is there a refund policy?",

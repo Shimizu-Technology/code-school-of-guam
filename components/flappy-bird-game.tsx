@@ -376,7 +376,7 @@ export default function FlappyBirdGame() {
   return (
     <div className="relative w-full">
       <Card className="w-full mx-auto bg-linear-to-b from-slate-900 to-slate-800 text-white shadow-2xl border-0 overflow-hidden">
-        <CardHeader className="bg-linear-to-r from-ruby-600 to-red-600 text-center py-4">
+        <CardHeader className="bg-ruby-800 text-center py-4">
           <CardTitle asChild className="text-xl md:text-2xl font-bold">
             <h2>
               <Bird className="w-6 h-6 inline mr-2" aria-hidden="true" /> Flappy Bird
@@ -397,7 +397,7 @@ export default function FlappyBirdGame() {
 
           {/* Game State Overlays */}
           {gameState === 'waiting' && (
-            <div className="absolute inset-4 md:inset-6 flex flex-col items-center justify-center text-white pointer-events-none bg-black/40 rounded-lg">
+            <div className="absolute inset-4 md:inset-6 flex flex-col items-center justify-center text-white pointer-events-none bg-black/60 rounded-lg">
               <Bird className="w-10 h-10 md:w-12 md:h-12 text-yellow-400 mb-4 animate-bounce mx-auto" />
               <div className="text-lg md:text-xl font-bold mb-2 text-center">Ready to Fly?</div>
               <div className="text-sm md:text-base opacity-90 text-center px-4">Tap anywhere or press Space to start</div>
@@ -405,7 +405,7 @@ export default function FlappyBirdGame() {
           )}
 
           {gameState === 'gameOver' && (
-            <div className="absolute inset-4 md:inset-6 flex flex-col items-center justify-center text-white pointer-events-none bg-black/50 rounded-lg">
+            <div className="absolute inset-4 md:inset-6 flex flex-col items-center justify-center text-white pointer-events-none bg-black/60 rounded-lg">
               <div className="text-2xl md:text-3xl font-bold text-red-400 mb-3 flex items-center justify-center gap-2"><XCircle className="w-8 h-8" /> Game Over!</div>
               <div className="text-lg md:text-xl mb-2">Final Score: <span className="text-yellow-400 font-bold">{score}</span></div>
               {score === highScore && score > 0 && (

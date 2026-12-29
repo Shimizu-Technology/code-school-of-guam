@@ -3,14 +3,17 @@
 import "./globals.css"
 import { ReactNode } from "react"
 import { PostHogProvider } from './providers'
-import { DirectionFont, SiteOnly } from './site-only'
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import { Metadata, Viewport } from "next"
+import { Geist_Mono, Schibsted_Grotesk } from "next/font/google"
 import { ChatButton } from '@/components/chat-button'
 import { buildSocialMetadata, SOCIAL_CARD_PATH } from '@/lib/metadata'
 import { COURSE_LAUNCH, COURSE_LAUNCH_WINDOW, courseDescription } from "@/lib/course-launch"
 import { SITE_PROMISE } from "@/lib/python-offer"
+
+const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--d-sans" })
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--d-mono" })
 
 export const metadata: Metadata = {
   title: {
@@ -50,7 +53,7 @@ export const viewport: Viewport = {
   // Lets the chat launcher and window use env(safe-area-inset-*) on notched phones.
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
-  themeColor: '#faf7f0',
+  themeColor: '#0a1020',
 }
 
 // JSON-LD Structured Data
@@ -115,33 +118,28 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <head>
         <meta charSet="utf-8" />
-        <SiteOnly>
-          <link rel="preload" href="/fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-          <link rel="preload" href="/fonts/newsreader-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        </SiteOnly>
-        <DirectionFont />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
 
-      <body className="font-sans min-h-screen bg-background text-foreground">
-        <noscript><p className="bg-[#eee7da] px-4 py-3 text-center text-sm">You can explore the school without JavaScript. For updates or questions, email <a href="mailto:codeschoolofguam@gmail.com" className="underline">codeschoolofguam@gmail.com</a>.</p></noscript>
-        <SiteOnly><a href="#main-content" className="skip-link">Skip to content</a></SiteOnly>
+      <body className="font-sans">
+        <noscript><p className="noscript">You can explore the school without JavaScript. For updates or questions, email <a href="mailto:codeschoolofguam@gmail.com">codeschoolofguam@gmail.com</a>.</p></noscript>
+        <a href="#main-content" className="skip-link">Skip to content</a>
         <PostHogProvider>
-          <div id="root" className="flex flex-col min-h-screen">
-            <SiteOnly><SiteHeader /></SiteOnly>
-            <main id="main-content" tabIndex={-1} className="grow">
+          <div id="root" className="dir d">
+            <SiteHeader />
+            <main id="main-content" tabIndex={-1}>
               {children}
             </main>
-            <SiteOnly><SiteFooter /></SiteOnly>
+            <SiteFooter />
           </div>
-          {/* Chatbot - fixed position in the bottom-right corner */}
-          <SiteOnly><ChatButton /></SiteOnly>
+          {/* The chat window, and its round button on wide screens. On phones the header has the button. */}
+          <ChatButton />
         </PostHogProvider>
       </body>
     </html>

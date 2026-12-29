@@ -1,14 +1,11 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, Code2, Cpu, GraduationCap, Sparkles, Users } from "lucide-react"
+import { Stars } from "@/components/site/parts"
 import { UnifiedInquiryForm } from "@/components/unified-inquiry-form"
-import { COURSE_LAUNCH, COURSE_LAUNCH_WINDOW } from "@/lib/course-launch"
+import { COURSE_LAUNCH_WINDOW } from "@/lib/course-launch"
+import { advanced, advancedOpens, everyone, everyoneOpens, python, pythonOpens } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
-import {
-  PYTHON_UPDATES_LABEL,
-  PYTHON_UPDATES_HREF,
-  SITE_PROMISE,
-} from "@/lib/python-offer"
+import { SITE_PROMISE } from "@/lib/python-offer"
 
 export const metadata: Metadata = {
   title: "Courses — Python & AI",
@@ -21,80 +18,56 @@ export const metadata: Metadata = {
   }),
 }
 
-const COURSE_LINEUP = [
-  { ...COURSE_LAUNCH.python, icon: Code2 },
-  { ...COURSE_LAUNCH["ai-for-everyone"], icon: Sparkles },
-  { ...COURSE_LAUNCH["advanced-ai"], icon: Cpu },
+const COURSES = [
+  { id: "python", who: "I’ve never coded.", course: python, opens: pythonOpens, finish: "You finish with an expense report you built, tested and can explain.", format: python.partsSummary, need: "A web browser" },
+  { id: "everyone", who: "I’m new to AI.", course: everyone, opens: everyoneOpens, finish: "You practice on messages, bills, notices, claims and scams, and check what the AI says.", format: everyone.partsSummary, need: "A web browser, or paper for the checks" },
+  { id: "advanced", who: "I use AI at work.", course: advanced, opens: advancedOpens, finish: "You leave with one task you can hand to AI safely. No coding needed.", format: "Details coming", need: "A newer Mac or Windows laptop" },
 ] as const
 
 export default function CoursesPage() {
   return (
-    <div className="bg-[#fbfaf7]">
-      <section className="csg-page-hero relative overflow-hidden bg-[#faf7f0] text-slate-950">
-        <div className="container relative mx-auto grid gap-10 px-4 py-16 sm:px-8 md:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:py-28">
-          <div>
-            <p className="csg-label text-ruby-700">Code School of Guam · Courses</p>
-            <h1 className="mt-6 max-w-3xl font-serif text-5xl font-semibold leading-[0.98] tracking-[-0.045em] sm:text-6xl md:text-7xl">
-              Learn practical coding and AI from Guam engineers.
-            </h1>
-            <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-600">
-              Start with a practical task and build from there. Join one interest list for dates and enrollment updates.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={PYTHON_UPDATES_HREF} className="csg-button">
-                {PYTHON_UPDATES_LABEL} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link href="/courses/python-fundamentals" className="csg-button-secondary">
-                See Python Fundamentals
-              </Link>
-            </div>
-          </div>
-          <div className="border-l-2 border-ruby-500 pl-6 text-sm leading-7 text-slate-600 sm:text-base">
-            <p>Three self-paced courses are planned for {COURSE_LAUNCH_WINDOW}. Public enrollment is closed.</p>
-          </div>
+    <div>
+      <section className="d-night i-hero i-pick">
+        <Stars hour={4} />
+        <div className="d-wrap i-lead">
+          <p className="d-note"># courses</p>
+          <h1>Where would you start?</h1>
+          <p>Three online courses for adults, planned for {COURSE_LAUNCH_WINDOW}. You work at your own pace.</p>
         </div>
+        <ul className="i-doors">
+          {COURSES.map(({ id, who, course, opens }) => (
+            <li key={id} data-course={id}>
+              <Link href={course.href}>
+                <span className="d-wrap">
+                  <b>{who}</b>
+                  <span>{course.title}<small>{opens.month} {opens.day} · {"price" in course ? course.price : "Price coming"}</small></span>
+                  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className="border-b border-slate-200 bg-white py-16 md:py-24" aria-labelledby="course-lineup-title">
-        <div className="container mx-auto px-4 sm:px-8">
-          <div className="max-w-3xl">
-            <p className="csg-label text-ruby-700">Current lineup</p>
-            <h2 id="course-lineup-title" className="mt-4 font-serif text-4xl font-semibold leading-tight text-slate-950 md:text-5xl">
-              Three practical courses on one interest list.
-            </h2>
-            <p className="mt-4 text-lg leading-8 text-slate-600">
-              Pick a course and join the list for dates and enrollment updates.
-            </p>
+      <section className="d-day i-band">
+        <div className="d-wrap">
+          <div className="i-head">
+            <h2>What you get, and when</h2>
           </div>
-
-          <div className="mt-12 space-y-6">
-            {COURSE_LINEUP.map((course) => {
-              const { icon: Icon, format, title, audience, summary, opening, offer, href, interestHref, updateLabel } = course
-              const subtitle = "subtitle" in course ? course.subtitle : undefined
+          <div className="i-compare">
+            {COURSES.map(({ id, course, opens, finish, format, need }) => {
+              const [price, includes] = course.offer.split(" · ")
               return (
-                <article
-                  key={title}
-                  className="grid gap-8 rounded-2xl border border-[#ded7c9] bg-[#faf7f0] p-7 sm:p-9 lg:grid-cols-[1.15fr_0.85fr] lg:items-center"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <Icon className="h-5 w-5 text-ruby-700" aria-hidden="true" />
-                      <span className="csg-label text-ruby-700">{format}</span>
-                    </div>
-                    <h3 className="mt-4 font-serif text-3xl font-semibold text-slate-950 sm:text-4xl">{title}</h3>
-                    {subtitle ? <p className="mt-1 font-serif text-xl font-medium text-ruby-800">“{subtitle}”</p> : null}
-                    <p className="mt-2 text-sm font-semibold text-slate-700">{audience}</p>
-                    <p className="mt-3 text-sm font-semibold leading-6 text-slate-800">{opening} (Guam time)<br />{offer}</p>
-                    <div className="mt-6 flex flex-wrap gap-3">
-                      <Link href={interestHref} className="csg-button">
-                        {updateLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-                      <Link href={href} className="csg-button-secondary">
-                        See {title}
-                      </Link>
-                    </div>
-                  </div>
-                  <p className="rounded-xl border border-[#ded7c9] bg-white p-6 leading-7 text-slate-700">{summary}</p>
+                <article key={id} data-course={id}>
+                  <h3><Link href={course.href}>{course.title}</Link></h3>
+                  <p className="i-finish">{finish}</p>
+                  <dl>
+                    <div><dt>Planned opening</dt><dd><b>{opens.month} {opens.day}, {opens.year}</b></dd></div>
+                    <div><dt>Price</dt><dd><b>{price}</b>{includes ? <span>{includes}</span> : null}</dd></div>
+                    <div><dt>Format</dt><dd>{format}</dd></div>
+                    <div><dt>You need</dt><dd>{need}{id === "advanced" ? <>. <Link href={`${course.href}#computer`}>Check yours</Link></> : null}</dd></div>
+                  </dl>
+                  <Link href={course.interestHref} className="d-link">{course.updateLabel}</Link>
                 </article>
               )
             })}
@@ -102,44 +75,30 @@ export default function CoursesPage() {
         </div>
       </section>
 
-      <section id="course-interest" className="scroll-mt-24 py-16 md:py-24">
-        <div className="container mx-auto grid gap-10 px-4 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <section className="d-day d-sage i-band" id="course-interest">
+        <div className="d-wrap i-form">
           <div>
-            <p className="csg-label text-ruby-700">Shared interest list</p>
-            <h2 className="mt-4 font-serif text-4xl font-semibold leading-tight text-slate-950 md:text-5xl">
-              Get course updates.
-            </h2>
-            <p className="mt-5 max-w-lg leading-7 text-slate-600">
-              Choose the courses you&apos;re interested in — Python Fundamentals, AI for Everyone, or Advanced AI. We&apos;ll email you dates and enrollment updates for your selections.
-            </p>
+            <h2>Get course updates</h2>
+            <p>Pick any that interest you. We’ll email you dates and enrollment updates for those courses.</p>
+            <p>Enrollment isn’t open yet, and joining the list doesn’t hold a seat.</p>
           </div>
-          <div className="border-t-4 border-ruby-700 bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.08)] sm:p-8">
+          <div className="i-card">
             <UnifiedInquiryForm defaultMode="course" readQueryCourse showHeading={false} showModePicker={false} />
           </div>
         </div>
       </section>
 
-      <section className="csg-dark-band border-t border-white/10 py-16 md:py-24">
-        <div className="container mx-auto grid gap-10 px-4 sm:px-8 lg:grid-cols-2 lg:gap-16">
+      <section className="d-day i-band i-else">
+        <div className="d-wrap i-two">
           <div>
-            <Users className="h-7 w-7 text-ruby-300" aria-hidden="true" />
-            <h2 className="mt-5 font-serif text-3xl font-semibold text-white md:text-4xl">For Teams &amp; Schools</h2>
-            <p className="mt-4 leading-7 text-slate-300">
-              Planning training for your school, company, or community group? Ask about a live AI or coding workshop tailored to your team.
-            </p>
-            <Link href="/for-teams" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-ruby-200 underline underline-offset-4 hover:text-white">
-              Ask about a group workshop <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <h2>For a school or a team</h2>
+            <p>We teach live AI and coding workshops for schools, workplaces and community groups.</p>
+            <Link href="/for-teams" className="d-link">See workshops</Link>
           </div>
           <div>
-            <GraduationCap className="h-7 w-7 text-ruby-300" aria-hidden="true" />
-            <h2 className="mt-5 font-serif text-3xl font-semibold text-white md:text-4xl">Bootcamp archive</h2>
-            <p className="mt-4 leading-7 text-slate-300">
-              The March 2026 bootcamp is closed. See what the cohort covered or ask to hear about a future one.
-            </p>
-            <Link href="/programs" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-ruby-200 underline underline-offset-4 hover:text-white">
-              See the bootcamp archive <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <h2>Looking for the bootcamp?</h2>
+            <p>The March 2026 bootcamp is closed. You can see what it covered, or ask to hear about a future one.</p>
+            <Link href="/programs" className="d-link">Open the bootcamp archive</Link>
           </div>
         </div>
       </section>

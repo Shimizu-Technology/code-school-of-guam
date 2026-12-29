@@ -31,8 +31,7 @@ module.exports = {
         to match your Google Font (e.g., 'Inter'). 
       */
       fontFamily: {
-        sans: ["Manrope", "sans-serif"],
-        serif: ["Newsreader", "serif"],
+        sans: ["var(--d-sans)", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -68,18 +67,19 @@ module.exports = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        /* The chat assistant and the flappy-bird demo are written with "ruby". It is the site's green now. */
         ruby: {
-          50: "#fef2f2",
-          100: "#fee2e2",
-          200: "#fecaca",
-          300: "#fca5a5",
-          400: "#f87171",
-          500: "#af3436", // Ruby on Rails red
-          600: "#a12b2e", // Darker Ruby red
-          700: "#9c292b",
-          800: "#7c1b20",
-          900: "#65161a",
-          950: "#400c10",
+          50: "#f4f6ef",
+          100: "#e4ead9",
+          200: "#cfdabb",
+          300: "#b3c29a",
+          400: "#8fa173",
+          500: "#5c6e45",
+          600: "#4d5d39",
+          700: "#424f31",
+          800: "#333e26",
+          900: "#262f1c",
+          950: "#151b10",
         },
       },
       /* 
@@ -90,20 +90,6 @@ module.exports = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
-      },
-      keyframes: {
-        "accordion-down": {
-          from: { height: 0 },
-          to: { height: "var(--radix-accordion-content-height)" },
-        },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: 0 },
-        },
-      },
-      animation: {
-        "accordion-down": "accordion-down 0.2s cubic-bezier(0.23, 1, 0.32, 1)",
-        "accordion-up": "accordion-up 0.2s cubic-bezier(0.23, 1, 0.32, 1)",
       },
     },
   },
