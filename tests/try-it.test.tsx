@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { NoticeTry } from '../components/courses/notice-try'
@@ -5,28 +6,21 @@ import { QuotesTry } from '../components/courses/quotes-try'
 import { ReportTry } from '../components/courses/report-try'
 import { Courses } from '../components/home/courses'
 import { Fix } from '../components/home/fix'
+import { Lesson } from '../components/home/lesson'
 import { COURSE_LAUNCH } from '../lib/course-launch'
 import { parseOpening } from '../lib/facts'
 import { buildHafaCodePythonLink, buildHafaCodePythonUrl, MAX_ENCODED_URL_LENGTH } from '../lib/hafa-code-link'
+import { MockWorker } from './mock-worker'
 
-class MockWorker {
-  static all: MockWorker[] = []
-  sent: { id: number; code: string; use: string[] }[] = []
-  gone = false
-  onmessage: ((event: { data: unknown }) => void) | null = null
-  onerror: (() => void) | null = null
-  constructor(public url: string) { MockWorker.all.push(this) }
-  postMessage(message: { id: number; code: string; use: string[] }) { this.sent.push(message) }
-  terminate() { this.gone = true }
-  answer(text: string, id = this.sent.at(-1)!.id) { act(() => this.onmessage!({ data: { id, ok: true, loaded: true, text } })) }
-}
 beforeEach(() => {
   MockWorker.all = []
   vi.stubGlobal('Worker', MockWorker)
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })))
+  vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+  vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
   Element.prototype.scrollIntoView = vi.fn()
 })
-afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
 
 test('Hafa Code links carry the program, and fall back to a plain link when it is too long', () => {
   const url = buildHafaCodePythonUrl('print("Håfa Adai!")\n', { title: 'Greeting', filename: 'main.py', starterKey: 'csg-site-greeting' })
@@ -48,7 +42,6 @@ test('the report loads no Python until someone uses it, runs the numbers typed, 
   const { container } = render(<ReportTry />)
   expect(MockWorker.all).toHaveLength(0)
   const paper = container.querySelector<HTMLElement>('.t-paper')!
-  expect(paper.hasAttribute('data-ph-mask')).toBe(true)
 
   const transport = screen.getByLabelText('Transport, in dollars') as HTMLInputElement
   fireEvent.focus(transport)
@@ -91,6 +84,52 @@ test('if Python never loads, the page says so and Run tries again', () => {
   expect(MockWorker.all).toHaveLength(2)
 })
 
+test('loading and running are timed apart, and each ends in plain words and a Run that works', () => {
+  vi.useFakeTimers()
+  const { container } = render(<ReportTry />)
+  const press = () => fireEvent.submit(container.querySelector('form')!)
+  const pass = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
+  const says = () => screen.getByRole('status').textContent
+  press()
+  pass(10_000)
+  expect(says()).toBe('Still loading Python. Only the first run waits.')
+  // Pressing again while it loads neither starts over nor hides that it is slow.
+  press()
+  expect(MockWorker.all).toHaveLength(1)
+  expect(says()).toBe('Still loading Python. Only the first run waits.')
+  pass(79_999)
+  expect(MockWorker.all[0].gone).toBe(false)
+  pass(1)
+  expect(MockWorker.all[0].gone).toBe(true)
+  expect(says()).toBe('Python took too long to load. Check your connection, then press Run again.')
+
+  press()
+  // Loading for 80 seconds is allowed. Running for more than 5 is not.
+  pass(80_000)
+  MockWorker.all[1].begin()
+  pass(4999)
+  expect(MockWorker.all[1].gone).toBe(false)
+  pass(1)
+  expect(MockWorker.all[1].gone).toBe(true)
+  expect(says()).toBe('Python didn’t finish in 5 seconds, so we stopped it. Press Run again.')
+
+  press()
+  MockWorker.all[2].answer('Food: $61\nLeft: $2\n')
+  expect(container.querySelector('.t-big')!.textContent).toBe('Left: $2')
+  // The clock stops with the program.
+  pass(200_000)
+  expect(MockWorker.all[2].gone).toBe(false)
+  expect(says()).toContain('ran lines 16 and 17')
+})
+
+test('the worker says when loading is over, before it runs the program', () => {
+  const worker = readFileSync('public/python/worker.js', 'utf8')
+  const [started, ran] = [worker.indexOf('postMessage({ id, started: true })'), worker.indexOf('mp.runPython(code)')]
+  expect(worker.indexOf('await put(mp, name)')).toBeLessThan(started)
+  expect(started).toBeGreaterThan(0)
+  expect(started).toBeLessThan(ran)
+})
+
 test('the notice and the quotes each have one wrong line, and say so only when it is found', () => {
   const notice = render(<NoticeTry />)
   const lines = within(notice.container).getAllByRole('button')
@@ -127,6 +166,37 @@ test('the bug on Home shows the old answers as old until the new sign has run', 
   MockWorker.all[0].answer('fits\nfits\ntoo much\n')
   expect(container.querySelectorAll('[data-ok="true"]')).toHaveLength(3)
   expect(container.querySelector('.d-say')!.textContent).toMatch(/^You fixed it\./)
+})
+
+test('two quick runs: each answer is read with the sign that made it', () => {
+  const { container } = render(<Fix />)
+  const press = (sign: string) => { fireEvent.click(screen.getByLabelText(sign)); fireEvent.submit(container.querySelector('form')!) }
+  const says = () => container.querySelector('.d-say')!.textContent
+  const old = () => container.querySelector('.d-check')!.hasAttribute('data-old')
+  press('less than or equal to')
+  press('more than')
+  const [python] = MockWorker.all
+  expect(python.sent).toHaveLength(1)
+  python.answer('fits\nfits\ntoo much\n')
+  // This is the answer for <=, and > is on the page now, so it is old, and nobody is told that > fixed it.
+  expect(old()).toBe(true)
+  expect(says()).not.toMatch(/You fixed it|backwards/)
+  expect(python.sent[1].code).toContain('if spent > budget:')
+  python.answer('too much\ntoo much\nfits\n')
+  expect(old()).toBe(false)
+  expect(says()).toMatch(/^Now it’s backwards\./)
+})
+
+test('replays never show what was typed: the programs, their answers and their labels are masked', async () => {
+  const { maskReplayAttribute } = await import('../app/providers')
+  const { container } = render(<div id="content"><ReportTry /><Fix /><Lesson day={null}><h1>Learn</h1></Lesson></div>)
+  for (const part of ['.t-report', '.t-say', '.t-paper', '.d-fix', '.d-say', '.d-check', '.d-clock', '.d-prog', '.d-go p', '.d-yours', '.d-turn', '.d-slide'])
+    expect(container.querySelector(part)!.closest('[data-ph-mask]'), part).not.toBeNull()
+  const slider = container.querySelector('.d-slide')!
+  expect(maskReplayAttribute('aria-valuetext', slider.getAttribute('aria-valuetext')!, slider)).toMatch(/^[* ]+$/)
+  expect(maskReplayAttribute('aria-label', container.querySelector('canvas')!.getAttribute('aria-label')!, container.querySelector('canvas')!)).toMatch(/^[* ]+$/)
+  expect(maskReplayAttribute('class', 'd-slide', slider)).toBe('d-slide')
+  expect(maskReplayAttribute('aria-label', 'Learn', container.querySelector('h1')!)).toBe('Learn')
 })
 
 test('the course dates and prices on Home come from course-launch.ts, and stay "planned"', () => {

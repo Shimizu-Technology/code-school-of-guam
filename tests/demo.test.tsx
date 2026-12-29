@@ -9,10 +9,15 @@ const from = (frame: HTMLIFrameElement, origin: string, info: object, event = "i
 
 test("the still picture stays until the video is really moving", () => {
   vi.useFakeTimers()
+  render(<button>Close the video</button>)
+  const button = screen.getByRole("button")
+  button.focus()
   render(<Demo video="abc" start={3627} title="Shared Shores GU, presented by its builder" />)
   const frame = screen.getByTitle<HTMLIFrameElement>(/Shared Shores/), box = frame.parentElement!
   const youtube = "https://www.youtube-nocookie.com"
-  expect(document.activeElement).toBe(frame)
+  // Focus never goes to something nobody can see yet, by itself or with Tab.
+  expect(document.activeElement).toBe(button)
+  expect(frame.tabIndex).toBe(-1)
   expect(screen.getByRole("status").textContent).toBe("Starting the video…")
   from(frame, youtube, { playerState: 3, currentTime: 3627 })
   from(frame, "https://example.com", { playerState: 1, currentTime: 3700 })
@@ -23,6 +28,16 @@ test("the still picture stays until the video is really moving", () => {
   from(frame, youtube, { currentTime: 3627.2 })
   expect(box.hasAttribute("data-wait")).toBe(false)
   expect(screen.queryByRole("status")).toBeNull()
+  expect(document.activeElement).toBe(frame)
+})
+
+test("someone who has moved on isn't pulled back when the video starts", () => {
+  render(<><button>Close the video</button><a href="/faq">Questions</a></>)
+  screen.getByRole("button").focus()
+  render(<Demo video="abc" start={0} title="Cohort 2" />)
+  screen.getByRole("link").focus()
+  from(screen.getByTitle<HTMLIFrameElement>("Cohort 2"), "https://www.youtube-nocookie.com", { currentTime: 1 })
+  expect(document.activeElement).toBe(screen.getByRole("link"))
 })
 
 test("when YouTube refuses to play, its own message shows", () => {

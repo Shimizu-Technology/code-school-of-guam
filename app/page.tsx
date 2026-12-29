@@ -25,17 +25,20 @@ export const metadata: Metadata = {
 /** The window's height, read once before the first paint. The hero is sized from this, never from svh or vh:
  * Chrome on iPhone changes those each time its bars hide, and the page would jump. lesson.tsx reads it again only when the width changes. */
 const READ_HEIGHT = 'document.currentScript.parentElement.style.setProperty("--win",innerHeight+"px")'
+/** Links to the old Home's sections. Most land on the section here that has the same thing. These two moved to a page of their own. */
+const MOVED = '(function(){var to={"#path":"/faq#learning-and-support","#home-faq":"/faq"};function go(){if(location.pathname==="/"&&to[location.hash])location.replace(to[location.hash])}go();addEventListener("hashchange",go)})()'
 const REPORT_URL = buildHafaCodePythonUrl(REPORT_LINES.join("\n"), { title: "Expense report", filename: REPORT_FILE, starterKey: "csg-site-expense-report" })
 
 export default function HomePage() {
   return (
       <div id="content" suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: READ_HEIGHT }} />
+        <script dangerouslySetInnerHTML={{ __html: MOVED }} />
         <Lesson day={skyIsOpeningNight ? `${pythonOpens.month} ${pythonOpens.day}, ${pythonOpens.year}` : null}>
           <h1>Where Guam learns to&nbsp;code.</h1>
         </Lesson>
 
-        <section className="d-day">
+        <section className="d-day" id="teaching">
           <div className="d-wrap d-class">
             <Image src="/images/class.webp" alt="Two students side by side at their laptops, one with a code editor open" width={1600} height={997} sizes="(min-width: 960px) 640px, 100vw" />
             <div>
@@ -72,7 +75,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="d-day d-sage d-work">
+        <section className="d-day d-sage d-work" id="work">
           <div className="d-wrap">
             <div className="d-head">
               <p className="d-note"># student work</p>
@@ -84,7 +87,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="d-day d-teams">
+        <section className="d-day d-teams" id="partners">
           <div className="d-wrap">
             <Image src="/images/uog.webp" alt="University of Guam staff at one of the July 2025 AI workshops" width={1280} height={397} quality={90} sizes="(min-width: 960px) 760px, 100vw" className="d-wide-shot" />
             <Image src="/images/uog-phone.webp" alt="University of Guam staff at one of the July 2025 AI workshops" width={900} height={480} quality={90} sizes="100vw" className="d-phone-shot" />

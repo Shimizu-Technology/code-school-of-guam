@@ -31,7 +31,8 @@ export function Courses() {
           )
         })}
       </div>
-      <div className="d-wrap c-join">
+      {/* #start is where the old Home asked people to join */}
+      <div className="d-wrap c-join" id="start">
         <p>Join the list for updates; it doesn’t hold a seat.</p>
         <Link href={COURSE_INTEREST_HREF} className="d-btn">Join the course list</Link>
       </div>

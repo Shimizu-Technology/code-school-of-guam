@@ -53,8 +53,10 @@ export const COURSES = [
   // the approved promise is "one task you can hand to AI safely"
   { id: "advanced", name: advanced.title, line: "Already use AI at work? Leave with one task you can hand to it safely.", when: `${planned(advancedOpens)}\u00a0· Price coming`, href: advanced.href, see: "See how it works" },
 ] as const
-/** Shortened from advanced.requirements. The link goes to "What you need" on the course page, which has all of it. */
-export const ADVANCED_NEEDS = { say: "Needs a Windows laptop or an M1 or newer Mac.", check: "Check yours", href: `${advanced.href}#labs` }
+/** Shortened from advanced.requirements, and the only place it is. tests/facts.test.tsx fails if the full requirement changes and this doesn't. */
+export const ADVANCED_COMPUTER = "a Windows laptop or an M1 or newer Mac"
+/** The link goes to "What you need" on the course page, which has all of it. */
+export const ADVANCED_NEEDS = { say: `Needs ${ADVANCED_COMPUTER}.`, big: `A${ADVANCED_COMPUTER.slice(1)}`, check: "Check yours", href: `${advanced.href}#labs` }
 
 export const PHONE = "(671) 483-0219"
 export const PHONE_HREF = "tel:+16714830219"

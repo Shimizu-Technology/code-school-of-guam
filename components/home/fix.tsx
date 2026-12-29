@@ -1,7 +1,7 @@
 "use client"
 
-import { useCallback, useRef, useState } from "react"
-import { useMicroPython, type Answer } from "@/components/site/use-micropython"
+import { useCallback, useState } from "react"
+import { PYTHON_SAYS, useMicroPython, type Answer } from "@/components/site/use-micropython"
 import { Editor, Line, Py, RunButton } from "./editor"
 
 const NONE = [] as const
@@ -27,23 +27,22 @@ const WHY: Record<Sign, string> = {
 export function Fix() {
   const [sign, setSign] = useState<Sign>("<")
   const [ran, setRan] = useState<{ sign: Sign; said: string[]; by: "saved" | "you" }>({ sign: "<", said: ["fits", "too much", "too much"], by: "saved" })
-  const asked = useRef<Sign>("<")
+  // The sign comes from the program that ran, not from the last one asked for: Run can be pressed again before the first answer is in.
   const answer = useCallback((a: Answer) => {
-    if (a.ok) setRan({ sign: asked.current, said: a.text.trim().split("\n"), by: "you" })
+    setRan({ sign: SIGNS.find((s) => program(s) === a.code)!, said: a.text.trim().split("\n"), by: "you" })
   }, [])
-  const { status, run, start } = useMicroPython(NONE, answer)
+  const { status, waiting, run, start } = useMicroPython(NONE, answer)
   const right = ran.said.every((s, i) => s === TRIES[i][1])
-  const say = status === "failed" ? "Python didn’t load. Check your connection, then press Run again."
-    : status === "loading" ? "Starting Python. Only the first run waits."
-    : sign !== ran.sign ? "You changed line 3. These answers are from the old sign. Press Run."
+  const say = PYTHON_SAYS[status]
+    ?? (sign !== ran.sign ? "You changed line 3. These answers are from the old sign. Press Run."
     : ran.by === "saved" ? "Someone spent exactly $120. That should fit, but Python says it’s too much. Pick a new sign for line 3."
-    : WHY[ran.sign]
+    : WHY[ran.sign])
   return (
-    <form className="d-fix" onSubmit={(e) => { e.preventDefault(); asked.current = sign; run(program(sign)) }}>
+    <form className="d-fix" data-ph-mask="" onSubmit={(e) => { e.preventDefault(); run(program(sign)) }}>
       <Editor
         file="budget.py"
         label="A program with one bug"
-        run={<RunButton busy={status === "loading"} />}
+        run={<RunButton busy={waiting} />}
         bar={
           <div className="d-bar-run">
             <fieldset className="d-signs" onPointerDown={start}>

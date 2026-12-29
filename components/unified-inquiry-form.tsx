@@ -97,21 +97,7 @@ function normalizeCourseParam(raw: string | null): CourseKey | null {
   return null
 }
 
-const coursesFromKey = (key: string) => key.split("|").filter(Boolean) as CourseKey[]
-
-/** The optional answers. They live here, not in the fields, so switching topics and back keeps what was typed. */
-const NO_DETAILS = {
-  ai_audience: "",
-  preferred_timing: "",
-  experience_level: "",
-  phone: "",
-  primary_goal: "",
-  organization: "",
-  partnership_type: "Workplace AI session",
-  goal: "",
-}
-
-type EarlyAnswers = { name: string; email: string; audienceRole: string; courses: CourseKey[]; details: Partial<typeof NO_DETAILS> }
+type EarlyAnswers = { name: string; email: string; audienceRole: string; courses: CourseKey[] }
 
 // On a slow connection, people can start the form before React takes over, and
 // React would clear those answers. Read them first. Consent isn't kept: the
@@ -126,12 +112,6 @@ function readEarlyAnswers(formName: string): EarlyAnswers | null {
     email: input('input[name="email"]')?.value ?? "",
     audienceRole: input('input[name="audience_role"]:checked')?.value ?? "",
     courses: COURSE_OPTIONS.filter((course) => input(`input[type="checkbox"][value="${course}"]`)?.checked),
-    details: Object.fromEntries(
-      Object.keys(NO_DETAILS).flatMap((field) => {
-        const answer = form.querySelector<HTMLInputElement>(`[name="${field}"]:not([type="hidden"])`)?.value
-        return answer ? [[field, answer]] : []
-      }),
-    ),
   }
 }
 
@@ -161,15 +141,13 @@ export function UnifiedInquiryForm({
   readQueryCourse?: boolean
   showModePicker?: boolean
 }) {
-  // Nobody's choice is made for them: without a course in the link, none is ticked.
-  const initialCourses = [...(defaultCourses ?? [])]
+  const initialCourses = defaultCourses?.length ? [...defaultCourses] : ["Python Fundamentals" as CourseKey]
   const initialCoursesKey = initialCourses.join("|")
   const [mode, setMode] = useState<InquiryMode>(defaultMode)
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [audienceRole, setAudienceRole] = useState<string>("")
   const [selectedCourses, setSelectedCourses] = useState<CourseKey[]>(initialCourses)
-  const [details, setDetails] = useState(NO_DETAILS)
   const [courseError, setCourseError] = useState("")
   const [consent, setConsent] = useState(false)
   const [submitState, setSubmitState] = useState<SubmitState>("idle")
@@ -202,7 +180,7 @@ export function UnifiedInquiryForm({
       if (course) setMode("course")
       if (keepCourses) return
       setConsent(false)
-      setSelectedCourses(course ? [course] : coursesFromKey(initialCoursesKey))
+      setSelectedCourses(course ? [course] : initialCoursesKey.split("|") as CourseKey[])
     },
     [initialCoursesKey],
   )
@@ -212,7 +190,6 @@ export function UnifiedInquiryForm({
     if (earlyAnswers.name) setName(earlyAnswers.name)
     if (earlyAnswers.email) setEmail(earlyAnswers.email)
     if (earlyAnswers.audienceRole) setAudienceRole(earlyAnswers.audienceRole)
-    setDetails((all) => ({ ...all, ...earlyAnswers.details }))
     if (changedCoursesEarly) setSelectedCourses(earlyAnswers.courses)
   }, [earlyAnswers, changedCoursesEarly])
 
@@ -232,12 +209,6 @@ export function UnifiedInquiryForm({
   const config = MODE_CONFIG[mode]
   const isSubmitting = submitState === "submitting"
   const aiSelected = selectedCourses.includes("AI for Everyone")
-
-  const detail = (field: keyof typeof NO_DETAILS) => ({
-    name: field,
-    value: details[field],
-    onChange: (event: { target: { value: string } }) => setDetails((all) => ({ ...all, [field]: event.target.value })),
-  })
 
   function toggleCourse(course: CourseKey) {
     setCourseError("")
@@ -285,8 +256,7 @@ export function UnifiedInquiryForm({
       setName("")
       setEmail("")
       setAudienceRole("")
-      setDetails(NO_DETAILS)
-      setSelectedCourses(queryCourseRef.current ? [queryCourseRef.current] : coursesFromKey(initialCoursesKey))
+      setSelectedCourses(queryCourseRef.current ? [queryCourseRef.current] : initialCoursesKey.split("|") as CourseKey[])
       setCourseError("")
       setConsent(false)
       setSubmittedMode(targetMode)
@@ -468,7 +438,7 @@ export function UnifiedInquiryForm({
             {aiSelected ? (
               <label className="block text-base font-medium text-slate-900">
                 Which AI for Everyone option interests you? <span className="font-normal text-slate-600">Optional</span>
-                <select {...detail("ai_audience")} className={selectClass}>
+                <select name="ai_audience" defaultValue="" className={selectClass}>
                   <option value="">Select an option</option>
                   {AI_AUDIENCES.map((item) => (
                     <option key={item} value={item}>
@@ -529,7 +499,7 @@ export function UnifiedInquiryForm({
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block text-base font-medium text-slate-900">
                 Usual meeting times <span className="font-normal text-slate-600">Optional</span>
-                <select {...detail("preferred_timing")} className={selectClass}>
+                <select name="preferred_timing" defaultValue="" className={selectClass}>
                   <option value="">Select a preference</option>
                   <option value="Weekday daytime">Weekday daytime</option>
                   <option value="Weekday evenings">Weekday evenings</option>
@@ -539,7 +509,7 @@ export function UnifiedInquiryForm({
               </label>
               <label className="block text-base font-medium text-slate-900">
                 Coding experience <span className="font-normal text-slate-600">Optional</span>
-                <select {...detail("experience_level")} className={selectClass}>
+                <select name="experience_level" defaultValue="" className={selectClass}>
                   <option value="">Select your experience</option>
                   <option value="Complete beginner">Complete beginner</option>
                   <option value="Some self-study">Some self-study</option>
@@ -550,12 +520,12 @@ export function UnifiedInquiryForm({
             </div>
             <label className="block text-base font-medium text-slate-900">
               Phone <span className="font-normal text-slate-600">Optional</span>
-              <input type="tel" {...detail("phone")} autoComplete="tel" className={inputClass} />
+              <input type="tel" name="phone" autoComplete="tel" className={inputClass} />
             </label>
             <label className="block text-base font-medium text-slate-900">
               What would you like to accomplish? <span className="font-normal text-slate-600">Optional</span>
               <textarea
-                {...detail("primary_goal")}
+                name="primary_goal"
                 rows={3}
                 className={`${inputClass} resize-y`}
                 placeholder="For example: change careers, build a product, or request a future cohort."
@@ -569,11 +539,11 @@ export function UnifiedInquiryForm({
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block text-base font-medium text-slate-900">
                 Organization or school <span className="font-normal text-slate-600">Optional</span>
-                <input {...detail("organization")} autoComplete="organization" className={inputClass} placeholder="School, business, or agency name" />
+                <input name="organization" autoComplete="organization" className={inputClass} placeholder="School, business, or agency name" />
               </label>
               <label className="block text-base font-medium text-slate-900">
                 Workshop format <span className="font-normal text-slate-600">Optional</span>
-                <select {...detail("partnership_type")} className={selectClass}>
+                <select name="partnership_type" defaultValue="Workplace AI session" className={selectClass}>
                   <option value="Workplace AI session">Workplace AI session</option>
                   <option value="AI for Teachers PD">AI for Teachers PD</option>
                   <option value="Parent & guardian night">Parent &amp; guardian night</option>
@@ -584,7 +554,7 @@ export function UnifiedInquiryForm({
             <label className="block text-base font-medium text-slate-900">
               Tell us what your team needs <span className="font-normal text-slate-600">Optional</span>
               <textarea
-                {...detail("goal")}
+                name="goal"
                 rows={3}
                 className={`${inputClass} resize-y`}
                 placeholder="Share your approximate group size, goals, and rough timeline."

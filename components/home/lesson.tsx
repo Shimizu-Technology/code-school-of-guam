@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useMicroPython, type Answer } from "@/components/site/use-micropython"
+import { useMicroPython, type Answer, type PythonStatus } from "@/components/site/use-micropython"
 import { Py, RunButton } from "./editor"
 
 const USE = ["guam.py", "stars.txt"] as const
@@ -41,6 +41,15 @@ const CLEAR_MS = 420
 /** how long the `hours` line stays lit before the stars start to turn */
 const BEAT_MS = 380
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
+
+/** When Python needs another press of Run. Two short lines, because the reply has room for two on a phone. */
+const TROUBLE: Partial<Record<PythonStatus, string[]>> = {
+  slow: ["Still loading Python,", "the first time only."],
+  failed: ["Python didn’t load.", "Press Run again."],
+  late: ["Python took too long to", "load. Press Run again."],
+  stopped: ["Stopped after 5 seconds.", "Press Run again."],
+  broke: ["Python stopped early.", "Press Run again."],
+}
 
 /** 2.5 → "10:30 p.m." The program starts at 8 p.m. */
 const clock = (hours: number) => {
@@ -280,6 +289,9 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
   const form = useRef<HTMLFormElement>(null)
   const sky = useRef<ReturnType<typeof painter> | null>(null)
   const shown = useRef<Float32Array | null>(null)
+  /** Whether the star picture is up. Python can finish before it is, and then the reply must not claim a sky nobody sees. */
+  const [picture, setPicture] = useState<"coming" | "up" | "missing">("coming")
+  const fetchPicture = useRef(() => {})
   const still = useRef(false)
   const how = useRef<Drawn["how"]>("saved")
   const entered = useRef(false)
@@ -316,21 +328,30 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
     const heed = () => { still.current = calm.matches; if (calm.matches) finish.current?.() }
     still.current = calm.matches
     calm.addEventListener("change", heed)
+    const get = (file: string) => fetch(`/python/${file}`).then((r) => { if (!r.ok) throw new Error(`${file}: ${r.status}`); return r })
+    let asking = false
     // first.bin is this same program's answer for hours = 3, saved so the page needn't load Python to open.
-    Promise.all([
-      fetch("/python/stars.txt").then((r) => r.text()),
-      fetch("/python/first.bin").then((r) => r.arrayBuffer()),
-    ]).then(([list, first]) => {
-      if (gone || !canvas.current) return
-      const steps = list.trim().split("\n").map((l) => STEPS.findIndex(([m]) => Number(l.split(" ")[2]) < m))
-      sky.current = painter(canvas.current, steps, new Float32Array(first), () => around(canvas.current!))
-      sky.current.plan(1)
-      canvas.current.dataset.on = ""
-      watch = new ResizeObserver(() => sky.current?.resize())
-      watch.observe(canvas.current)
-    }).catch(() => {})
+    // If either file doesn't come, the next Run asks again.
+    fetchPicture.current = () => {
+      if (asking || sky.current) return
+      asking = true
+      setPicture("coming")
+      Promise.all([get("stars.txt").then((r) => r.text()), get("first.bin").then((r) => r.arrayBuffer())]).then(([list, first]) => {
+        if (gone || !canvas.current) return
+        const steps = list.trim().split("\n").map((l) => STEPS.findIndex(([m]) => Number(l.split(" ")[2]) < m))
+        sky.current = painter(canvas.current, steps, new Float32Array(first), () => around(canvas.current!))
+        // Python may have answered already. Its sky is the one to show, not the one the page opens with.
+        if (shown.current) sky.current.show(shown.current)
+        else sky.current.plan(1)
+        setPicture("up")
+        canvas.current.dataset.on = ""
+        watch = new ResizeObserver(() => sky.current?.resize())
+        watch.observe(canvas.current)
+      }).catch(() => { if (!gone) setPicture("missing") }).finally(() => { asking = false })
+    }
+    fetchPicture.current()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a counter, not a node
-    return () => { gone = true; turn.current++; calm.removeEventListener("change", heed); watch?.disconnect(); sky.current?.stop() }
+    return () => { gone = true; turn.current++; calm.removeEventListener("change", heed); watch?.disconnect(); sky.current?.stop(); sky.current = null }
   }, [])
 
   // page.tsx read the window's height before the first paint. Read it again when the width changes. A height-only
@@ -360,7 +381,7 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
 
   /** Python has answered. Walk through its lines, and let the loop turn the sky. */
   const answer = useCallback(async (a: Answer) => {
-    if (!a.ok || !a.trails || (how.current === "run" && a.code !== wanted.current)) return
+    if (!a.trails || (how.current === "run" && a.code !== wanted.current)) return
     const trails = new Float32Array(a.trails)
     const drawn: Drawn = { hours: Number(a.code.match(/hours = ([\d.]+)/)![1]), color: (a.code.match(/"(\w+)"/)?.[1] ?? "") as Color, how: how.current }
     const id = ++turn.current
@@ -386,23 +407,24 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
       sky.current?.show(trails)
       tell(drawn.hours)
       await wait(900)
-      if (id === turn.current) end()
-      return
+      if (id !== turn.current) return
+      sky.current?.show(trails) // the picture may have come in while we waited
+      return end()
     }
     // about two seconds; a longer night takes a little longer
     sky.current.sweep(trails, { ms: drawn.hours ? 1300 + drawn.hours * 150 : 500, tick: (part) => tell(drawn.hours * part), done: end })
   }, [])
-  const { status, run, start } = useMicroPython(USE, answer)
+  const { status, waiting: loading, run, start } = useMicroPython(USE, answer)
 
-  // Python never arrived, so put back the sky that was there.
+  // Python never arrived, or never finished, so put back the sky that was there.
   useEffect(() => {
-    if (status !== "failed") return
+    if (status === "slow" || !TROUBLE[status]) return
     turn.current++
     if (shown.current) sky.current?.show(shown.current, still.current ? 0 : 400)
     else { sky.current?.stretch(0); sky.current?.plan(hours / 3) }
     setLine(0)
     tell(shown.current ? last.hours : 0)
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- only when loading fails
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only when Python fails
   }, [status])
 
   /** On a phone, the code and the reply have to be on screen while they happen. Comes back up only if they aren't. */
@@ -415,6 +437,7 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
   }
   /** Clear the sky, run the whole program, and let its answer sweep back in. */
   const go = (value: number, paint: Color) => {
+    fetchPicture.current()
     how.current = "run"
     wanted.current = program(value, paint)
     turn.current++
@@ -456,6 +479,7 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
   const onQuarter = Number.isInteger(hours * 4)
   const drag = (at: number) => {
     const value = onQuarter ? at : (at > hours ? Math.ceil(at * 4) : Math.floor(at * 4)) / 4
+    fetchPicture.current()
     how.current = "drag"
     turn.current++
     finish.current = null
@@ -478,16 +502,18 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
       if (under > 0) window.scrollBy({ top: -under, behavior: "instant" })
     })
   }
-  const waiting = status === "loading" && line > 0
+  const waiting = loading && line > 0
   /** One or two short sentences. On a phone each takes its own line. */
   // Change the number and the sky pencils it in, before Python draws it.
-  useEffect(() => { if (!line && how.current !== "drag") sky.current?.plan(changed || !ran ? hours / 3 : 0) }, [changed, ran, hours, line])
-  const reply = status === "failed" ? ["Python didn’t load.", "Press Run again."]
-    : waiting ? ["Starting Python", "for the first time."]
+  useEffect(() => { if (!line && how.current !== "drag") sky.current?.plan(changed || !ran ? hours / 3 : 0) }, [changed, ran, hours, line, picture])
+  const reply = TROUBLE[status]
+    ?? (waiting ? ["Starting Python", "for the first time."]
     : line ? ["Python is turning", "1,147 stars."]
     : note ? [note]
     : !ran || changed ? ["Press Run to turn", `the sky ${plural(hours)}.`]
-    : [last.how === "drag" ? "Python ran again." : "You ran Python.", `The sky turned ${plural(hours)}.`]
+    : picture === "missing" ? ["The sky didn’t load.", "Press Run again."]
+    : picture === "coming" ? ["Python ran. The sky", "is still loading."]
+    : [last.how === "drag" ? "Python ran again." : "You ran Python.", `The sky turned ${plural(hours)}.`])
   const lit = (n: number) => (line === n ? "" : undefined)
   const word = color || last.color
   const turned = Number((hours * 15).toFixed(2))
@@ -495,9 +521,9 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
   return (
     <section className="d-night d-hero">
       <div className="d-bench">
-        <div className="d-sky">
+        <div className="d-sky" data-ph-mask="">
           <div className="d-dome">
-            <canvas ref={canvas} role="img" aria-label={ran ? `Star trails over the sea, looking north from Guam. ${plural(last.hours)} of stars turning around Polaris.` : "Stars over the sea at 8 p.m., looking north from Guam."} />
+            <canvas ref={canvas} role="img" aria-label={picture === "missing" ? "The picture of the stars didn’t load." : ran ? `Star trails over the sea, looking north from Guam. ${plural(last.hours)} of stars turning around Polaris.` : "Stars over the sea at 8 p.m., looking north from Guam."} />
           </div>
           <p className="d-clock" aria-hidden="true">Guam, <span ref={time}>8:00 p.m.</span></p>
         </div>
@@ -506,7 +532,7 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
             {children}
             <p>Python and AI courses made on Guam.</p>
           </div>
-          <form className="d-lesson" ref={form} onFocus={comeBack} onSubmit={(e) => { e.preventDefault(); press() }}>
+          <form className="d-lesson" data-ph-mask="" ref={form} onFocus={comeBack} onSubmit={(e) => { e.preventDefault(); press() }}>
             <div className="d-prog" role="group" aria-label="A Python program, four lines" data-busy={line ? "" : undefined}>
               <p data-lit={lit(1)}><Py>{IMPORT}</Py></p>
               <p className="d-num" data-lit={lit(2)}><label>hours = <input
@@ -525,7 +551,7 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
             </div>
           </form>
         </div>
-        <div className="d-read" onFocus={clear}>
+        <div className="d-read" data-ph-mask="" onFocus={clear}>
           <h2>You can already read this.</h2>
           <p>Here’s what each part does.</p>
           <dl>

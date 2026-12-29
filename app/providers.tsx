@@ -125,8 +125,12 @@ export function sanitizePostHogEvent(event: CaptureResult | null): CaptureResult
   return { ...event, properties }
 }
 
-export function maskReplayAttribute(name: string, value: string): string {
+// maskTextSelector hides text only. Where a program can be changed, these attributes repeat what was typed.
+const TYPED_ATTRIBUTES = new Set(['aria-label', 'aria-valuetext', 'aria-valuenow', 'value'])
+
+export function maskReplayAttribute(name: string, value: string, element?: Element): string {
   if (name === 'href') return sanitizeAnalyticsUrl(value)
+  if (TYPED_ATTRIBUTES.has(name) && element?.closest?.('[data-ph-mask]')) return value.replace(/\S/g, '*')
   return value
 }
 

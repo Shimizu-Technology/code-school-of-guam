@@ -85,9 +85,6 @@ for (const [mode, formName, ariaLabel, expectedRequired] of unifiedModes) {
       // Deliberate audience choice: no radio preselected initially.
       expect(Array.from(form.querySelectorAll<HTMLInputElement>('input[name="audience_role"]')).some((r) => r.checked)).toBe(false)
       fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
-      // Nor is a course picked for them.
-      expect(form.querySelectorAll('fieldset input[type="checkbox"]:checked')).toHaveLength(0)
-      fireEvent.click(screen.getByLabelText('Python Fundamentals'))
     } else {
       fireEvent.change(form.querySelector('[name="name"]')!, { target: { value: 'Guam Learner' } })
     }
@@ -120,12 +117,11 @@ test('UnifiedInquiryForm supports AI for Everyone audience select, accessible co
   expect((screen.getByLabelText('Advanced AI') as HTMLInputElement).checked).toBe(true)
   expect((screen.getByLabelText('Python Fundamentals') as HTMLInputElement).checked).toBe(false)
 
-  // Removing ?course= resets back to nothing picked.
+  // Removing ?course= resets back to default course selection.
   mockSearch = ''
   rerender(<UnifiedInquiryForm defaultMode="course" readQueryCourse />)
-  for (const course of ['Python Fundamentals', 'AI for Everyone', 'Advanced AI']) {
-    expect((screen.getByLabelText(course) as HTMLInputElement).checked).toBe(false)
-  }
+  expect((screen.getByLabelText('Python Fundamentals') as HTMLInputElement).checked).toBe(true)
+  expect((screen.getByLabelText('Advanced AI') as HTMLInputElement).checked).toBe(false)
 
   // Selecting AI for Everyone reveals the audience select.
   fireEvent.click(screen.getByLabelText('AI for Everyone'))
@@ -134,7 +130,8 @@ test('UnifiedInquiryForm supports AI for Everyone audience select, accessible co
   expect(aiSelect).toBeTruthy()
   fireEvent.change(aiSelect, { target: { value: 'For teachers' } })
 
-  // Having no course checked blocks submit, links error with aria-describedby, and moves focus to the first checkbox.
+  // Unchecking all courses blocks submit, links error with aria-describedby, and moves focus to the first checkbox.
+  fireEvent.click(screen.getByLabelText('Python Fundamentals'))
   fireEvent.click(screen.getByLabelText('AI for Everyone'))
   fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
   fireEvent.change(form.querySelector('[name="email"]')!, { target: { value: 'maria@example.invalid' } })
@@ -184,15 +181,15 @@ test('UnifiedInquiryForm preserves typed Name and Email when switching chips, an
   expect(consentBox().checked).toBe(false)
 })
 
-test('optional answers survive a look at another topic', () => {
-  const { container } = render(<UnifiedInquiryForm defaultMode="partner" />)
-  const field = <T extends HTMLElement>(name: string) => container.querySelector<T & { value: string }>(`[name="${name}"]:not([type="hidden"])`)!
-  fireEvent.change(field('organization'), { target: { value: 'Sample School' } })
-  fireEvent.change(field('goal'), { target: { value: 'Twelve teachers in May' } })
-  fireEvent.click(screen.getByRole('button', { name: 'Full bootcamp' }))
-  fireEvent.click(screen.getByRole('button', { name: 'School or team workshop' }))
-  expect(field('organization').value).toBe('Sample School')
-  expect(field('goal').value).toBe('Twelve teachers in May')
+test('the audience picked for AI for Everyone is cleared when that course is unticked', () => {
+  const { container } = render(<UnifiedInquiryForm defaultMode="course" />)
+  const audience = () => container.querySelector<HTMLSelectElement>('select[name="ai_audience"]')!
+  fireEvent.click(screen.getByLabelText('AI for Everyone'))
+  fireEvent.change(audience(), { target: { value: 'For a senior center' } })
+  fireEvent.click(screen.getByLabelText('AI for Everyone'))
+  expect(container.querySelector<HTMLInputElement>('[name="ai_audience"]')!.value).toBe('')
+  fireEvent.click(screen.getByLabelText('AI for Everyone'))
+  expect(audience().value).toBe('')
 })
 
 test('UnifiedInquiryForm clears consent when a query-driven course link switches from another mode', () => {
@@ -213,7 +210,7 @@ test('UnifiedInquiryForm disables topic chips mid-submit and shows success for t
   let finish!: (response: { ok: boolean }) => void
   vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { finish = resolve })))
 
-  const { container } = render(<UnifiedInquiryForm defaultMode="course" defaultCourses={['Python Fundamentals']} />)
+  const { container } = render(<UnifiedInquiryForm defaultMode="course" />)
   const form = container.querySelector('form')!
   fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
   fireEvent.change(form.querySelector('[name="email"]')!, { target: { value: 'maria@example.invalid' } })

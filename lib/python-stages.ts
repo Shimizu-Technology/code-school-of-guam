@@ -1,5 +1,5 @@
-// A short sample of each step on the Python Fundamentals page. Every output below was
-// produced by running the code.
+// A short sample of each step on the Python Fundamentals page. Each one runs by itself, exactly as shown,
+// and tests/python.test.tsx checks that it prints what is under it.
 export const STAGES = [
   {
     title: "Make a program decide",
@@ -31,6 +31,10 @@ for item in costs:
     total = sum(costs.values())
     print("Total:", total)
     print("Left:", budget - total)
+
+costs = {"Food": 61,
+         "Transport": 48,
+         "Supplies": 9}
 
 report(costs, 120)
 report({}, 120)`,

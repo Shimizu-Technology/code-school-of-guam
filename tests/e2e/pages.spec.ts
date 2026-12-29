@@ -105,6 +105,33 @@ test('old addresses arrive where their content went', async ({ page }) => {
   await expect(page.locator('#internship')).toHaveAttribute('open', '')
 })
 
+test("links to the old Home's sections land on the same thing, clear of the header", async ({ page }) => {
+  for (const [hash, to, seen] of [
+    ['#courses', '/#courses', 'Three online courses'],
+    ['#teaching', '/#teaching', 'Eleven people started'],
+    ['#work', '/#work', 'Then people build their own.'],
+    ['#partners', '/#partners', 'For schools, workplaces and groups'],
+    ['#start', '/#start', 'Join the list for updates'],
+    ['#path', '/faq#learning-and-support', 'Learning and support'],
+    ['#home-faq', '/faq', 'What people ask before they start'],
+  ]) {
+    await page.goto('about:blank')
+    await page.goto(`/${hash}`)
+    await page.waitForURL(`**${to}`)
+    await expect(page.locator('main').getByText(seen).first(), hash).toBeInViewport()
+    const at = new URL(page.url()).hash.slice(1)
+    if (at) await expect.poll(() => page.evaluate((id) => Math.abs(Math.round(document.getElementById(id)!.getBoundingClientRect().top - Math.max(0, document.querySelector('header')!.getBoundingClientRect().bottom))), at), { message: hash }).toBeLessThanOrEqual(1)
+  }
+})
+
+test('a plain link to the list starts with Python ticked, and a course link with that course', async ({ page }) => {
+  const ticked = () => page.locator('#course-interest input[type="checkbox"]:checked').evaluateAll((boxes) => boxes.map((box) => (box as HTMLInputElement).value))
+  await page.goto('/courses#course-interest')
+  expect(await ticked()).toEqual(['Python Fundamentals'])
+  await page.goto('/courses?course=advanced-ai#course-interest')
+  await expect.poll(ticked).toEqual(['Advanced AI'])
+})
+
 test('phone: the menu and the chat take turns, and the chat stays docked in the header', async ({ page }, testInfo) => {
   test.skip(!isTouch(testInfo.project.name), 'The menu and header chat button are for phones')
   await page.goto('/courses')

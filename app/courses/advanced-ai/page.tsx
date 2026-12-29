@@ -4,7 +4,7 @@ import { QuotesTry } from "@/components/courses/quotes-try"
 import { fromFaq } from "@/components/site/faq-answer"
 import { Facts, Join, LIST_NOTE, openingFact, Questions } from "@/components/site/parts"
 import { courseDescription } from "@/lib/course-launch"
-import { advanced as course, advancedOpens } from "@/lib/facts"
+import { ADVANCED_NEEDS, advanced as course, advancedOpens } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
 
 export const metadata: Metadata = {
@@ -44,7 +44,7 @@ export default function AdvancedAiPage() {
             openingFact(advancedOpens),
             { label: "Price", big: course.offer, small: "The price and enrollment details aren’t posted yet." },
             { label: "How it runs", big: "Online, self-paced", small: "Start at your own pace after it opens." },
-            { label: "What you need", big: "A Windows laptop or an M1 or newer Mac", small: <a href="#computer">See if yours will work</a> },
+            { label: "What you need", big: ADVANCED_NEEDS.big, small: <a href="#computer">See if yours will work</a> },
           ]} />
         </div>
         <div className="d-wrap i-gap">

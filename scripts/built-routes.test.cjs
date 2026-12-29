@@ -174,6 +174,8 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
   const schema = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)
   assert.equal(schema.image, shareCard('home'))
   for (const name of SHARE_CARDS) assert.ok(fs.existsSync(path.join('public', 'images', 'share', `${name}.png`)), `missing share card ${name}`)
+  // Posts already shared point at these two addresses.
+  for (const file of ['csg-courses-social-card.png', 'csg-courses-social-card.svg']) assert.ok(fs.existsSync(path.join('public', 'images', file)), `missing ${file}`)
   assert.equal(fs.existsSync(path.join('public', 'images', 'code-school-social-card.png')), false, 'stale code-school-social-card.png should be removed')
   assert.equal(fs.existsSync(path.join('public', 'images', 'code-school-social-card.svg')), false, 'stale code-school-social-card.svg should be removed')
 
@@ -396,7 +398,8 @@ test('the /courses page puts the three courses first, each with its date, price 
   assert.match(cta.textContent, /Get Python updates/)
   assert.doesNotMatch(cta.className + ' ' + cta.parentElement.className, /(^|\s)hidden(\s|$)/)
   assert.ok(doc.getElementById('course-interest'))
-  assert.equal(doc.querySelectorAll('#course-interest input[type="checkbox"][checked]').length, 0, 'nobody\'s course is picked for them')
+  // A plain link to the list starts with Python ticked. A link that names a course ticks that one.
+  assert.deepEqual(Array.from(doc.querySelectorAll('#course-interest input[type="checkbox"][checked]')).map((box) => box.value), ['Python Fundamentals'])
 })
 
 test('the homepage opens on real code, keeps reviewed claims and real media, and has no testimonials', () => {
@@ -430,7 +433,11 @@ test('the homepage opens on real code, keeps reviewed claims and real media, and
   assert.match(text, /The bootcamps have closed/)
 
   for (const img of main.querySelectorAll('img')) assert.ok(img.hasAttribute('alt'), `image without alt: ${img.getAttribute('src')}`)
-  assert.ok(doc.getElementById('courses'), 'missing #courses')
+  // Links to the old Home's sections still land somewhere right: five here, two on the page that has the answer now.
+  for (const id of ['courses', 'work', 'teaching', 'partners', 'start']) assert.ok(main.querySelector(`#${id}`), `missing #${id}`)
+  const moved = Array.from(main.querySelectorAll('script')).map((script) => script.textContent).find((code) => code.includes('#home-faq'))
+  assert.match(moved, /"#path":"\/faq#learning-and-support","#home-faq":"\/faq"/)
+  assert.match(new JSDOM(pages.get('/faq')).window.document.getElementById('learning-and-support').textContent, /Hafa Code.*Hafa Class/s)
   for (const file of ['worker.js', 'micropython.mjs', 'micropython.wasm', 'guam.py', 'stars.txt', 'first.bin', 'LICENSES.txt']) assert.ok(fs.existsSync(path.join('public', 'python', file)), `missing public/python/${file}`)
 })
 

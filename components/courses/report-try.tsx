@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react"
 import { Editor, Line, Py, RunButton } from "@/components/home/editor"
-import { useMicroPython, type Answer } from "@/components/site/use-micropython"
+import { PYTHON_SAYS, useMicroPython, type Answer } from "@/components/site/use-micropython"
 import { REPORT_FILE, REPORT_LINES, REPORT_PRINTS } from "@/lib/expense-report"
 import { buildHafaCodePythonUrl } from "@/lib/hafa-code-link"
 
@@ -24,21 +24,19 @@ export function ReportTry() {
   const out = useRef<HTMLDivElement>(null)
   const code = program(values)
   const answer = useCallback((a: Answer) => {
-    if (!a.ok) return
     setRan((r) => ({ code: a.code, said: a.text.trim().split("\n"), times: r.times + 1 }))
     // on a phone the report can be under the edge of the screen
     out.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })
   }, [])
-  const { status, run, start } = useMicroPython(NONE, answer)
+  const { status, waiting, run, start } = useMicroPython(NONE, answer)
   const last = ran.said[ran.said.length - 1]
   const over = last.startsWith("Over")
   const old = code !== ran.code
-  const say = status === "failed" ? "Python didn’t load. Check your connection, then press Run again."
-    : status === "loading" ? "Starting Python. Only the first run waits."
-    : old ? "You changed the program. Press Run."
+  const say = PYTHON_SAYS[status]
+    ?? (old ? "You changed the program. Press Run."
     : !ran.times ? "Can you make it go over budget? Change a number in the program, then press Run."
     : over ? "The total was over the budget, so Python skipped to else and ran lines 19 and 20."
-    : "The total fit the budget, so Python ran lines 16 and 17 and skipped the rest."
+    : "The total fit the budget, so Python ran lines 16 and 17 and skipped the rest.")
   const line = (text: string, i: number) => {
     const n = NUMBERS.findIndex(({ at }) => at === i)
     // Which way the if went, shown on the code itself once you've run it
@@ -58,21 +56,21 @@ export function ReportTry() {
     )
   }
   return (
-    <form className="t-report" onSubmit={(e) => {
+    <form className="t-report" data-ph-mask="" onSubmit={(e) => {
       e.preventDefault()
       const ready = values.map((v) => v || "0")
       setValues(ready)
       if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
       run(program(ready))
     }}>
-      <Editor file={REPORT_FILE} label="The expense report, 20 lines of Python. Four numbers can be changed." run={<RunButton busy={status === "loading"} onPointerDown={start} />}>
+      <Editor file={REPORT_FILE} label="The expense report, 20 lines of Python. Four numbers can be changed." run={<RunButton busy={waiting} onPointerDown={start} />}>
         {REPORT_LINES.slice(0, TOP).map(line)}
         <div className="t-rest" data-open={all || undefined}>{REPORT_LINES.slice(TOP).map((text, i) => line(text, i + TOP))}</div>
         <button type="button" className="t-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "Show less" : `Show the other ${REPORT_LINES.length - TOP} lines`}</button>
       </Editor>
       <div className="t-printed" ref={out}>
         <p className="t-label">What Python prints</p>
-        <div key={ran.times} className="t-paper" data-new={ran.times || undefined} data-old={old || undefined} data-over={over || undefined} data-ph-mask="">
+        <div key={ran.times} className="t-paper" data-new={ran.times || undefined} data-old={old || undefined} data-over={over || undefined}>
           {ran.said.slice(0, -1).map((text, i) => <p key={i} style={{ ["--i" as string]: i }}>{text}</p>)}
           <p className="t-big" style={{ ["--i" as string]: ran.said.length - 1, ["--n" as string]: last.length }}>{last}</p>
         </div>

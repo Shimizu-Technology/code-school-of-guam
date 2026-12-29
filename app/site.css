@@ -224,6 +224,8 @@
 .d-screen img { width: 100%; height: auto; }
 /* the still stays, and says so, until the video is really moving */
 .d-demo[data-wait] { opacity: 0; }
+/* The unseen player can be reached by keyboard only once the page says to start it by hand. Then the picture shows where you are. */
+:is(.d-screen, .i-screen):has(.d-demo[data-wait]:focus-within) { outline: 3px solid var(--lit); outline-offset: 3px; }
 .d .d-loading { position: absolute; max-width: calc(100% - 24px); box-sizing: border-box; pointer-events: none; left: 12px; bottom: 12px; margin: 0; padding: 7px 12px; border-radius: 6px; background: rgb(10 16 32 / .88); color: #eff2f8; font-size: 15px; line-height: 20px; }
 .d-demo { position: absolute; inset: 0; display: grid; align-items: center; background: #000; }
 .d-demo iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; }

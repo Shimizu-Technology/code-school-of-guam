@@ -1,4 +1,5 @@
 import { COURSE_LAUNCH, COURSE_LAUNCH_WINDOW } from "@/lib/course-launch"
+import { COURSE_YEAR } from "@/lib/facts"
 import { COURSE_INTEREST_HREF, PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
 
 export interface FaqLink {
@@ -66,7 +67,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Can I take a course from outside Guam?",
-        answer: "Yes, if you live in the United States or its territories, the Federated States of Micronesia, Palau or the Marshall Islands. The 2027 courses are self-paced online. The planned opening dates are Guam dates. Once a course opens, you can choose when to start.",
+        answer: `Yes, if you live in the United States or its territories, the Federated States of Micronesia, Palau or the Marshall Islands. The ${COURSE_YEAR} courses are self-paced online. The planned opening dates are Guam dates. Once a course opens, you can choose when to start.`,
       },
       {
         question: "Is the full bootcamp open?",

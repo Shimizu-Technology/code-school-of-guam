@@ -17,7 +17,10 @@ export function Demo({ video, start, title }: { video: string; start: number; ti
   const frame = useRef<HTMLIFrameElement>(null)
   const [shown, setShown] = useState(false)
   const [stuck, setStuck] = useState(false)
-  useEffect(() => { frame.current?.focus({ preventScroll: true }) }, [])
+  // Focus stays on the button that was pressed until there is a player to see, and moves only if it is still there.
+  const from = useRef<Element | null>(null)
+  useEffect(() => { from.current = document.activeElement }, [])
+  useEffect(() => { if (shown && document.activeElement === from.current) frame.current?.focus({ preventScroll: true }) }, [shown])
   useEffect(() => {
     if (shown) return
     const show = () => setShown(true)
@@ -43,6 +46,7 @@ export function Demo({ video, start, title }: { video: string; start: number; ti
           ref={frame}
           src={`${PLAYER}/embed/${video}?autoplay=1&start=${start}&enablejsapi=1`}
           title={title}
+          tabIndex={shown || stuck ? undefined : -1}
           allow="autoplay; encrypted-media; picture-in-picture"
           allowFullScreen
         />

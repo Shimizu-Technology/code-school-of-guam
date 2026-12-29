@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { beforeAll, expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 import { REPORT_LINES, REPORT_PRINTS } from '../lib/expense-report'
 import { STAGES } from '../lib/python-stages'
 
@@ -11,7 +11,8 @@ const folder = path.resolve('public/python')
 interface MicroPython { runPython(code: string): void; FS: { readFile(name: string): Uint8Array; writeFile(name: string, text: string): void } }
 let mp: MicroPython
 let printed = ''
-beforeAll(async () => {
+// A new Python for every test, so a program can't lean on what an earlier one left behind.
+beforeEach(async () => {
   const { loadMicroPython } = await import(/* @vite-ignore */ pathToFileURL(path.join(folder, 'micropython.mjs')).href)
   mp = await loadMicroPython({ url: path.join(folder, 'micropython.wasm'), heapsize: 4 * 1024 * 1024, linebuffer: true, stdout: (line: string) => { printed += `${line}\n` } })
 })
@@ -36,14 +37,10 @@ test('keeping the order never moves a line of the program or touches another one
   expect(inOrder(other)).toBe(other)
 })
 
-test('each step on the Python page prints what it says', () => {
-  for (const { title, code, out } of STAGES) {
-    // Step 3 uses the dictionary step 2 made. MicroPython keeps no order, so compare step 2 line by line.
-    const said = run(title.startsWith('Build') ? `${STAGES[1].code}\nprint("---")\n${code}` : code)
-    const mine = title.startsWith('Build') ? said.split('---\n')[1] : said
-    if (title === 'Work with several items') expect(mine.split('\n').sort()).toEqual(out.split('\n').sort())
-    else expect(mine, title).toBe(out)
-  }
+test.each(STAGES)('"$title" on the Python page runs by itself, exactly as shown, and prints what it says', ({ title, code, out }) => {
+  // MicroPython keeps no order in a dictionary, so the step that prints one is compared line by line.
+  const lines = (text: string) => (title === 'Work with several items' ? text.split('\n').sort() : text.split('\n'))
+  expect(lines(run(code))).toEqual(lines(out))
 })
 
 test('the bug on Home is a real bug, and only <= fixes it', () => {

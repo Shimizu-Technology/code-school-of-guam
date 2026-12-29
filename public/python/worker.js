@@ -21,6 +21,7 @@ self.onmessage = async ({ data: { id, code, use } }) => {
     const mp = await ready
     for (const name of use) await put(mp, name)
     loaded = true
+    self.postMessage({ id, started: true }) // loading is over: from here on it is the program's own time
     text = ""
     let trails
     if (use.includes("guam.py")) {

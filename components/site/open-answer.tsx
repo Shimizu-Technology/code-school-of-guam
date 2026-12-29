@@ -6,7 +6,9 @@ import { useEffect } from "react"
 export function OpenAnswer() {
   useEffect(() => {
     const open = () => {
-      const at = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null
+      let id = location.hash.slice(1)
+      try { id = decodeURIComponent(id) } catch { /* a stray % in the link: look for it as it stands */ }
+      const at = id ? document.getElementById(id) : null
       if (at instanceof HTMLDetailsElement) at.open = true
     }
     open()
