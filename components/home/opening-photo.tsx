@@ -14,34 +14,47 @@ function useTallScreen() {
     const media = window.matchMedia("(min-height: 640px)")
     const touch = navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches
     let width = 0
+    let height = 0
+    let rotatingWithKeyboard = false
     let timer = 0
-    const measure = () => {
-      const next = document.documentElement.clientWidth
-      if (touch && width) {
-        if (next === width || (window.visualViewport && window.visualViewport.scale !== 1)) return
-        if (timer || document.activeElement?.matches("input, textarea, [contenteditable=true]")) return
-      }
-      width = next
-      setTall(media.matches)
-    }
-    const onBlur = () => {
-      if (width === document.documentElement.clientWidth) return
+    const settle = () => {
+      if (!rotatingWithKeyboard) return
       window.clearTimeout(timer)
-      timer = window.setTimeout(() => { timer = 0; measure() }, 350)
+      timer = window.setTimeout(() => { rotatingWithKeyboard = false }, 350)
+    }
+    const measure = () => {
+      const root = document.documentElement
+      if (touch) {
+        if (!root.clientWidth || root.clientHeight < 200 || document.hidden || (window.visualViewport?.scale ?? 1) > 1.01) return
+        if (width === root.clientWidth) {
+          if (!rotatingWithKeyboard) return
+          if (root.clientHeight > height) settle()
+        } else {
+          window.clearTimeout(timer)
+          const field = document.activeElement
+          rotatingWithKeyboard = !!(field?.matches("input, textarea") || (field instanceof HTMLElement && field.isContentEditable))
+        }
+        width = root.clientWidth
+        height = root.clientHeight
+      }
+      // WebKit can deliver resize before updating an existing MediaQueryList.
+      setTall(touch ? height >= 640 : media.matches)
     }
     measure()
     media.addEventListener("change", measure)
     window.addEventListener("resize", measure)
     window.addEventListener("pageshow", measure)
     window.visualViewport?.addEventListener("resize", measure)
-    document.addEventListener("focusout", onBlur)
+    document.addEventListener("visibilitychange", measure)
+    document.addEventListener("focusout", settle)
     return () => {
       window.clearTimeout(timer)
       media.removeEventListener("change", measure)
       window.removeEventListener("resize", measure)
       window.removeEventListener("pageshow", measure)
       window.visualViewport?.removeEventListener("resize", measure)
-      document.removeEventListener("focusout", onBlur)
+      document.removeEventListener("visibilitychange", measure)
+      document.removeEventListener("focusout", settle)
     }
   }, [])
   return tall

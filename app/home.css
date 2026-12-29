@@ -470,16 +470,20 @@
   --p: 1;
   --stage: clamp(40rem, 200vw - 7rem, 50rem);
   --travel: 1.75;
+  --photo-height: clamp(14rem, var(--stage) - 26rem, 30rem);
+  height: var(--reserve, auto);
   position: relative;
   background: #0e1219;
   color: #fff;
 }
-.home-expand-sticky { position: relative; height: calc(var(--stage) - 72px); min-height: 34rem; overflow: hidden; }
-@media (prefers-reduced-motion: no-preference) and (min-height: 640px) and (scripting: enabled) {
-  .home-expand:not([data-still]) { --reserve: calc(var(--stage) * var(--travel)); }
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .home-expand { --stage: 100svh; }
 }
-.home-expand { height: var(--reserve, auto); }
-.home-expand[data-motion] { height: calc(var(--stage) * var(--travel)); background: #fffdf8; border-block: 1px solid var(--home-line); }
+.home-expand-sticky { position: relative; height: min(calc(var(--stage) - 72px), 54rem); min-height: 34rem; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) and (min-height: 640px) and (scripting: enabled) {
+  .home-expand:not([data-still]) { --reserve: calc(var(--stage) * var(--travel)); --media-height: var(--photo-height); }
+}
+.home-expand[data-motion] { --reserve: calc(var(--stage) * var(--travel)); --media-height: var(--photo-height); background: #fffdf8; border-block: 1px solid var(--home-line); }
 .home-expand[data-motion] .home-expand-sticky { position: sticky; top: 72px; min-height: calc(var(--stage) - 72px); }
 .home-expand-figure { position: absolute; inset: 0; margin: 0; }
 .home-expand-media {
@@ -502,10 +506,10 @@
 .home-expand-link:focus-visible { outline-color: #fff; }
 @media (max-width: 899px) {
   .home-expand { --travel: 1.6; }
+  .home-expand[data-motion] { background: #0e1219; }
   .home-expand-sticky { height: auto; min-height: 0; }
   .home-expand-figure { position: relative; inset: auto; }
-  .home-expand-media { position: relative; inset: auto; height: min(96vw, 30rem); }
-  .home-expand[data-motion] .home-expand-media { height: clamp(14rem, calc(var(--stage) - 26rem), 30rem); }
+  .home-expand-media { position: relative; inset: auto; height: var(--media-height, min(96vw, 30rem)); }
   .home-expand-img { object-position: 74% 26%; }
   .home-expand-media::after { background: linear-gradient(180deg, rgba(14, 18, 25, 0) 48%, rgba(14, 18, 25, 0.92) 100%); }
   .home-expand-copy { position: relative; bottom: auto; margin-top: -2.25rem; padding-bottom: 2.5rem; }
