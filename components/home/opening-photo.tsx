@@ -3,26 +3,79 @@
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
-import { useEffect, useRef } from "react"
-import { motionAllowedNow, useMediaQuery, useMotionOK } from "./use-motion-ok"
+import { type CSSProperties, useEffect, useRef, useState } from "react"
+import { useMotionOK } from "./use-motion-ok"
 
-/**
- * The Cohort 1 hybrid-class photo opens from a framed card to full width as the
- * section scrolls. The section is only tall and sticky when motion is allowed;
- * otherwise (and before scripts run) it is a normal, fully open photo section.
- */
+// Keep the short-screen fallback, but never switch layouts when mobile bars
+// cross 640px. A rotation changes layout width; pinch zoom does not.
+export function useStableScreen() {
+  const [screen, setScreen] = useState<{ height: number; tall: boolean } | null>(null)
+  useEffect(() => {
+    const media = window.matchMedia("(min-height: 640px)")
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    const touch = !fine && (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches)
+    let width = 0
+    let height = 0
+    let rotatingWithKeyboard = false
+    let timer = 0
+    let rotationTimer = 0
+    const settle = () => {
+      if (!rotatingWithKeyboard) return
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => { rotatingWithKeyboard = false }, 350)
+    }
+    const readScreen = (afterRotation = false) => {
+      const root = document.documentElement
+      if (touch) {
+        if (!root.clientWidth || root.clientHeight < 200 || document.hidden || (window.visualViewport?.scale ?? 1) > 1.01) return
+        if (width === root.clientWidth) {
+          if (!rotatingWithKeyboard && !afterRotation) return
+          if (root.clientHeight > height) settle()
+        } else {
+          window.clearTimeout(timer)
+          window.clearTimeout(rotationTimer)
+          // Some devices report the new width before the height settles.
+          if (width) rotationTimer = window.setTimeout(() => readScreen(true), 250)
+          const field = document.activeElement
+          rotatingWithKeyboard = !!(field?.matches("input, textarea") || (field instanceof HTMLElement && field.isContentEditable))
+        }
+        width = root.clientWidth
+        height = root.clientHeight
+      }
+      setScreen(touch ? { height, tall: height >= 640 } : { height: window.innerHeight, tall: media.matches })
+    }
+    const measure = () => readScreen()
+    measure()
+    media.addEventListener("change", measure)
+    window.addEventListener("resize", measure)
+    window.addEventListener("pageshow", measure)
+    window.visualViewport?.addEventListener("resize", measure)
+    document.addEventListener("visibilitychange", measure)
+    document.addEventListener("focusout", settle)
+    return () => {
+      window.clearTimeout(timer)
+      window.clearTimeout(rotationTimer)
+      media.removeEventListener("change", measure)
+      window.removeEventListener("resize", measure)
+      window.removeEventListener("pageshow", measure)
+      window.visualViewport?.removeEventListener("resize", measure)
+      document.removeEventListener("visibilitychange", measure)
+      document.removeEventListener("focusout", settle)
+    }
+  }, [])
+  return screen
+}
+
+/** CSS reserves the teaching photo's scroll space before hydration. */
 export function OpeningPhoto() {
   const motionAllowed = useMotionOK()
-  // Short screens (an iPhone SE in portrait) get the still layout: a sticky
-  // stage there would squeeze the photo and hide the copy.
-  const tallEnough = useMediaQuery("(min-height: 640px)")
+  const screen = useStableScreen()
+  const tallEnough = screen?.tall ?? null
   const motionOK = motionAllowed && tallEnough
   const sectionRef = useRef<HTMLElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    // During hydration the first pass is the still version; wait for the real preference.
-    if (!motionOK && motionAllowedNow() && window.matchMedia("(min-height: 640px)").matches) return
     const section = sectionRef.current
     const sticky = stickyRef.current
     if (!section || !sticky) return
@@ -65,7 +118,15 @@ export function OpeningPhoto() {
   }, [motionOK])
 
   return (
-    <section ref={sectionRef} id="teaching" className="home-expand" data-motion={motionOK ? "" : undefined} aria-labelledby="home-teaching-title">
+    <section
+      ref={sectionRef}
+      id="teaching"
+      className="home-expand"
+      style={screen ? { "--screen-height": `${screen.height}px` } as CSSProperties : undefined}
+      data-motion={motionOK ? "" : undefined}
+      data-still={tallEnough === false ? "" : undefined}
+      aria-labelledby="home-teaching-title"
+    >
       <div ref={stickyRef} className="home-expand-sticky">
         <div className="home-expand-figure">
           <div className="home-expand-media">

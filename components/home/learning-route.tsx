@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { useStableScreen } from "./opening-photo"
 import { motionAllowedNow, useMotionOK } from "./use-motion-ok"
 
 export const LEARNING_STEPS = [
@@ -34,6 +35,7 @@ const SVG_NS = "http://www.w3.org/2000/svg"
  */
 export function LearningRoute() {
   const motionOK = useMotionOK()
+  const screenHeight = useStableScreen()?.height
   const journeyRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const baseRef = useRef<SVGPathElement>(null)
@@ -43,7 +45,7 @@ export function LearningRoute() {
 
   useEffect(() => {
     // During hydration the first pass is the still version; wait for the real preference.
-    if (!motionOK && motionAllowedNow()) return
+    if ((!motionOK && motionAllowedNow()) || (motionOK && !screenHeight)) return
     const journey = journeyRef.current
     const svg = svgRef.current
     const base = baseRef.current
@@ -118,7 +120,7 @@ export function LearningRoute() {
     // Progress runs from the route's top at 70% of the viewport to its bottom at 55%.
     const measure = () => {
       const rect = journey.getBoundingClientRect()
-      const vh = window.innerHeight
+      const vh = screenHeight ?? 0
       return Math.min(1, Math.max(0, (vh * 0.7 - rect.top) / (rect.height + vh * 0.15)))
     }
 
@@ -135,8 +137,8 @@ export function LearningRoute() {
       if (!raf) raf = requestAnimationFrame(step)
     }
 
-    // Geometry or viewport changes rebuild the path and recompute progress
-    // from the current viewport, so the route never waits for a scroll.
+    // Rebuild when the route itself changes. The screen hook handles
+    // desktop resizes and rotations without chasing mobile toolbars.
     const refresh = () => {
       build()
       if (motionOK) onScroll()
@@ -148,15 +150,13 @@ export function LearningRoute() {
       shown = target = measure()
       paint(shown)
       window.addEventListener("scroll", onScroll, { passive: true })
-      window.addEventListener("resize", onScroll)
     }
     return () => {
       resize.disconnect()
       window.removeEventListener("scroll", onScroll)
-      window.removeEventListener("resize", onScroll)
       cancelAnimationFrame(raf)
     }
-  }, [motionOK])
+  }, [motionOK, screenHeight])
 
   return (
     <div ref={journeyRef} className="home-journey">
