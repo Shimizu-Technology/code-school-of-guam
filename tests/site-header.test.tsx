@@ -36,7 +36,7 @@ test('navigation matches the approved menu order, identifies the current path, a
   expect(document.body.style.overflow).not.toBe('hidden')
 })
 
-test('menu controls meet the 44px touch target, internal CTAs use a forward arrow, and Student Login links to CSG Learn', () => {
+test('menu controls meet the 44px touch target, internal CTAs use a forward arrow, and Student Login links to Hafa Class', () => {
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })))
   render(<SiteHeader />)
   const brand = screen.getByRole('link', { name: /Code School of Guam/ })

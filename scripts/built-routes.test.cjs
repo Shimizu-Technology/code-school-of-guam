@@ -189,10 +189,11 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
   assert.equal(schema.areaServed, 'Guam')
 })
 
-test('CSG Learn naming is consistent and header nav matches the approved menu', () => {
+test('Hafa Class naming is consistent and header nav matches the approved menu', () => {
   const projectsText = new JSDOM(pages.get('/projects')).window.document.querySelector('main').textContent
   assert.doesNotMatch(projectsText, /CSG Learning Hub/)
-  assert.match(projectsText, /CSG Learn/)
+  assert.match(projectsText, /Hafa Class/)
+  assert.match(projectsText, /Hafa Class \(formerly CSG Learn\)/)
   const homeDoc = new JSDOM(pages.get('/')).window.document
   const headerLinks = Array.from(homeDoc.querySelectorAll('header nav a')).map((a) => a.textContent.trim())
   assert.deepEqual(headerLinks, [
@@ -205,7 +206,7 @@ test('CSG Learn naming is consistent and header nav matches the approved menu', 
     'Get Python updates',
   ])
   assert.equal(homeDoc.querySelector('header a[href="https://learn.codeschoolofguam.com/"]')?.textContent.trim(), 'Student Login')
-  assert.ok(homeDoc.querySelector('footer a[href="https://learn.codeschoolofguam.com/"]'), 'missing CSG Learn link in footer')
+  assert.ok(homeDoc.querySelector('footer a[href="https://learn.codeschoolofguam.com/"]'), 'missing Hafa Class link in footer')
 })
 
 test('/faq emits FAQPage structured data and /flappy-bird has clean single-chrome layout', () => {
@@ -382,7 +383,7 @@ test('the homepage keeps reviewed claims, real media, updated hero promise, and 
   assert.equal(heroCtas[1]?.getAttribute('href'), '/courses?course=python#course-interest')
   assert.match(text, /change one number and press Run/i)
   assert.match(text, /Get real feedback from our team/)
-  assert.match(text, /Turn in your project or workflow in CSG Learn, and our team will tell you what's working and what to fix next\./)
+  assert.match(text, /Turn in your project or workflow in Hafa Class, and our team will tell you what's working and what to fix next\./)
   assert.doesNotMatch(text, /human feedback from Leon/i)
 
   const pyText = new JSDOM(pages.get('/courses/python-fundamentals')).window.document.querySelector('main').textContent
@@ -449,7 +450,7 @@ test('/for-teams and /projects ship verified Guam proof and named graduate capst
     'DMR',
     'Shimizu Technology',
     '11 graduates',
-    'CSG Learn tracks Cohort 3 onward',
+    'Hafa Class (formerly CSG Learn) tracks Cohort 3 onward',
     'September 2026',
   ]) {
     assert.ok(teamsText.includes(proof), `/for-teams missing verified proof: ${proof}`)

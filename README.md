@@ -166,7 +166,7 @@ Use this only when someone asks us to delete everything we hold about them. Firs
 5. **Local exports:** remove the rows.
 6. **Do-not-email record:** add the address and the request's date and time. If they asked us not to keep even that, don't add it, and delete any entry that's already there.
 
-This covers the website forms and the school inbox. If the person is also a student, send the request to the list owner, because student records live in CSG Learn.
+This covers the website forms and the school inbox. If the person is also a student, send the request to the list owner, because student records live in Hafa Class (formerly CSG Learn).
 
 **Check:** no matches in any form, **Spam**, Resend **Contacts** or local exports, and nothing in Gmail except a message the list owner decided to keep. The do-not-email record has one entry for them, or none if that's what they asked for.
 

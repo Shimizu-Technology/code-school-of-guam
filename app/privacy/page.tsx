@@ -108,7 +108,7 @@ export default function PrivacyPage() {
               <a href="tel:+16714830219" className="font-semibold text-ruby-800 underline underline-offset-4">
                 (671) 483-0219
               </a>
-              . Separate written course terms and privacy notices apply inside CSG Learn when paid enrollment opens.
+              . Separate written course terms and privacy notices apply inside Hafa Class (formerly CSG Learn) when paid enrollment opens.
             </p>
             <Link href="/courses" className="csg-button mt-6">
               Back to courses <ArrowRight className="h-4 w-4" aria-hidden="true" />

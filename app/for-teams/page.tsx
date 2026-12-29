@@ -108,7 +108,7 @@ export default function ForTeamsPage() {
                 <strong className="text-slate-950">Local software work:</strong> Cohort 1 graduate Alanna Cruz works in software at DMR, and students learn around production systems built by Shimizu Technology.
               </p>
               <p className="sm:col-span-2">
-                <strong className="text-slate-950">Structured delivery:</strong> 11 graduates completed Cohorts 1 and 2 in 2025. CSG Learn tracks Cohort 3 onward, and the alumni library launched in September 2026.
+                <strong className="text-slate-950">Structured delivery:</strong> 11 graduates completed Cohorts 1 and 2 in 2025. Hafa Class (formerly CSG Learn) tracks Cohort 3 onward, and the alumni library launched in September 2026.
               </p>
             </div>
           </div>
@@ -162,9 +162,9 @@ export default function ForTeamsPage() {
               </p>
             </div>
             <div className="border-t-2 border-[#c8bfb0] pt-4">
-              <h3 className="text-lg font-bold text-slate-950">Lessons and feedback (CSG Learn)</h3>
+              <h3 className="text-lg font-bold text-slate-950">Lessons and feedback (Hafa Class)</h3>
               <p className="mt-2 text-sm leading-6 text-slate-700">
-                For multi-session programs, lessons, practice checkpoints, submissions, and feedback from Guam engineers stay organized in CSG Learn.
+                For multi-session programs, lessons, practice checkpoints, submissions, and feedback from Guam engineers stay organized in Hafa Class.
               </p>
             </div>
           </div>
