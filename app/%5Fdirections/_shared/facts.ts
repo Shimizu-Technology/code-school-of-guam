@@ -33,12 +33,26 @@ export const APPS = [
   { id: "shared-shores", name: "Shared Shores GU", who: "For people who’d rather rent than buy", say: "Rent things by the day, like a jet ski or a surfboard.", ...CSG2, start: 3627 },
 ] as const
 
+/** The one requirements sentence in lib/course-launch.ts, cut into three short lines. If its wording ever changes, it shows whole. */
+function advancedNeeds(): { need: string; what: string }[] {
+  const all = advanced.requirements
+  const m = all.match(/^An (Apple Silicon Mac \(.+?\)), or a (Windows laptop) with (at least 8 GB) of memory that (passes our .+? check)\. (Intel Macs, .+? can't do this course)\. (16 GB) of memory is recommended\. You'll also need a (free personal) Google account \((.+?)\)\.$/)
+  const lines = m
+    ? [
+        { need: "Computer", what: `${m[1]}, or a ${m[2]} that ${m[4]}. ${m[5]}.` },
+        { need: "Memory", what: `${m[3][0].toUpperCase()}${m[3].slice(1)} on Windows. ${m[6]} recommended.` },
+        { need: "Google account", what: `${m[7][0].toUpperCase()}${m[7].slice(1)} one, ${m[8]}.` },
+      ]
+    : [{ need: "You’ll need", what: all }]
+  return lines.map(({ need, what }) => ({ need, what: what.replace(/'/g, "’").replace("2-m", "2-\u2060m") }))
+}
+
 /** Which course is for me, in the visitor's own words. Facts come from lib/course-launch.ts and the course pages. */
 export const CHOICES = [
   { who: "I’ve never coded.", course: python, opens: pythonOpens, get: "Build an expense report in Python that you tested yourself and can explain.", how: `${PYTHON_PARTS} short captioned videos. You write Python in your browser.`, help: "Includes one written review of your project" },
   { who: "I want to use AI safely at home.", course: everyone, opens: everyoneOpens, get: "Rewrite a message, make sense of a confusing bill, spot a scam. Then check what the AI said.", how: "Eight short captioned parts. You can do the checks on paper.", help: "Includes one written reply to your work" },
   // the approved promise, word for word
-  { who: "I already use AI at work.", course: advanced, opens: advancedOpens, get: advanced.summary, how: `No coding needed. ${advanced.requirements.replace(/^An /, "You need an ").replace(/'/g, "’")}`, help: "" },
+  { who: "I already use AI at work.", course: advanced, opens: advancedOpens, get: advanced.summary, how: "No coding needed. You’ll need:", needs: advancedNeeds(), help: "" },
 ] as const
 
 export const PHONE = "(671) 483-0219"

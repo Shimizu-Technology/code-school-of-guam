@@ -11,14 +11,20 @@ import { Lesson } from "./lesson"
 import { LOOKS } from "./looks"
 import { REPORT_FILE, REPORT_LINES } from "./report"
 
+/** The window's height, read once before the first paint. The hero is sized from this, never from svh or vh:
+ * Chrome on iPhone changes those each time its bars hide, and the page would jump. lesson.tsx reads it again only when the width changes. */
+const READ_HEIGHT = 'document.currentScript.parentElement.style.setProperty("--win",innerHeight+"px")'
 const REPORT_URL = buildHafaCodePythonUrl(REPORT_LINES.join("\n"), { title: "Expense report", filename: REPORT_FILE, starterKey: "csg-site-expense-report" })
 
-export default function DirectionD() {
+/** Two first screens to choose from: ?hero=a and ?hero=b. */
+export default async function DirectionD({ searchParams }: { searchParams: Promise<{ hero?: string }> }) {
+  const asked = (await searchParams).hero
   return (
     <>
       <Top home="/_directions/d" />
-      <div id="content" tabIndex={-1}>
-        <Lesson day={`${pythonOpens.month} ${pythonOpens.day}, ${pythonOpens.year}`}>
+      <div id="content" tabIndex={-1} suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: READ_HEIGHT }} />
+        <Lesson key={asked} hero={asked === "a" || asked === "b" ? asked : "b"} day={`${pythonOpens.month} ${pythonOpens.day}, ${pythonOpens.year}`}>
           <h1>Where Guam learns to&nbsp;code.</h1>
         </Lesson>
 
@@ -36,7 +42,8 @@ export default function DirectionD() {
             <h2>Three courses open in 2027</h2>
             <p className="d-how">All three are for adults, online and self-paced. Enrollment isn’t open yet. Join the list and we’ll send you updates; it doesn’t hold a seat.</p>
             <div className="d-table">
-              {CHOICES.map(({ who, course, opens, get, how, help }, i) => {
+              {CHOICES.map((choice, i) => {
+                const { who, course, opens, get, how, help } = choice
                 const Look = LOOKS[i]
                 return (
                   <article key={course.title}>
@@ -45,6 +52,7 @@ export default function DirectionD() {
                       <h3><Link href={i === 0 ? "/_directions/d/python" : course.href}>{"subtitle" in course ? `${course.title}: ${course.subtitle}` : course.title}</Link></h3>
                       <p>{get}</p>
                       <p className="d-format">{how}</p>
+                      {"needs" in choice ? <ul className="d-needs">{choice.needs.map(({ need, what }) => <li key={need}><b>{need}:</b> {what}</li>)}</ul> : null}
                     </div>
                     <dl className="d-deal">
                       <div><dt>Planned opening</dt><dd><b>{opens.month.slice(0, 3)} {opens.day}</b><span>{opens.weekday}, {opens.year}</span></dd></div>
@@ -99,7 +107,8 @@ export default function DirectionD() {
 
         <section className="d-day d-teams">
           <div className="d-wrap">
-            <Image src="/directions/uog.webp" alt="University of Guam staff at one of the July 2025 AI workshops" width={1200} height={372} quality={90} sizes="(min-width: 960px) 760px, 100vw" />
+            <Image src="/directions/uog.webp" alt="University of Guam staff at one of the July 2025 AI workshops" width={1200} height={372} quality={90} sizes="(min-width: 960px) 760px, 100vw" className="d-wide-shot" />
+            <Image src="/directions/uog-phone.webp" alt="University of Guam staff at one of the July 2025 AI workshops" width={900} height={480} quality={90} sizes="100vw" className="d-phone-shot" />
             <div>
               <p className="d-note"># groups</p>
               <h2>For schools, workplaces and groups</h2>

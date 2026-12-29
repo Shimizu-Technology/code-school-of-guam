@@ -9,7 +9,7 @@ export const recording = (app: (typeof APPS)[number]) => `https://www.youtube.co
 /** The graduate's own demo, starting at their part of the class recording. Loads only when asked for. */
 export function Demo({ app, className }: { app: (typeof APPS)[number]; className?: string }) {
   const frame = useRef<HTMLIFrameElement>(null)
-  useEffect(() => { frame.current?.focus() }, [])
+  useEffect(() => { frame.current?.focus({ preventScroll: true }) }, [])
   return (
     <iframe
       ref={frame}

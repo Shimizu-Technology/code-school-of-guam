@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useMicroPython, type Answer } from "../_shared/use-micropython"
-import { Editor, Line, Py, RunButton } from "./editor"
+import { Py, RunButton } from "./editor"
 
 const USE = ["guam.py", "stars.txt"] as const
 const MOST = 9
@@ -32,6 +32,7 @@ const STEPS = [[1, 2.8, 1], [2, 2.2, 0.95], [3, 1.6, 0.84], [4, 1.2, 0.66], [9, 
 /** One star in Python's answer: circle's middle, its radius, trail start, trail end, paint number. */
 const SIZE = 5
 const CLEAR_MS = 320
+export type Hero = "a" | "b"
 
 /** 2.5 → "10:30 p.m." The program starts at 8 p.m. */
 const clock = (hours: number) => {
@@ -52,7 +53,7 @@ function painter(canvas: HTMLCanvasElement, steps: number[], first: Float32Array
   const mid = new Float32Array(n), rad = new Float32Array(n), x0 = new Float32Array(n), y0 = new Float32Array(n)
   let goal = first, seen: number[] = []
   let groups: { paint: number; step: number; ids: number[] }[] = []
-  let w = 0, h = 0, left = 0, dpr = 1, frame = 0
+  let w = 0, h = 0, left = 0, dpr = 1, frame = 0, moved = false
   let clearing = false, next: (() => void) | null = null
   for (let i = 0; i < n; i++) begin[i] = now[i] = first[i * SIZE + 2]
 
@@ -71,7 +72,7 @@ function painter(canvas: HTMLCanvasElement, steps: number[], first: Float32Array
     h = canvas.clientHeight
     dpr = 0
     sharpen(2)
-    const scale = parseFloat(css.getPropertyValue("--scale"))
+    const scale = h * parseFloat(css.getPropertyValue("--fit"))
     left = (parseFloat(css.getPropertyValue("--north")) / 100) * w
     seen = []
     for (let i = 0; i < n; i++) {
@@ -108,7 +109,9 @@ function painter(canvas: HTMLCanvasElement, steps: number[], first: Float32Array
     ctx.clearRect(-left, 0, w, h)
     ctx.lineCap = "round"
     for (const { step, paint: color, ids } of groups) {
-      const [, width, alpha] = STEPS[step]
+      const [, thin, alpha] = STEPS[step]
+      // stars that haven't moved yet have no trail to be seen by, so they're a little larger
+      const width = moved ? thin : thin * 1.45
       ctx.strokeStyle = ctx.fillStyle = PAINTS[color]
       ctx.globalAlpha = alpha
       ctx.lineWidth = width
@@ -134,6 +137,7 @@ function painter(canvas: HTMLCanvasElement, steps: number[], first: Float32Array
   function run(ms: number, step: (part: number) => void, done: () => void) {
     cancelAnimationFrame(frame)
     let t0 = 0
+    moved = true
     const tick = (t: number) => {
       t0 ||= t
       const part = Math.min(1, (t - t0) / ms)
@@ -196,18 +200,25 @@ function painter(canvas: HTMLCanvasElement, steps: number[], first: Float32Array
       cancelAnimationFrame(frame)
       clearing = false
       next = null
+      moved = part > 0
       for (let i = 0; i < n; i++) now[i] = begin[i] + (first[i * SIZE + 3] - begin[i]) * part
       paint()
     },
-    resize() { if (canvas.clientWidth !== w) { measure(); paint() } },
+    resize() { if (canvas.clientWidth !== w || canvas.clientHeight !== h) { measure(); paint() } },
     stop() { cancelAnimationFrame(frame) },
   }
 }
 
 interface Drawn { hours: number; color: Color; line: string; how: "saved" | "run" | "drag" }
 
-/** The first lesson: a program that draws the sky above it. Change something, press Run. */
-export function Lesson({ children, day }: { children: React.ReactNode; day: string }) {
+/**
+ * The first lesson: one line of Python and a sky it draws. The first screen is only that. The whole
+ * program, with the color, the slider and what it prints, reads on below and drives the same sky.
+ * Two versions of the first screen. a: the sky is drawn, and you change the number.
+ * b: the stars stand still at 8 p.m., and Run is what moves them.
+ */
+export function Lesson({ children, day, hero }: { children: React.ReactNode; day: string; hero: Hero }) {
+  const quiet = hero === "b"
   const canvas = useRef<HTMLCanvasElement>(null)
   const time = useRef<HTMLSpanElement>(null)
   const sky = useRef<ReturnType<typeof painter> | null>(null)
@@ -219,8 +230,8 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
   const [color, setColor] = useState<Color>("starlight")
   const [phase, setPhase] = useState<"done" | "clearing" | "drawing">("done")
   const [last, setLast] = useState<Drawn>({ hours: 3, color: "starlight", line: "Hours drawn: 3", how: "saved" })
-  const [note, setNote] = useState("")
-  const [whole, setWhole] = useState(false)
+  /** [in a sentence, in a few words for the comment] */
+  const [note, setNote] = useState<[string, string] | null>(null)
   const [tall, setTall] = useState(false)
   const settleSky = useRef(0)
   const finish = useRef<(() => void) | null>(null)
@@ -229,9 +240,8 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
   /** If the number had to change, say so. A first lesson never fixes your work in silence. */
   const settle = () => {
     if (text !== String(hours)) setText(String(hours))
-    if (!text.trim()) setNote(`The number was missing, so I put ${hours} back.`)
-    else if (Number.isNaN(typed)) setNote(`“${text}” isn’t a number, so I put ${hours} back.`)
-    else if (typed !== hours) setNote(`This sky goes from 0 to ${MOST} hours, so I used ${hours}.`)
+    if (!text.trim() || Number.isNaN(typed)) setNote([`Not a number, so ${hours} is back.`, `not a number`])
+    else if (typed !== hours) setNote([`It goes from 0 to ${MOST}, so I used ${hours}.`, `0 to ${MOST} only`])
   }
 
   useEffect(() => {
@@ -250,14 +260,26 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
       if (gone || !canvas.current) return
       const steps = list.trim().split("\n").map((line) => STEPS.findIndex(([m]) => Number(line.split(" ")[2]) < m))
       const trails = new Float32Array(first)
-      shown.current = trails
       sky.current = painter(canvas.current, steps, trails)
-      sky.current.show(trails, still.current ? 0 : 1100)
+      if (quiet) sky.current.stretch(0)
+      else { shown.current = trails; sky.current.show(trails, still.current ? 0 : 1100) }
       canvas.current.dataset.on = ""
       watch = new ResizeObserver(() => sky.current?.resize())
       watch.observe(canvas.current)
     }).catch(() => {})
     return () => { gone = true; calm.removeEventListener("change", heed); clearTimeout(settleSky.current); watch?.disconnect(); sky.current?.stop() }
+  }, [quiet])
+
+  // page.tsx read the window's height before the first paint. Read it again when the width changes. A height-only
+  // change on a phone is just the browser's bars, and must move nothing.
+  useEffect(() => {
+    const page = canvas.current!.closest<HTMLElement>("#content")!
+    const read = () => page.style.setProperty("--win", `${innerHeight}px`)
+    if (!page.style.getPropertyValue("--win")) read()
+    let wide = innerWidth
+    const fit = () => { if (innerWidth !== wide || matchMedia("(min-width: 960px) and (pointer: fine)").matches) { wide = innerWidth; read() } }
+    addEventListener("resize", fit)
+    return () => removeEventListener("resize", fit)
   }, [])
 
   const tell = (h: number) => { if (time.current) time.current.textContent = clock(h) }
@@ -273,7 +295,7 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
       tell(drawn.hours)
       setLast(drawn)
       setPhase("done")
-      settleSky.current = window.setTimeout(() => setTall(false), 1100)
+      settleSky.current = window.setTimeout(() => setTall(false), 1300)
     }
     if (drawn.how === "drag" || still.current) {
       sky.current?.show(trails, still.current ? 0 : 160)
@@ -288,25 +310,31 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
 
   // Python never arrived, so put back the sky that was there.
   useEffect(() => {
-    if (status !== "failed" || !shown.current) return
-    sky.current?.show(shown.current, still.current ? 0 : 400)
+    if (status !== "failed") return
+    if (shown.current) sky.current?.show(shown.current, still.current ? 0 : 400)
+    else sky.current?.stretch(0)
     setPhase("done")
     setTall(false)
-    tell(last.hours)
+    tell(shown.current ? last.hours : 0)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- only when loading fails
   }, [status])
 
-  const press = (form: HTMLFormElement) => {
+  /** Clear the sky, run the whole program, and let its answer sweep back in. */
+  const go = (value: number, paint: Color) => {
     how.current = "run"
+    clearTimeout(settleSky.current)
+    finish.current = null
+    if (!still.current) { sky.current?.clear(); tell(0); setPhase("clearing") }
+    run(program(String(value), paint))
+  }
+  const press = (form: HTMLFormElement) => {
     settle()
     // closes the phone's keyboard, so the sky isn't behind it. After Enter, focus waits on Run.
     if (entered.current) form.querySelector<HTMLButtonElement>(".d-run")?.focus({ preventScroll: true })
     else if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
     entered.current = false
-    clearTimeout(settleSky.current)
-    finish.current = null
-    if (!still.current) { sky.current?.clear(); tell(0); setPhase("clearing"); setTall(true) }
-    run(program(String(hours), color))
+    go(hours, color)
+    if (!still.current && !quiet) setTall(true)
   }
   // The slider moves in quarter hours. From a number like 1.11 it goes to the next quarter.
   const onQuarter = Number.isInteger(hours * 4)
@@ -316,94 +344,81 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
     finish.current = null
     setTall(false)
     if (status !== "ready") { sky.current?.stretch(value / 3); setPhase("done"); tell(value) }
-    setNote("")
+    setNote(null)
     setText(String(value))
     run(program(String(value), color))
   }
+  const ran = !quiet || last.how !== "saved"
   const changed = last.hours !== hours || last.color !== color
-  /** The sky is pinned on phones. A control reached with the keyboard must not end up under it. */
+  /** On phones the sky is pinned over the program. A control reached with the keyboard must not end up under it. */
   const clear = (e: React.FocusEvent) => {
-    const top = e.currentTarget.parentElement!.querySelector(".d-sky")!
-    if (getComputedStyle(top).position !== "sticky") return
     const at = e.target
+    const top = canvas.current!.closest(".d-sky")!
+    if (innerWidth >= 960 || !at.matches(":focus-visible")) return // a finger's page stays put
     requestAnimationFrame(() => {
-      const under = top.getBoundingClientRect().bottom + 14 - at.getBoundingClientRect().top
-      if (under > 0 && top.getBoundingClientRect().top <= 0) window.scrollBy({ top: -under, behavior: "instant" })
+      const under = top.getBoundingClientRect().bottom + 34 - at.getBoundingClientRect().top
+      if (under > 0) window.scrollBy({ top: -under, behavior: "instant" })
     })
   }
-  const inColor = { starlight: "", gold: ", in gold", green: ", in green", rainbow: ", in rainbow colors" }[last.color]
-  const say = status === "failed" ? "Python didn’t load. Check your connection, then press Run again."
-    : status === "loading" ? "Starting Python. Only the first run waits."
-    : phase === "clearing" ? "Python is running your program."
-    : phase === "drawing" ? "Python worked out where all 1,147 stars go. Watch them get there."
-    : changed ? `${note || "That’s your change."} Press Run to see it.`
-    : last.how === "saved" ? note || "This program drew that sky. Change the number or the color, then press Run."
-    : last.hours === 0 ? `${note || "You ran it with zero hours, so nothing moved."} Those are the stars at 8 p.m.`
-    : last.how === "drag" ? "Each time you move it, Python runs the whole program again, top to bottom."
-    : `${note || "You ran a program."} ${plural(last.hours)} times 15 turned every star ${Number((last.hours * 15).toFixed(2))} degrees${inColor}.`
+  const waiting = status === "loading", lost = status === "failed"
+  const busy = waiting || phase !== "done"
+  // The one thing to say right now. Version a says it as a Python comment beside the line, b in the sentence above it.
+  const aside = lost ? "didn’t load. Run it again" : waiting ? "starting Python" : busy ? "turning the sky"
+    : note ? note[1] : (changed ? "now press Run" : last.how === "saved" ? "try 6" : last.how === "drag" ? "ran again" : "you ran Python")
+  const under = lost ? "Python didn’t load. Press Run again." : waiting ? "Starting Python for the first time." : busy ? "Python is turning 1,147 stars."
+    : note ? note[0] : (last.how === "saved" ? "Python and AI courses made on Guam." : changed ? "Press Run to see your change."
+    : last.how === "drag" ? "Python ran it all again." : "You ran Python. Try another number.")
+  const turned = Number((hours * 15).toFixed(2))
 
+  const lead = (
+    <div className="d-lead">
+      {children}
+      {quiet ? <p aria-live="polite">{under}</p> : <p>Python and AI courses made on Guam.</p>}
+    </div>
+  )
   return (
-    <section className="d-night d-hero">
-      <div className="d-wrap d-first">
-        <div className="d-bench" data-tall={tall || undefined}>
-          <div className="d-lead">
-            {children}
-            <p>Python and AI courses made on Guam. <span>{last.how === "saved" ? "Change the 3 to 6 and press Run." : "Try another number or color."}</span></p>
-          </div>
-          <div className="d-sky">
-            <div className="d-window">
-              <div className="d-dome">
-                <canvas ref={canvas} role="img" aria-label={`Star trails over the sea, looking north from Guam. ${plural(last.hours)} of stars turning around Polaris.`} />
-              </div>
-              <p className="d-polaris"><span>Polaris</span></p>
+    <section className="d-night d-hero" data-hero={hero}>
+      <div className="d-bench" data-tall={tall || undefined}>
+        {quiet ? null : lead}
+        <div className="d-sky">
+          <div className="d-window">
+            <div className="d-dome">
+              <canvas ref={canvas} role="img" aria-label={ran ? `Star trails over the sea, looking north from Guam. ${plural(last.hours)} of stars turning around Polaris.` : "Stars over the sea at 8 p.m., looking north from Guam."} />
             </div>
-            <p className="d-strip"><span className="d-clock" aria-hidden="true" ref={time}>11:00 p.m.</span><span>Looking north from Guam</span></p>
           </div>
-          <form className="d-lesson" data-phase={phase} data-whole={whole || undefined} onFocus={clear} onSubmit={(e) => { e.preventDefault(); press(e.currentTarget) }}>
-            <Editor
-              file="stars.py"
-              label="Your first program"
-              run={<><button type="button" className="d-whole" aria-expanded={whole} onClick={() => setWhole(!whole)}>{whole ? "Show less" : <><span>Show all</span><span>All</span> 7 lines</>}</button><RunButton busy={status === "loading"} /></>}
-              bar={<p className="d-prints"><span>It prints</span><samp>{phase === "done" ? last.line : "\u00a0"}</samp></p>}
-            >
-              <Line n={1}><Py>from guam import stars, draw</Py></Line>
-              <Line n={2}><Py># Change these two</Py></Line>
-              <Line n={3} on>hours = <input
-                inputMode="decimal" autoComplete="off" enterKeyHint="go" aria-label="hours, from 0 to 9" value={text} maxLength={4}
-                style={{ width: `${Math.max(1, text.length) + 1.2}ch` }}
-                onFocus={(e) => { start(); e.target.select() }}
-                onKeyDown={(e) => { entered.current = e.key === "Enter" }}
-                onChange={(e) => { setText(e.target.value.replace(/[^\d.-]/g, "")); setNote("") }}
-                onBlur={settle} /></Line>
-              <Line n={4} on>color = <span data-k="s">&quot;</span><select
-                aria-label="color of the trails" value={color} style={{ width: `${color.length + 3.2}ch` }}
-                onFocus={start} onChange={(e) => setColor(e.target.value as Color)}>
-                {COLORS.map((c) => <option key={c}>{c}</option>)}
-              </select><span data-k="s">&quot;</span></Line>
-              <Line n={5} live={phase === "drawing"}><Py>for star in stars:</Py></Line>
-              <Line n={6} live={phase === "drawing"}><Py>{"    draw(star, hours * 15, color)"}</Py></Line>
-              <Line n={7}><Py>{'print(f"Hours drawn: {hours}")'}</Py></Line>
-            </Editor>
-            <p className="d-say" aria-live="polite" data-done={last.how !== "saved" || undefined}>{say}</p>
-            <label className="d-slide">
-              <span>Or drag it: 8 p.m. to {clock(hours).replace(":00", "")}</span>
-              <input type="range" min={0} max={MOST} step={onQuarter ? 0.25 : 0.01} value={hours} aria-label="hours" aria-valuetext={`${plural(hours)}, 8 p.m. to ${clock(hours)}`}
-                style={{ ["--at" as string]: hours / MOST }}
-                onPointerDown={start} onFocus={start} onChange={(e) => drag(Number(e.target.value))} />
-            </label>
-            <p className="d-where">This is Guam’s northern sky on the night of {day}, the day we plan to open Python Fundamentals.</p>
-          </form>
+          <p className="d-clock" aria-hidden="true"><span ref={time}>{quiet ? "8:00 p.m." : "11:00 p.m."}</span></p>
         </div>
-        <div className="d-read">
+        {quiet ? lead : null}
+        <form className="d-lesson" onFocus={clear} onSubmit={(e) => { e.preventDefault(); press(e.currentTarget) }}>
+          <p className="d-one"><label><span>hours = </span><input
+            inputMode="decimal" autoComplete="off" enterKeyHint="go" aria-label="hours, from 0 to 9" value={text} maxLength={4}
+            style={{ width: `${Math.max(1, text.length) + 1.1}ch` }}
+            onFocus={(e) => { start(); e.target.select() }}
+            onKeyDown={(e) => { entered.current = e.key === "Enter" }}
+            onChange={(e) => { setText(e.target.value.replace(/[^\d.-]/g, "")); setNote(null) }}
+            onBlur={settle} /></label>{quiet ? null : <span className="d-aside" aria-live="polite"># {aside}</span>}</p>
+          <RunButton busy={waiting} onPointerDown={start} />
+        </form>
+        <div className="d-read" onFocus={clear}>
           <h2>You can already read this.</h2>
+          <p>It’s the whole program: seven lines. Change it here and the sky follows.</p>
           <dl>
             <div><dt><Py>from guam import stars, draw</Py></dt><dd>Bring in two things we made for this page: Guam’s stars and a tool to draw them.</dd></div>
-            <div className="d-wide"><dt><Py># Change these two</Py></dt><dd>A note for people. Python skips it.</dd></div>
-            <div><dt><Py>{`hours = ${last.hours}`}</Py></dt><dd>Give a number a name, so you can use it again.</dd></div>
-            <div className="d-paint"><dt><Py>{`color = "${last.color}"`}</Py></dt><dd>Words go in quotes. {PAINTED[last.color]}</dd></div>
+            <div><dt><Py># Change these two</Py></dt><dd>A note for people. Python skips it.</dd></div>
+            <div><dt>hours = <b className="d-yours">{hours}</b></dt><dd>Give a number a name, so you can use it again.
+              <input className="d-slide" type="range" min={0} max={MOST} step={onQuarter ? 0.25 : 0.01} value={hours} aria-label="hours" aria-valuetext={`${plural(hours)}, 8 p.m. to ${clock(hours)}`}
+                style={{ ["--at" as string]: hours / MOST }}
+                onPointerDown={start} onFocus={start} onChange={(e) => drag(Number(e.target.value))} /></dd></div>
+            <div className="d-paint"><dt>color = <span data-k="s">&quot;</span><select
+              aria-label="color of the trails" value={color} style={{ width: `${color.length + 3.2}ch` }}
+              onFocus={start} onPointerDown={start} onChange={(e) => { const c = e.target.value as Color; setColor(c); setNote(null); go(hours, c) }}>
+              {COLORS.map((c) => <option key={c}>{c}</option>)}
+            </select><span data-k="s">&quot;</span></dt><dd>Words go in quotes. {PAINTED[color]}</dd></div>
             <div><dt><Py>for star in stars:</Py></dt><dd>Take the stars one at a time, all{"\u00a0"}1,147.</dd></div>
-            <div><dt><Py>draw(star, hours * 15, color)</Py></dt><dd>Draw each one. The sky turns 15 degrees an hour.</dd></div>
+            <div className="d-turn"><dt><Py>{"    draw(star, hours * 15, color)"}</Py></dt><dd>Draw each one. The sky turns 15 degrees an hour, so {plural(hours)} is {turned}{"\u00a0"}degrees.</dd></div>
+            <div><dt><Py>{'print(f"Hours drawn: {hours}")'}</Py></dt><dd>Say what it did. <samp data-old={(changed && !busy) || undefined}>{lost ? "Python didn’t load. Try again." : waiting ? "Starting Python…" : !ran && !busy ? "Not run yet" : busy ? "\u00a0" : last.line}</samp></dd></div>
           </dl>
+          <p className="d-where">This is Guam’s northern sky on the night of {day}, the day we plan to open Python Fundamentals.</p>
         </div>
       </div>
     </section>

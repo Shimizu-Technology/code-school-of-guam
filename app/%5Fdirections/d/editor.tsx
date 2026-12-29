@@ -9,9 +9,9 @@ export function Editor({ file, children, label, run, bar }: { file: string; chil
   )
 }
 
-/** A numbered line. `on` marks a line the visitor is asked to change, `live` one that Python's answer is showing now. */
-export function Line({ n, on, live, children }: { n: number; on?: boolean; live?: boolean; children?: React.ReactNode }) {
-  return <p data-on={on || undefined} data-live={live || undefined}><span className="d-n" aria-hidden="true">{n}</span><code>{children}</code></p>
+/** A numbered line. `on` marks a line the visitor is asked to change. */
+export function Line({ n, on, children }: { n: number; on?: boolean; children?: React.ReactNode }) {
+  return <p data-on={on || undefined}><span className="d-n" aria-hidden="true">{n}</span><code>{children}</code></p>
 }
 
 const TOKEN = /(#.*$)|(f?"[^"]*")|\b(from|import|for|in|if|else|def|return)\b|\b(\d+)\b/g
@@ -30,9 +30,9 @@ export function Py({ children }: { children: string }) {
   return <>{out}</>
 }
 
-export function RunButton({ busy }: { busy: boolean }) {
+export function RunButton({ busy, onPointerDown }: { busy: boolean; onPointerDown?: () => void }) {
   return (
-    <button type="submit" className="d-run">
+    <button type="submit" className="d-run" onPointerDown={onPointerDown}>
       <svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M1 1v12l10-6z" fill="currentColor" /></svg>
       {busy ? "Starting" : "Run"}
     </button>
