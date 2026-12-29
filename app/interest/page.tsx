@@ -6,7 +6,7 @@ import { buildSocialMetadata } from "@/lib/metadata"
 
 export const metadata: Metadata = {
   title: "Future Bootcamp Updates",
-  description: "Get notified if Code School of Guam schedules a future full bootcamp cohort, or switch to Python updates or partnership inquiries.",
+  description: "Get notified if Code School of Guam schedules a future full bootcamp cohort, or switch to course updates or partnership inquiries.",
   alternates: { canonical: "/interest" },
   ...buildSocialMetadata({
     title: "Future Bootcamp Updates | Code School of Guam",
@@ -27,7 +27,7 @@ export default function InterestPage() {
             Ask about a future bootcamp.
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-600">
-            The March 2026 bootcamp is closed. Leave your email to hear if we schedule another cohort, or choose Python updates or a partnership inquiry below.
+            The March 2026 bootcamp is closed. Leave your email to hear if we schedule another cohort, or choose course updates or a partnership inquiry below.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-5 text-sm text-slate-600">
             <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4 text-ruby-700" aria-hidden="true" /> Full program dates unannounced</span>
@@ -41,7 +41,7 @@ export default function InterestPage() {
           <p className="csg-label text-ruby-700">Your interest matters</p>
           <h2 className="mt-3 font-serif text-4xl font-semibold leading-tight text-slate-950">Help shape what runs next.</h2>
           <p className="mt-4 leading-7 text-slate-600">
-            Only Name, Email, and Consent are required. Share your timing or goals if you&apos;d like to help us plan instructor capacity and future runs.
+            For bootcamp updates, we require your name, email, and consent. Share your timing or goals if you&apos;d like to help us plan instructor capacity and future runs.
           </p>
           <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
             <h3 className="font-semibold text-slate-900">March 2026 cohort</h3>

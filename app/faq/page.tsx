@@ -87,7 +87,7 @@ export default function FAQPage() {
       </section>
       <section className="bg-ruby-700 py-14 text-white">
         <div className="container mx-auto flex flex-col gap-6 px-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
-          <div><h2 className="font-serif text-3xl font-semibold md:text-4xl">Find your starting point.</h2><p className="mt-2 text-ruby-100">{PYTHON_STATUS}</p></div>
+          <div><h2 className="font-serif text-3xl font-semibold md:text-4xl">Find your starting point.</h2><p className="mt-2 text-ruby-100">Python Fundamentals · {PYTHON_STATUS}</p></div>
           <div className="flex flex-wrap gap-3"><Link href={PYTHON_UPDATES_HREF} className="inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 py-3 font-semibold text-ruby-800">{PYTHON_UPDATES_LABEL} <ArrowRight className="h-4 w-4" /></Link><Link href="/interest" className="inline-flex min-h-12 items-center rounded-md border border-white/60 px-5 py-3 font-semibold text-white">Bootcamp updates</Link></div>
         </div>
       </section>

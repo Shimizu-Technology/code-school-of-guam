@@ -252,16 +252,46 @@ body {
 }
 
 @layer components {
-  /* Chat window: fades and scales in from the launcher corner; resizing is instant. */
+  /* Chat window: anchored under the mobile header (< lg) and above the desktop launcher (lg+). */
   .csg-chat-window {
-    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4rem);
-    height: min(500px, calc(100dvh - 6rem - env(safe-area-inset-bottom) - env(safe-area-inset-top)));
-    transform-origin: bottom right;
+    top: calc(4.5rem + env(safe-area-inset-top) + 0.5rem);
+    height: min(500px, calc(100dvh - 5.5rem - env(safe-area-inset-bottom) - env(safe-area-inset-top)));
+    transform-origin: top right;
     animation: csg-pop-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @media (min-width: 64rem) {
+    .csg-chat-window {
+      top: auto;
+      bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.5rem);
+      height: min(500px, calc(100dvh - 6rem - env(safe-area-inset-bottom) - env(safe-area-inset-top)));
+      transform-origin: bottom right;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .csg-chat-window { animation-name: csg-fade-in; }
   }
+}
+
+/* Short screens (a phone on its side): use the full height so messages and the
+   input both fit. Unlayered so it wins over the sm: height utilities. */
+@media (max-height: 420px) {
+  .csg-chat-window {
+    top: 0.5rem;
+    bottom: auto;
+    height: calc(100dvh - 1rem);
+    max-height: none;
+  }
+  .csg-chat-tagline { display: none; }
+  /* The floating button would cover Send. The window has its own close button. */
+  .chat-launcher[aria-expanded="true"] { display: none; }
+  .csg-chat-header { padding-block: 0; }
+  .csg-chat-input { padding-block: 0.375rem; }
+}
+
+/* With the keyboard open there's no room for the AI notice either. It comes back
+   when the keyboard closes. */
+@media (max-height: 300px) {
+  .csg-chat-notice { display: none; }
 }
 
 /* Shared public-site controls and restrained editorial page openings. */

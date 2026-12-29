@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// Browser checks for the homepage hero editor (not part of `npm run check`; run after `npm run build`).
+// Browser checks: homepage editor, chat window, interest form (not part of `npm run check`; run after `npm run build`).
 //   npx playwright test --project=desktop-chrome --project=mobile-chrome
 //   iPhone WebKit: run on a machine where WebKit starts (on the Mac mini, use asus-test).
 const port = Number(process.env.E2E_PORT ?? 3210)
