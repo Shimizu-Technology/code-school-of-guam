@@ -12,9 +12,11 @@ async function put(mp, name) {
 }
 
 self.onmessage = async ({ data: { id, code, use } }) => {
+  let loaded = false
   try {
     const mp = await ready
     for (const name of use) await put(mp, name)
+    loaded = true
     text = ""
     let trails
     if (use.includes("guam.py")) {
@@ -25,7 +27,7 @@ self.onmessage = async ({ data: { id, code, use } }) => {
     } else mp.runPython(code)
     self.postMessage({ id, ok: true, text, trails }, trails ? [trails] : [])
   } catch (error) {
-    self.postMessage({ id, ok: false, text, error: String(error.message ?? error) })
+    self.postMessage({ id, ok: false, loaded, text, error: String(error.message ?? error) })
   }
 }
 self.postMessage({ id: 0, up: true })

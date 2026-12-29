@@ -25,22 +25,23 @@ export function useMicroPython(use: readonly string[], onAnswer: (a: Answer) => 
     worker.current?.postMessage({ id: id.current, code, use })
   }, [use])
 
+  /** Loads Python early, quietly. Only a run says it is waiting. */
   const start = useCallback(() => {
     if (worker.current) return
-    setStatus("loading")
     const w = new Worker("/directions/sky/worker.js", { type: "module" })
     const fail = () => {
+      const asked = busy.current
       w.terminate()
       worker.current = null
       busy.current = false
       next.current = null
-      setStatus("failed")
+      if (asked) setStatus("failed")
     }
     w.onerror = fail
     w.onmessage = ({ data }) => {
       if (data.id !== id.current || data.up) return
+      if (!data.ok && !data.loaded) return fail()
       busy.current = false
-      if (!data.ok && /fetch|wasm|\.py|\.txt/i.test(data.error)) return fail()
       setStatus("ready")
       cb.current(data)
       if (next.current !== null) { const code = next.current; next.current = null; send(code) }
@@ -50,6 +51,7 @@ export function useMicroPython(use: readonly string[], onAnswer: (a: Answer) => 
 
   const run = useCallback((code: string) => {
     start()
+    setStatus((s) => (s === "ready" ? s : "loading"))
     if (busy.current) next.current = code
     else send(code)
   }, [send, start])

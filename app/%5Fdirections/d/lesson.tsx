@@ -2,14 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useMicroPython, type Answer } from "../_shared/use-micropython"
+import { Editor, Line, Py, RunButton } from "./editor"
 
 const USE = ["guam.py", "stars.txt"] as const
 const MOST = 9 // 8 p.m. to 5 a.m.: the whole dark part of the night on that date
 const program = (hours: string) => `from guam import stars, draw
 
+# Change this number
 hours = ${hours}
 for star in stars:
-    draw(star, turn=hours * 15)
+    draw(star, hours * 15)
+print(f"{hours} hours drawn")
 `
 const TINTS = ["#b9ccff", "#dfe8ff", "#fff6e6", "#ffdcae", "#ffbd8a"]
 /** brightest first: [up to this magnitude, line width, opacity] */
@@ -111,17 +114,24 @@ function painter(canvas: HTMLCanvasElement, stars: { step: number; tint: number 
   measure()
   return {
     show(next: Float32Array, ease: number) { goal = next; if (ease) go(ease); else { cancelAnimationFrame(frame); jump() } },
+    /** Back to bare stars, so the next answer draws the whole night again. */
+    rewind() { for (let i = 0; i < n; i++) now[i] = trails[i * 4 + 2] },
     resize() { measure(); paint() },
     stop() { cancelAnimationFrame(frame) },
   }
 }
 
-export function Sky({ children, day }: { children: React.ReactNode; day: string }) {
+type Last = { hours: string; how: "saved" | "run" | "drag" }
+
+/** The first lesson: a program that draws the sky above it. Change one number, press Run. */
+export function Lesson({ children, day }: { children: React.ReactNode; day: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const paint = useRef<ReturnType<typeof painter> | null>(null)
   const still = useRef(false)
+  const how = useRef<Last["how"]>("saved")
   const [text, setText] = useState("3")
-  const [drawn, setDrawn] = useState(0)
+  const [last, setLast] = useState<Last>({ hours: "3", how: "saved" })
+  const [out, setOut] = useState("3 hours drawn")
   const hours = Math.min(MOST, Math.max(0, Number.parseFloat(text) || 0))
 
   useEffect(() => {
@@ -151,51 +161,80 @@ export function Sky({ children, day }: { children: React.ReactNode; day: string 
 
   const answer = useCallback((a: Answer) => {
     if (!a.ok || !a.trails) return
-    const trails = new Float32Array(a.trails)
-    paint.current?.show(trails, still.current ? 0 : 90)
-    setDrawn(trails.length / 4)
+    const pressed = how.current === "run"
+    if (pressed && !still.current) paint.current?.rewind()
+    paint.current?.show(new Float32Array(a.trails), still.current ? 0 : pressed ? 420 : 90)
+    const line = a.text.trim()
+    setOut(line)
+    setLast({ hours: line.split(" ")[0], how: how.current })
   }, [])
   const { status, run, start } = useMicroPython(USE, answer)
 
-  const change = (value: string) => {
-    setText(value)
-    const n = Number.parseFloat(value)
-    if (n >= 0 && n <= MOST) run(program(String(n)))
+  const go = (value: number, by: Last["how"]) => {
+    how.current = by
+    setText(String(value))
+    run(program(String(value)))
   }
-  const say = status === "failed" ? "Python didn’t load. Check your connection, then move it again."
-    : status === "loading" ? "Starting Python. Only the first change waits."
-    : drawn ? `You changed one number. Python redrew ${drawn.toLocaleString("en-US")} stars.`
-    : "Change the 3. Python redraws the night."
+  const waiting = Number.parseFloat(last.hours) !== hours
+  const say = status === "failed" ? "Python didn’t load. Check your connection, then press Run again."
+    : status === "loading" ? "Starting Python. Only the first run waits."
+    : waiting ? `The sky still shows ${last.hours} hours. Press Run.`
+    : last.how === "saved" ? "This program drew the sky. Change the 3 to any number from 0 to 9, then press Run."
+    : hours === 0 ? "You ran it with zero hours, so nothing moved. Those are the stars at 8 p.m."
+    : last.how === "drag" ? "Each time you move it, Python runs the whole program again, top to bottom."
+    : `You ran a program. It took ${hours} ${hours === 1 ? "hour" : "hours"}, times 15, and turned every star ${hours * 15} degrees.`
 
   return (
-    <section className="d-hero">
+    <section className="d-night d-hero">
       <div className="d-sky">
-        <canvas ref={canvas} role="img" aria-label={`Star trails over the sea, looking north from Guam. ${hours} hours of stars turning around Polaris.`} />
+        <canvas ref={canvas} role="img" aria-label={`Star trails over the sea, looking north from Guam. ${last.hours} hours of stars turning around Polaris.`} />
         <p className="d-polaris"><span>Polaris</span></p>
-        <div className="d-lead">{children}</div>
       </div>
-      <form className="d-sea" onSubmit={(e) => { e.preventDefault(); change(text) }}>
-        <div className="d-code" role="group" aria-label="A Python program you can change">
-          <p><i>from</i> guam <i>import</i> stars, draw</p>
-          <p className="d-gap">&nbsp;</p>
-          <p>hours = <input
-            inputMode="decimal" autoComplete="off" aria-label="hours, from 0 to 9" value={text} maxLength={3} size={3}
-            style={{ width: `${Math.max(1, text.length) + 1.2}ch` }}
-            onFocus={(e) => { start(); e.target.select() }}
-            onChange={(e) => change(e.target.value.replace(/[^\d.]/g, ""))}
-            onBlur={() => { if (text !== String(hours)) change(String(hours)) }} /></p>
-          <p><i>for</i> star <i>in</i> stars:</p>
-          <p>{"    "}draw(star, turn=hours * <b>15</b>)</p>
+      <div className="d-wrap d-first">
+        <div className="d-lead">{children}</div>
+        <form className="d-lesson" onSubmit={(e) => { e.preventDefault(); go(hours, "run") }}>
+          <Editor
+            file="stars.py"
+            label="Your first program"
+            bar={
+              <div className="d-bar-run">
+                <RunButton busy={status === "loading"} />
+                <output><span className="vh">Python printed: </span>{out}</output>
+              </div>
+            }
+          >
+            <Line n={1}><Py>from guam import stars, draw</Py></Line>
+            <Line n={2} />
+            <Line n={3}><Py># Change this number</Py></Line>
+            <Line n={4} on>hours = <input
+              inputMode="decimal" autoComplete="off" enterKeyHint="go" aria-label="hours, from 0 to 9" value={text} maxLength={4}
+              style={{ width: `${Math.max(1, text.length) + 1.2}ch` }}
+              onFocus={(e) => { start(); e.target.select() }}
+              onChange={(e) => setText(e.target.value.replace(/[^\d.]/g, ""))}
+              onBlur={() => { if (text !== String(hours)) setText(String(hours)) }} /></Line>
+            <Line n={5}><Py>for star in stars:</Py></Line>
+            <Line n={6}><Py>{"    draw(star, hours * 15)"}</Py></Line>
+            <Line n={7}><Py>{'print(f"{hours} hours drawn")'}</Py></Line>
+          </Editor>
+          <p className="d-say" aria-live="polite" data-done={last.how !== "saved" || undefined}>{say}</p>
+          <label className="d-slide">
+            <span>Or drag it: 8 p.m. to {hours ? clock(hours) : "8 p.m."}</span>
+            <input type="range" min={0} max={MOST} step={0.25} value={hours} aria-label="hours" aria-valuetext={`${hours} hours, 8 p.m. to ${clock(hours)}`}
+              style={{ ["--at" as string]: hours / MOST }}
+              onPointerDown={start} onFocus={start} onChange={(e) => go(Number(e.target.value), "drag")} />
+          </label>
+        </form>
+        <div className="d-read">
+          <p className="d-where">Guam’s northern sky on {day}, the night we plan to open Python Fundamentals.</p>
+          <h2>You can already read this.</h2>
+          <dl>
+            <div><dt><Py># Change this number</Py></dt><dd>A note for people. Python skips it.</dd></div>
+            <div><dt><Py>hours = 3</Py></dt><dd>Give a number a name, so you can use it again.</dd></div>
+            <div><dt><Py>for star in stars:</Py></dt><dd>Take the stars one at a time, all 1,147 of them.</dd></div>
+            <div><dt><Py>draw(star, hours * 15)</Py></dt><dd>Draw each one. The sky turns 15 degrees an hour.</dd></div>
+          </dl>
         </div>
-        <div className="d-turn">
-          <p className="d-span"><b>{hours} {hours === 1 ? "hour" : "hours"}</b> of stars, {hours ? <>8 p.m. to {clock(hours)}</> : <>at 8 p.m.</>}</p>
-          <input type="range" min={0} max={MOST} step={0.25} value={hours} aria-label="hours" aria-valuetext={`${hours} hours, 8 p.m. to ${clock(hours)}`}
-            style={{ ["--at" as string]: hours / MOST }}
-            onPointerDown={start} onFocus={start} onChange={(e) => change(e.target.value)} />
-          <p className="d-say" data-done={drawn > 0 || undefined}>{say}</p>
-        </div>
-        <p className="d-note">Guam’s northern sky on {day}, the night we plan to open Python Fundamentals. The Earth turns 15 degrees an hour. Polaris sits about 13 degrees up, because Guam is 13 degrees north.</p>
-      </form>
+      </div>
     </section>
   )
 }
