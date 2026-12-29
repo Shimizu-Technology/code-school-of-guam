@@ -96,7 +96,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "How do I log in if I'm already a student or alumnus?",
-        answer: "Use Student Login in the top navigation to open Hafa Class, where enrolled students and alumni access lessons, exercises, and feedback.",
+        answer: "Use Student Login in the top navigation to open Hafa Class (formerly CSG Learn), where enrolled students and alumni access lessons, exercises, and feedback.",
         links: [{ label: "Hafa Class", href: "https://learn.codeschoolofguam.com/" }],
       },
       {

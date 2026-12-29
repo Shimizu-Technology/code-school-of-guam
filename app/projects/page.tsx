@@ -76,9 +76,9 @@ const productionExamples = [
     surface: "bg-[#f8efe0]",
   },
   {
-    title: "Hafa Class",
+    title: "Hafa Class (formerly CSG Learn)",
     type: "School learning platform",
-    description: "The private platform for lessons, recordings, grading, progress tracking, and cohort management. Formerly CSG Learn.",
+    description: "The private platform for lessons, recordings, grading, progress tracking, and cohort management.",
     image: "/CSG-Logo.png",
     href: "https://learn.codeschoolofguam.com/",
     surface: "bg-[#191920]",

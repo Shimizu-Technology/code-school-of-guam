@@ -193,7 +193,7 @@ test('Hafa Class naming is consistent and header nav matches the approved menu',
   const projectsText = new JSDOM(pages.get('/projects')).window.document.querySelector('main').textContent
   assert.doesNotMatch(projectsText, /CSG Learning Hub/)
   assert.match(projectsText, /Hafa Class/)
-  assert.match(projectsText, /Formerly CSG Learn\./)
+  assert.match(projectsText, /Hafa Class \(formerly CSG Learn\)/)
   const homeDoc = new JSDOM(pages.get('/')).window.document
   const headerLinks = Array.from(homeDoc.querySelectorAll('header nav a')).map((a) => a.textContent.trim())
   assert.deepEqual(headerLinks, [
