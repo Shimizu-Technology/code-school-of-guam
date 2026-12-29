@@ -9,7 +9,7 @@ import { Editor, Line, Py } from "./editor"
 import { Fix } from "./fix"
 import { Lesson } from "./lesson"
 import { LOOKS } from "./looks"
-import { REPORT_FILE, REPORT_LINES, REPORT_PRINTS } from "./report"
+import { REPORT_FILE, REPORT_LINES } from "./report"
 
 const REPORT_URL = buildHafaCodePythonUrl(REPORT_LINES.join("\n"), { title: "Expense report", filename: REPORT_FILE, starterKey: "csg-site-expense-report" })
 
@@ -20,12 +20,11 @@ export default function DirectionD() {
       <div id="content" tabIndex={-1}>
         <Lesson day={`${pythonOpens.month} ${pythonOpens.day}, ${pythonOpens.year}`}>
           <h1>Where Guam learns to&nbsp;code.</h1>
-          <p>Python and AI courses made on Guam. Change the 3 to 6 and press Run to draw six hours of sky.</p>
         </Lesson>
 
         <section className="d-day">
           <div className="d-wrap d-class">
-            <Image src="/directions/class.webp" alt="Two students side by side at their laptops, one with a code editor open" width={690} height={430} quality={90} sizes="(min-width: 960px) 640px, 100vw" />
+            <Image src="/directions/class.webp" alt="Two students side by side at their laptops, one with a code editor open" width={1600} height={997} sizes="(min-width: 960px) 640px, 100vw" />
             <div>
               <h2>Eleven people started our first two classes. <span>All eleven finished.</span></h2>
               <p>Guam engineers teach our new courses, and the CSG team answers your questions.</p>
@@ -35,7 +34,7 @@ export default function DirectionD() {
           <div className="d-wrap d-courses" id="courses">
             <p className="d-note"># courses</p>
             <h2>Three courses open in 2027</h2>
-            <p className="d-how">All three are online and self-paced. Enrollment isn’t open yet. Join the list and we’ll send you updates; it doesn’t hold a seat.</p>
+            <p className="d-how">All three are for adults, online and self-paced. Enrollment isn’t open yet. Join the list and we’ll send you updates; it doesn’t hold a seat.</p>
             <div className="d-table">
               {CHOICES.map(({ who, course, opens, get, how, help }, i) => {
                 const Look = LOOKS[i]
@@ -52,7 +51,7 @@ export default function DirectionD() {
                       <div data-tbd={!help || undefined}><dt>Price</dt><dd><b>{"price" in course ? course.price : course.offer}</b>{help ? <span>{help}</span> : null}</dd></div>
                     </dl>
                     <Look />
-                    <Link href={course.interestHref} className="d-link">{course.updateLabel}</Link>
+                    <Link href={course.interestHref} className="d-link d-get">{course.updateLabel}</Link>
                   </article>
                 )
               })}
@@ -71,33 +70,27 @@ export default function DirectionD() {
               <div>
                 <h3>By the end, you write an expense report</h3>
                 <p>This short version adds up three costs and says what’s left of $120. Go over, and it says by how much.</p>
-                <p className="d-links">
-                  <Link href={python.interestHref} className="d-btn">{python.updateLabel}</Link>
-                  <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" className="d-link">Open it in Hafa Code</a>
-                </p>
               </div>
-              <div>
-                <samp>{REPORT_PRINTS.join("\n")}</samp>
-                <details className="d-code-box">
-                  <summary>See the code</summary>
-                  <Editor file={REPORT_FILE} label="A short version of the expense report">
-                    {REPORT_LINES.map((line, i) => <Line key={i} n={i + 1}><Py>{line}</Py></Line>)}
-                  </Editor>
-                </details>
-              </div>
+              <p className="d-links">
+                <Link href={python.interestHref} className="d-btn">{python.updateLabel}</Link>
+                <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" className="d-link">Open it in Hafa Code</a>
+              </p>
+              <details className="d-code-box">
+                <summary>See the code</summary>
+                <Editor file={REPORT_FILE} label="A short version of the expense report">
+                  {REPORT_LINES.map((line, i) => <Line key={i} n={i + 1}><Py>{line}</Py></Line>)}
+                </Editor>
+              </details>
             </div>
           </div>
         </section>
 
-        <section className="d-night d-work">
+        <section className="d-day d-sage d-work">
           <div className="d-wrap">
             <div className="d-head">
-              <div>
-                <p className="d-note"># student work</p>
-                <h2>Then people build their own.</h2>
-                <p>Our 2025 bootcamp graduates made these four apps. The bootcamps have closed, and the courses above are smaller first steps.</p>
-              </div>
-              <Image src="/images/home/mini-capstone-demo.webp" alt="A student points at an app on a large TV while classmates watch from the table" width={1600} height={743} sizes="(min-width: 960px) 640px, 100vw" />
+              <p className="d-note"># student work</p>
+              <h2>Then people build their own.</h2>
+              <p>Our 2025 bootcamp graduates made these four apps. The bootcamps have closed, and the courses above are smaller first steps.</p>
             </div>
             <Apps />
             <p className="d-fine">Screens show sample data. <Link href="/projects">See more student work</Link></p>

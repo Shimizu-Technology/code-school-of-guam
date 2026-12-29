@@ -16,6 +16,12 @@ for star in stars:
     draw(star, hours * 15, color)
 print(f"Hours drawn: {hours}")
 `
+const PAINTED: Record<Color, string> = {
+  starlight: "Here, each star keeps its own color.",
+  gold: "Here, every trail is gold.",
+  green: "Here, every trail is green.",
+  rainbow: "Here, ten colors circle Polaris.",
+}
 /** What guam.py's paint numbers look like: five real star colors, gold, green, then ten rainbow bands. */
 const PAINTS = [
   "#b9ccff", "#dfe8ff", "#fff6e6", "#ffdcae", "#ffbd8a", "#ffc861", "#a9c98a",
@@ -50,13 +56,21 @@ function painter(canvas: HTMLCanvasElement, steps: number[], first: Float32Array
   let clearing = false, next: (() => void) | null = null
   for (let i = 0; i < n; i++) begin[i] = now[i] = first[i * SIZE + 2]
 
-  function measure() {
-    const css = getComputedStyle(canvas)
-    dpr = Math.min(window.devicePixelRatio || 1, 2)
-    w = canvas.clientWidth
-    h = canvas.clientHeight
+  /** Fewer pixels while a phone's stars are moving, all of them once they stop. */
+  function sharpen(most: number) {
+    const want = Math.min(window.devicePixelRatio || 1, most)
+    if (want === dpr) return
+    dpr = want
     canvas.width = Math.round(w * dpr)
     canvas.height = Math.round(h * dpr)
+  }
+
+  function measure() {
+    const css = getComputedStyle(canvas)
+    w = canvas.clientWidth
+    h = canvas.clientHeight
+    dpr = 0
+    sharpen(2)
     const scale = parseFloat(css.getPropertyValue("--scale"))
     left = (parseFloat(css.getPropertyValue("--north")) / 100) * w
     seen = []
@@ -89,6 +103,7 @@ function painter(canvas: HTMLCanvasElement, steps: number[], first: Float32Array
 
   /** `heads` makes the stars themselves brighter while they travel. */
   function paint(heads = 0) {
+    sharpen(heads && w < 640 ? 1.5 : 2)
     ctx.setTransform(dpr, 0, 0, -dpr, left * dpr, h * dpr)
     ctx.clearRect(-left, 0, w, h)
     ctx.lineCap = "round"
@@ -157,7 +172,7 @@ function painter(canvas: HTMLCanvasElement, steps: number[], first: Float32Array
       run(CLEAR_MS, (part) => {
         const k = (1 - part) ** 2
         for (const i of seen) now[i] = begin[i] + (from[i] - begin[i]) * k
-        paint(part)
+        paint(Math.max(part, 0.01))
       }, () => { clearing = false; const go = next; next = null; go?.() })
     },
     /** Python answered: every star travels from its start to its end, all at once. */
@@ -176,6 +191,14 @@ function painter(canvas: HTMLCanvasElement, steps: number[], first: Float32Array
       if (clearing) next = go
       else go()
     },
+    /** Before Python has loaded: the same trails, stretched to another number of hours. Python's answer replaces it. */
+    stretch(part: number) {
+      cancelAnimationFrame(frame)
+      clearing = false
+      next = null
+      for (let i = 0; i < n; i++) now[i] = begin[i] + (first[i * SIZE + 3] - begin[i]) * part
+      paint()
+    },
     resize() { if (canvas.clientWidth !== w) { measure(); paint() } },
     stop() { cancelAnimationFrame(frame) },
   }
@@ -191,25 +214,34 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
   const shown = useRef<Float32Array | null>(null)
   const still = useRef(false)
   const how = useRef<Drawn["how"]>("saved")
+  const entered = useRef(false)
   const [text, setText] = useState("3")
   const [color, setColor] = useState<Color>("starlight")
   const [phase, setPhase] = useState<"done" | "clearing" | "drawing">("done")
   const [last, setLast] = useState<Drawn>({ hours: 3, color: "starlight", line: "Hours drawn: 3", how: "saved" })
   const [note, setNote] = useState("")
   const [whole, setWhole] = useState(false)
-  const typed = Number.parseFloat(text)
+  const [tall, setTall] = useState(false)
+  const settleSky = useRef(0)
+  const finish = useRef<(() => void) | null>(null)
+  const typed = text.trim() ? Number(text) : NaN
   const hours = Number.isNaN(typed) ? last.hours : Math.min(MOST, Math.max(0, typed))
   /** If the number had to change, say so. A first lesson never fixes your work in silence. */
   const settle = () => {
     if (text !== String(hours)) setText(String(hours))
-    if (Number.isNaN(typed)) setNote(`The number was missing, so I put ${hours} back.`)
+    if (!text.trim()) setNote(`The number was missing, so I put ${hours} back.`)
+    else if (Number.isNaN(typed)) setNote(`“${text}” isn’t a number, so I put ${hours} back.`)
     else if (typed !== hours) setNote(`This sky goes from 0 to ${MOST} hours, so I used ${hours}.`)
   }
 
   useEffect(() => {
     let gone = false
     let watch: ResizeObserver | undefined
-    still.current = matchMedia("(prefers-reduced-motion: reduce)").matches
+    const calm = matchMedia("(prefers-reduced-motion: reduce)")
+    // Asked for less motion halfway through a visit, or a sweep: go straight to the finished sky.
+    const heed = () => { still.current = calm.matches; if (calm.matches) { setTall(false); finish.current?.() } }
+    still.current = calm.matches
+    calm.addEventListener("change", heed)
     // first.bin is this same program's answer for hours = 3, saved so the page needn't load Python to open.
     Promise.all([
       fetch("/directions/sky/stars.txt").then((r) => r.text()),
@@ -225,7 +257,7 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
       watch = new ResizeObserver(() => sky.current?.resize())
       watch.observe(canvas.current)
     }).catch(() => {})
-    return () => { gone = true; watch?.disconnect(); sky.current?.stop() }
+    return () => { gone = true; calm.removeEventListener("change", heed); clearTimeout(settleSky.current); watch?.disconnect(); sky.current?.stop() }
   }, [])
 
   const tell = (h: number) => { if (time.current) time.current.textContent = clock(h) }
@@ -235,14 +267,22 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
     const trails = new Float32Array(a.trails)
     const line = a.text.trim()
     const drawn: Drawn = { hours: Number(line.match(/[\d.]+/)![0]), color: a.code.match(/color = "(\w+)"/)![1] as Color, line, how: how.current }
-    const finish = () => { shown.current = trails; tell(drawn.hours); setLast(drawn); setPhase("done") }
+    const end = () => {
+      finish.current = null
+      shown.current = trails
+      tell(drawn.hours)
+      setLast(drawn)
+      setPhase("done")
+      settleSky.current = window.setTimeout(() => setTall(false), 1100)
+    }
     if (drawn.how === "drag" || still.current) {
       sky.current?.show(trails, still.current ? 0 : 160)
-      return finish()
+      return end()
     }
+    finish.current = () => { sky.current?.show(trails); end() }
     setPhase("drawing")
     // about two seconds; a longer night takes a little longer
-    sky.current?.sweep(trails, { ms: drawn.hours ? 1300 + drawn.hours * 150 : 1, tick: (part) => tell(drawn.hours * part), done: finish })
+    sky.current?.sweep(trails, { ms: drawn.hours ? 1300 + drawn.hours * 150 : 1, tick: (part) => tell(drawn.hours * part), done: end })
   }, [])
   const { status, run, start } = useMicroPython(USE, answer)
 
@@ -251,25 +291,46 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
     if (status !== "failed" || !shown.current) return
     sky.current?.show(shown.current, still.current ? 0 : 400)
     setPhase("done")
+    setTall(false)
     tell(last.hours)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- only when loading fails
   }, [status])
 
-  const press = () => {
+  const press = (form: HTMLFormElement) => {
     how.current = "run"
     settle()
-    // closes the phone's keyboard, so the sky isn't behind it
-    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
-    if (!still.current) { sky.current?.clear(); tell(0); setPhase("clearing") }
+    // closes the phone's keyboard, so the sky isn't behind it. After Enter, focus waits on Run.
+    if (entered.current) form.querySelector<HTMLButtonElement>(".d-run")?.focus({ preventScroll: true })
+    else if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
+    entered.current = false
+    clearTimeout(settleSky.current)
+    finish.current = null
+    if (!still.current) { sky.current?.clear(); tell(0); setPhase("clearing"); setTall(true) }
     run(program(String(hours), color))
   }
-  const drag = (value: number) => {
+  // The slider moves in quarter hours. From a number like 1.11 it goes to the next quarter.
+  const onQuarter = Number.isInteger(hours * 4)
+  const drag = (at: number) => {
+    const value = onQuarter ? at : (at > hours ? Math.ceil(at * 4) : Math.floor(at * 4)) / 4
     how.current = "drag"
+    finish.current = null
+    setTall(false)
+    if (status !== "ready") { sky.current?.stretch(value / 3); setPhase("done"); tell(value) }
     setNote("")
     setText(String(value))
     run(program(String(value), color))
   }
   const changed = last.hours !== hours || last.color !== color
+  /** The sky is pinned on phones. A control reached with the keyboard must not end up under it. */
+  const clear = (e: React.FocusEvent) => {
+    const top = e.currentTarget.parentElement!.querySelector(".d-sky")!
+    if (getComputedStyle(top).position !== "sticky") return
+    const at = e.target
+    requestAnimationFrame(() => {
+      const under = top.getBoundingClientRect().bottom + 14 - at.getBoundingClientRect().top
+      if (under > 0 && top.getBoundingClientRect().top <= 0) window.scrollBy({ top: -under, behavior: "instant" })
+    })
+  }
   const inColor = { starlight: "", gold: ", in gold", green: ", in green", rainbow: ", in rainbow colors" }[last.color]
   const say = status === "failed" ? "Python didn’t load. Check your connection, then press Run again."
     : status === "loading" ? "Starting Python. Only the first run waits."
@@ -279,25 +340,30 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
     : last.how === "saved" ? note || "This program drew that sky. Change the number or the color, then press Run."
     : last.hours === 0 ? `${note || "You ran it with zero hours, so nothing moved."} Those are the stars at 8 p.m.`
     : last.how === "drag" ? "Each time you move it, Python runs the whole program again, top to bottom."
-    : `${note || "You ran a program."} It took ${plural(last.hours)}, times 15, and turned every star ${last.hours * 15} degrees${inColor}.`
+    : `${note || "You ran a program."} ${plural(last.hours)} times 15 turned every star ${Number((last.hours * 15).toFixed(2))} degrees${inColor}.`
 
   return (
     <section className="d-night d-hero">
       <div className="d-wrap d-first">
-        <div className="d-bench">
-          <div className="d-lead">{children}</div>
+        <div className="d-bench" data-tall={tall || undefined}>
+          <div className="d-lead">
+            {children}
+            <p>Python and AI courses made on Guam. <span>{last.how === "saved" ? "Change the 3 to 6 and press Run." : "Try another number or color."}</span></p>
+          </div>
           <div className="d-sky">
             <div className="d-window">
-              <canvas ref={canvas} role="img" aria-label={`Star trails over the sea, looking north from Guam. ${plural(last.hours)} of stars turning around Polaris.`} />
+              <div className="d-dome">
+                <canvas ref={canvas} role="img" aria-label={`Star trails over the sea, looking north from Guam. ${plural(last.hours)} of stars turning around Polaris.`} />
+              </div>
               <p className="d-polaris"><span>Polaris</span></p>
             </div>
             <p className="d-strip"><span className="d-clock" aria-hidden="true" ref={time}>11:00 p.m.</span><span>Looking north from Guam</span></p>
           </div>
-          <form className="d-lesson" data-phase={phase} data-whole={whole || undefined} onSubmit={(e) => { e.preventDefault(); press() }}>
+          <form className="d-lesson" data-phase={phase} data-whole={whole || undefined} onFocus={clear} onSubmit={(e) => { e.preventDefault(); press(e.currentTarget) }}>
             <Editor
               file="stars.py"
               label="Your first program"
-              run={<><button type="button" className="d-whole" aria-expanded={whole} onClick={() => setWhole(!whole)}>{whole ? "Show less" : <>Show all 7<span>&nbsp;lines</span></>}</button><RunButton busy={status === "loading"} /></>}
+              run={<><button type="button" className="d-whole" aria-expanded={whole} onClick={() => setWhole(!whole)}>{whole ? "Show less" : <><span>Show all</span><span>All</span> 7 lines</>}</button><RunButton busy={status === "loading"} /></>}
               bar={<p className="d-prints"><span>It prints</span><samp>{phase === "done" ? last.line : "\u00a0"}</samp></p>}
             >
               <Line n={1}><Py>from guam import stars, draw</Py></Line>
@@ -306,6 +372,7 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
                 inputMode="decimal" autoComplete="off" enterKeyHint="go" aria-label="hours, from 0 to 9" value={text} maxLength={4}
                 style={{ width: `${Math.max(1, text.length) + 1.2}ch` }}
                 onFocus={(e) => { start(); e.target.select() }}
+                onKeyDown={(e) => { entered.current = e.key === "Enter" }}
                 onChange={(e) => { setText(e.target.value.replace(/[^\d.-]/g, "")); setNote("") }}
                 onBlur={settle} /></Line>
               <Line n={4} on>color = <span data-k="s">&quot;</span><select
@@ -320,7 +387,7 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
             <p className="d-say" aria-live="polite" data-done={last.how !== "saved" || undefined}>{say}</p>
             <label className="d-slide">
               <span>Or drag it: 8 p.m. to {clock(hours).replace(":00", "")}</span>
-              <input type="range" min={0} max={MOST} step={0.25} value={hours} aria-label="hours" aria-valuetext={`${hours} hours, 8 p.m. to ${clock(hours)}`}
+              <input type="range" min={0} max={MOST} step={onQuarter ? 0.25 : 0.01} value={hours} aria-label="hours" aria-valuetext={`${plural(hours)}, 8 p.m. to ${clock(hours)}`}
                 style={{ ["--at" as string]: hours / MOST }}
                 onPointerDown={start} onFocus={start} onChange={(e) => drag(Number(e.target.value))} />
             </label>
@@ -333,6 +400,7 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
             <div><dt><Py>from guam import stars, draw</Py></dt><dd>Bring in two things we made for this page: Guam’s stars and a tool to draw them.</dd></div>
             <div className="d-wide"><dt><Py># Change these two</Py></dt><dd>A note for people. Python skips it.</dd></div>
             <div><dt><Py>{`hours = ${last.hours}`}</Py></dt><dd>Give a number a name, so you can use it again.</dd></div>
+            <div className="d-paint"><dt><Py>{`color = "${last.color}"`}</Py></dt><dd>Words go in quotes. {PAINTED[last.color]}</dd></div>
             <div><dt><Py>for star in stars:</Py></dt><dd>Take the stars one at a time, all{"\u00a0"}1,147.</dd></div>
             <div><dt><Py>draw(star, hours * 15, color)</Py></dt><dd>Draw each one. The sky turns 15 degrees an hour.</dd></div>
           </dl>

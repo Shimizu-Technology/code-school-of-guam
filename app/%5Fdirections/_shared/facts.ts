@@ -27,7 +27,7 @@ export const advancedOpens = parseOpening(advanced.openingDate)
 const CSG1 = { cohort: "Cohort 1", day: "May 9, 2025", video: "MNzZeL33jiw" }
 const CSG2 = { cohort: "Cohort 2", day: "December 12, 2025", video: "bWuS_YuiRzI" }
 export const APPS = [
-  { id: "bluestar", name: "BlueStar", who: "For anyone drawn to the stars and the waves", say: "Micronesian wayfinding: the stars, swells and birds that point to land, and a place to log what you see.", ...CSG2, start: 2223 },
+  { id: "bluestar", name: "BlueStar", who: "For anyone drawn to the stars and the waves", say: "Micronesian wayfinding: the stars, swells and birds that point the way, and a place to log what you see.", ...CSG2, start: 2223 },
   { id: "indecisive", name: "Indecisive", who: "For anyone who can’t pick dinner", say: "Answer a short quiz and it suggests what to eat. Couples get their own version.", ...CSG1, start: 739 },
   { id: "weekly-dish", name: "The Weekly Dish", who: "For whoever cooks at home", say: "Plan the week’s breakfasts, lunches and dinners in one place.", ...CSG1, start: 2850 },
   { id: "shared-shores", name: "Shared Shores GU", who: "For people who’d rather rent than buy", say: "Rent things by the day, like a jet ski or a surfboard.", ...CSG2, start: 3627 },
@@ -38,7 +38,7 @@ export const CHOICES = [
   { who: "I’ve never coded.", course: python, opens: pythonOpens, get: "Build an expense report in Python that you tested yourself and can explain.", how: `${PYTHON_PARTS} short captioned videos. You write Python in your browser.`, help: "Includes one written review of your project" },
   { who: "I want to use AI safely at home.", course: everyone, opens: everyoneOpens, get: "Rewrite a message, make sense of a confusing bill, spot a scam. Then check what the AI said.", how: "Eight short captioned parts. You can do the checks on paper.", help: "Includes one written reply to your work" },
   // the approved promise, word for word
-  { who: "I already use AI at work.", course: advanced, opens: advancedOpens, get: advanced.summary, how: "No coding needed. You need an Apple Silicon Mac, or a Windows laptop with at least 8 GB of memory that passes our 2-minute check.", help: "" },
+  { who: "I already use AI at work.", course: advanced, opens: advancedOpens, get: advanced.summary, how: `No coding needed. ${advanced.requirements.replace(/^An /, "You need an ").replace(/'/g, "’")}`, help: "" },
 ] as const
 
 export const PHONE = "(671) 483-0219"

@@ -25,7 +25,7 @@ export function Top({ home }: { home: string }) {
         <a href={CSG_LEARN_URL}>Student login</a>
       </nav>
       <Link href={COURSE_INTEREST_HREF} className="top-cta">Join the course list</Link>
-      <Link href="/courses" className="top-quick">Courses</Link>
+      <Link href={`${home}#courses`} className="top-quick">Courses</Link>
       <Menu>
           <Link href={COURSE_INTEREST_HREF} className="top-join">Join the course list</Link>
           {[...NAV, ...MORE].map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
