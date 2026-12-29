@@ -20,9 +20,7 @@ const routes = [
   '/for-teams',
   '/privacy',
   '/programs',
-  '/curriculum',
   '/projects',
-  '/internship',
   '/about',
   '/faq',
   '/interest',
@@ -86,17 +84,26 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
     )
     assert.doesNotMatch(publicCopy, /\$59|\$149|\$199|\$249|\$299|\$350|\$575|\$600|\$750|\$925|\$1,500/, route)
 
-    if (route !== '/curriculum') assert.doesNotMatch(publicCopy, /Rails APIs/i, route)
+    // The bootcamp's old plan lives on the archive page only.
+    if (route !== '/programs') assert.doesNotMatch(publicCopy, /Rails APIs/i, route)
     if (route === '/programs') {
       assert.match(publicCopy, /Bootcamp Archive/i)
-      assert.match(publicCopy, /Historical tuition\s*\$7,500 for the March 2026 cohort/)
+      assert.match(publicCopy, /Historical tuition\s*\$7,500\s*for the March 2026 cohort/)
     } else {
       assert.doesNotMatch(publicCopy, /\$7,500/, route)
     }
 
     for (const [courseRoute, selection, date, offer] of offers) {
       if (route !== courseRoute && route !== '/' && route !== '/courses') continue
+      if (route === '/') {
+        // Home gives each course one short line: planned date, then price.
+        const card = doc.querySelector(`main a[href="${courseRoute}"]`)?.closest('article')
+        const [month, day] = date.split(',')[0].split(' ')
+        assert.equal(card?.querySelector('.c-when')?.textContent, `Planned for ${month.slice(0, 3)} ${day}\u00a0· ${offer === 'Details coming' ? 'Price coming' : offer}`)
+        continue
+      }
       assert.ok(mainText.includes(date), `${route}: missing ${date}`)
+      assert.match(mainText, /Planned opening/, `${route}: a date without "planned"`)
       assert.ok(mainText.includes(offer), `${route}: missing ${offer}`)
       assert.ok(doc.querySelector(`main a[href="/courses?course=${selection}#course-interest"]`), route)
       assert.equal(doc.querySelector('main a[href*="checkout"]'), null, route)
@@ -119,18 +126,28 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
       assert.ok(mainText.includes('One written reply to a finished check card'), 'AI for Everyone page missing written check-card review terms')
       assert.ok(mainText.includes('Eight short captioned parts with Leon on camera'), 'AI for Everyone page missing eight parts')
       assert.ok(mainText.includes('two parts a week for four weeks'), 'AI for Everyone page missing four-week pace')
+      assert.ok(mainText.includes('Online, self-paced'), 'AI for Everyone page must say it is online')
       for (const use of ['Rewriting a message and checking it kept the facts', 'Explaining a confusing bill', 'Translating a notice and checking the translation']) {
         assert.ok(mainText.includes(use), `AI for Everyone page missing everyday use: ${use}`)
       }
     }
     if (route === '/courses/advanced-ai') {
-      assert.doesNotMatch(mainText, /\$\d/)
+      // The made-up vendor quotes to check are the only dollar amounts here.
+      const own = doc.querySelector('main').cloneNode(true)
+      const samples = own.querySelectorAll('[data-sample]')
+      assert.equal(samples.length, 1)
+      assert.match(samples[0].textContent, /Sample quotes/)
+      samples[0].remove()
+      assert.doesNotMatch(own.textContent, /\$\d/)
+      assert.match(own.textContent, /Online, self-paced/)
+      assert.ok(doc.querySelector('#computer #labs'), 'Home\'s "Check yours" must land on the computer list')
+      assert.ok(doc.getElementById('computer').textContent.includes(EXPECTED_ADVANCED_AI_REQUIREMENTS))
       assert.ok(mainText.includes(EXPECTED_ADVANCED_AI_PROMISE), 'Advanced AI page missing verbatim promise')
       assert.ok(mainText.includes('comparing a folder of vendor quotes'), 'Advanced AI page missing everyday work example')
       assert.ok(mainText.includes(EXPECTED_ADVANCED_AI_REQUIREMENTS), 'Advanced AI page missing full verbatim computer and Google account requirements')
       assert.equal(Array.from(doc.querySelectorAll('a')).some((a) => /LM Studio|2-minute/i.test(a.textContent || '')), false, '2-minute LM Studio check must not be linked yet')
     }
-    if (route === '/' || route === '/courses') {
+    if (route === '/courses') {
       assert.ok(mainText.includes('$229 one time'), `${route}: missing Python price`)
       assert.ok(mainText.includes('One written review of the finished project'), `${route}: missing Python review terms`)
       assert.ok(mainText.includes('$69 per adult'), `${route}: missing AI for Everyone price`)
@@ -138,9 +155,8 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
     }
     assert.doesNotMatch(mainText, /has Eight|plus a short intro from Leon plus|stay by inquiry|no price shown/, `${route}: stitched-together or internal copy leaked`)
     if (['/', '/courses', '/courses/python-fundamentals'].includes(route)) {
-      const hero = doc.querySelector('main section')
-      assert.ok(Array.from(hero.querySelectorAll('a')).some((a) => a.textContent.trim() === 'Get Python updates'), route)
-      assert.equal(hero.querySelector('a[href="/programs"]'), null, route)
+      assert.ok(Array.from(doc.querySelectorAll('main a')).some((a) => a.textContent.trim() === 'Get Python updates'), route)
+      assert.equal(doc.querySelector('main section a[href="/programs"]')?.closest('section') === doc.querySelector('main section'), false, route)
     }
 
     // AI-voice disclosure appears ONLY on the Python Fundamentals course page.
@@ -190,21 +206,13 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
 })
 
 test('CSG Learn naming is consistent and header nav matches the approved menu', () => {
-  const projectsText = new JSDOM(pages.get('/projects')).window.document.querySelector('main').textContent
-  assert.doesNotMatch(projectsText, /CSG Learning Hub/)
-  assert.match(projectsText, /CSG Learn/)
+  for (const [route, html] of pages) assert.doesNotMatch(html, /CSG Learning Hub/, route)
+  for (const route of ['/courses/python-fundamentals', '/courses/ai-for-everyone', '/faq']) assert.match(pages.get(route), /CSG Learn/, route)
   const homeDoc = new JSDOM(pages.get('/')).window.document
-  const headerLinks = Array.from(homeDoc.querySelectorAll('header nav a')).map((a) => a.textContent.trim())
-  assert.deepEqual(headerLinks, [
-    'Code School of Guam',
-    'Courses',
-    'Student Work',
-    'About',
-    'For Teams',
-    'Student Login',
-    'Get Python updates',
-  ])
-  assert.equal(homeDoc.querySelector('header a[href="https://learn.codeschoolofguam.com/"]')?.textContent.trim(), 'Student Login')
+  const headerLinks = Array.from(homeDoc.querySelectorAll('header nav[aria-label="Main navigation"] a')).map((a) => a.textContent.trim())
+  assert.deepEqual(headerLinks, ['Courses', 'Student work', 'For teams', 'About', 'Student login'])
+  assert.equal(homeDoc.querySelector('header a[href="https://learn.codeschoolofguam.com/"]')?.textContent.trim(), 'Student login')
+  assert.equal(homeDoc.querySelector('header a[href="/courses#course-interest"]')?.textContent.trim(), 'Join the course list')
   assert.ok(homeDoc.querySelector('footer a[href="https://learn.codeschoolofguam.com/"]'), 'missing CSG Learn link in footer')
 })
 
@@ -337,6 +345,30 @@ test('/policies and /partners permanently redirect to their canonical destinatio
   assert.equal(partnersRedirect.destination, '/for-teams')
 })
 
+test('/curriculum and /internship permanently redirect to where their content went', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join('.next', 'routes-manifest.json'), 'utf8'))
+  for (const [source, wanted] of [['/curriculum', /Connect the full stack.*Finish and present a capstone/s], ['/internship', /How does the internship work\?/]]) {
+    const redirect = manifest.redirects.find((entry) => entry.source === source)
+    assert.equal(redirect?.statusCode, 301, source)
+    const destination = new URL(redirect.destination, 'https://codeschoolofguam.com')
+    const section = new JSDOM(pages.get(destination.pathname)).window.document.getElementById(destination.hash.slice(1))
+    assert.ok(section, `${source}: missing anchor ${redirect.destination}`)
+    assert.match(section.textContent, wanted)
+  }
+})
+
+test('no preview route, noindex or preview wording ships, and the sitemap lists exactly the pages people should find', () => {
+  assert.equal(fs.readdirSync('app').some((name) => /directions/.test(name)), false)
+  for (const [route, html] of pages) {
+    const doc = new JSDOM(html).window.document
+    assert.doesNotMatch(doc.querySelector('meta[name="robots"]')?.getAttribute('content') ?? '', /noindex/, route)
+    assert.doesNotMatch(html, /_directions|\/directions\/|%5Fdirections/, route)
+  }
+  const sitemap = fs.readFileSync(path.join('.next', 'server', 'app', 'sitemap.xml.body'), 'utf8')
+  const listed = [...sitemap.matchAll(/<loc>https:\/\/codeschoolofguam\.com([^<]*)<\/loc>/g)].map((match) => match[1] || '/').sort()
+  assert.deepEqual(listed, [...routes].sort())
+})
+
 test('each interest form is introduced by a heading that names its offer', () => {
   const expectations = [
     ['/courses', 'focused-courses-interest', /Get course updates/i],
@@ -354,83 +386,63 @@ test('each interest form is introduced by a heading that names its offer', () =>
   }
 })
 
-test('the /courses hero offers a course-updates action that is visible on phones', () => {
+test('the /courses page puts the three courses first, each with its date, price and a way onto the list', () => {
   const doc = new JSDOM(pages.get('/courses')).window.document
   const hero = doc.querySelector('main section')
-  const cta = Array.from(hero.querySelectorAll('a')).find((a) => a.getAttribute('href') === '/courses?course=python#course-interest')
-  assert.ok(cta, 'missing hero course-updates link')
+  assert.deepEqual(Array.from(hero.querySelectorAll('a')).map((a) => a.getAttribute('href')), ['/courses/python-fundamentals', '/courses/ai-for-everyone', '/courses/advanced-ai'])
+  const cta = Array.from(doc.querySelectorAll('main a')).find((a) => a.getAttribute('href') === '/courses?course=python#course-interest')
+  assert.ok(cta, 'missing course-updates link')
   assert.match(cta.textContent, /Get Python updates/)
   assert.doesNotMatch(cta.className + ' ' + cta.parentElement.className, /(^|\s)hidden(\s|$)/)
   assert.ok(doc.getElementById('course-interest'))
+  assert.equal(doc.querySelectorAll('#course-interest input[type="checkbox"][checked]').length, 0, 'nobody\'s course is picked for them')
 })
 
-test('the homepage keeps reviewed claims, real media, updated hero promise, and no testimonials', () => {
+test('the homepage opens on real code, keeps reviewed claims and real media, and has no testimonials', () => {
   const doc = new JSDOM(pages.get('/')).window.document
   const main = doc.querySelector('main')
   const text = main.textContent
 
-  const hero = main.querySelector('section.home-hero')
-  assert.ok(hero, 'missing .home-hero section')
-  const heroCtas = Array.from(hero.querySelectorAll('a.csg-button, a.csg-button-secondary'))
-  assert.equal(hero.querySelector('.csg-label')?.textContent.trim(), 'Code School of Guam')
+  const hero = main.querySelector('section.d-hero')
+  assert.ok(hero, 'missing .d-hero section')
   assert.equal(hero.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim(), 'Where Guam learns to code.')
-  assert.match(hero.textContent, /Learn real skills\. Build real projects\. Put coding and AI to work\./)
-  assert.equal(heroCtas.length, 2, 'expected primary and secondary hero CTA links')
-  assert.equal(heroCtas[0]?.textContent.trim(), 'Explore courses')
-  assert.equal(heroCtas[0]?.getAttribute('href'), '/courses')
-  assert.equal(heroCtas[1]?.textContent.trim(), 'Get Python updates')
-  assert.equal(heroCtas[1]?.getAttribute('href'), '/courses?course=python#course-interest')
-  assert.match(text, /change one number and press Run/i)
-  assert.match(text, /Get real feedback from our team/)
-  assert.match(text, /Turn in your project or workflow in CSG Learn, and our team will tell you what's working and what to fix next\./)
-  assert.doesNotMatch(text, /human feedback from Leon/i)
+  assert.match(hero.textContent, /Python and AI courses made on Guam\./)
+  // The whole program and its Run button are there before any JavaScript.
+  const program = hero.querySelector('.d-prog').textContent
+  for (const line of ['from guam import stars, draw', 'hours = ', 'for star in stars:', 'draw(star, hours)']) assert.ok(program.includes(line), `hero program missing: ${line}`)
+  assert.equal(hero.querySelector('.d-go button[type="submit"]')?.textContent.trim(), 'Run')
+  assert.ok(main.querySelector('a[href="/courses#course-interest"]'), 'missing Join the course list')
 
   const pyText = new JSDOM(pages.get('/courses/python-fundamentals')).window.document.querySelector('main').textContent
   assert.match(pyText, /Write your first useful Python program\./)
 
   const about = fs.readFileSync(path.join('data/knowledge/about.md'), 'utf8')
   assert.match(about, /Audreana Crane is a CSG graduate who teaches introductory coding at Father Dueñas Memorial School/)
-  assert.match(text, /Audreana, a Cohort 1 graduate, now teaches a beginner version of the course at Father Dueñas Memorial School\./)
+  const aboutText = new JSDOM(pages.get('/about')).window.document.querySelector('main').textContent
+  assert.match(aboutText, /Audreana now introduces students at Father Dueñas Memorial School to coding\./)
 
-  const projects = new JSDOM(pages.get('/projects')).window.document.querySelector('main').textContent
-  assert.match(projects, /11 graduates across Cohorts 1 and 2/)
-  for (const stat of ['11', '2']) assert.ok(Array.from(main.querySelectorAll('.home-stats dd')).some((dd) => dd.textContent === stat), `missing stat ${stat}`)
-  assert.doesNotMatch(text, /100%|everyone who started/i)
-  assert.equal(main.querySelector('#stories, blockquote, .home-qcard'), null)
+  assert.match(text, /Eleven people started our first two classes\. All eleven finished\./)
+  assert.match(text, /Guam engineers teach our new courses/)
+  assert.doesNotMatch(text, /100%/)
+  assert.equal(main.querySelector('#stories, blockquote:not([data-sample] blockquote), .home-qcard'), null)
   assert.doesNotMatch(text, /Concept|Motion on|Notes on|mockup/i)
-
-  const video = main.querySelector('video')
-  assert.ok(video, 'missing capstone clip')
-  assert.ok(video.hasAttribute('loop') && video.hasAttribute('playsinline'))
-  assert.equal(video.getAttribute('preload'), 'metadata')
-  assert.equal(video.hasAttribute('poster'), false, 'video should rely on underlying poster Image without duplicate poster attribute')
-  const posterImg = main.querySelector('img.home-live-poster')
-  assert.ok(posterImg, 'missing underlying capstone poster image')
-  assert.equal(posterImg.getAttribute('loading'), 'eager', 'capstone poster should load eagerly to avoid blank boxes')
-  const workPhotos = Array.from(main.querySelectorAll('#work .home-photos img'))
-  assert.equal(workPhotos.length, 3, 'expected 3 local-proof photos in #work')
-  for (const img of workPhotos) {
-    assert.equal(img.getAttribute('loading'), 'eager', `#work photo should load eagerly: ${img.getAttribute('src')}`)
-  }
-  assert.ok(doc.getElementById('partners')?.classList.contains('csg-dark-band'), '#partners should use the dark band surface')
-  for (const route of ['/courses', '/courses/python-fundamentals', '/courses/ai-for-everyone', '/courses/advanced-ai', '/for-teams']) {
-    const routeDoc = new JSDOM(pages.get(route)).window.document
-    const sections = routeDoc.querySelectorAll('main > div > section')
-    const closing = sections[sections.length - 1]
-    assert.ok(closing?.classList.contains('csg-dark-band'), `${route}: closing CTA should use csg-dark-band`)
-    if (route === '/for-teams') {
-      assert.ok(closing.querySelector('.csg-light-surface form'), `${route}: embedded form card should use csg-light-surface`)
-    }
-  }
-  const posterUrl = new URL(posterImg.getAttribute('src'), 'https://codeschoolofguam.com')
-  const posterAsset = posterUrl.pathname === '/_next/image' ? posterUrl.searchParams.get('url') : posterUrl.pathname
-  for (const src of [posterAsset, video.querySelector('source').getAttribute('src')]) {
-    assert.ok(fs.existsSync(path.join('public', src)), `missing media ${src}`)
-  }
+  assert.match(text, /The bootcamps have closed/)
 
   for (const img of main.querySelectorAll('img')) assert.ok(img.hasAttribute('alt'), `image without alt: ${img.getAttribute('src')}`)
-  for (const id of ['courses', 'path', 'work', 'teaching', 'partners', 'home-faq', 'start']) assert.ok(doc.getElementById(id), `missing #${id}`)
-  assert.ok(fs.existsSync(path.join('public', 'workers', 'python-runner.js')), 'missing public/workers/python-runner.js')
+  assert.ok(doc.getElementById('courses'), 'missing #courses')
+  for (const file of ['worker.js', 'micropython.mjs', 'micropython.wasm', 'guam.py', 'stars.txt', 'first.bin', 'LICENSES.txt']) assert.ok(fs.existsSync(path.join('public', 'python', file)), `missing public/python/${file}`)
+})
+
+test('every course page has something to try near the top and ends by offering the list', () => {
+  for (const [route, thing] of [['/courses/python-fundamentals', '.t-report'], ['/courses/ai-for-everyone', '.t-notice'], ['/courses/advanced-ai', '.t-quotes']]) {
+    const doc = new JSDOM(pages.get(route)).window.document
+    const sections = doc.querySelectorAll('main > div > section')
+    assert.ok(sections[0].querySelector(thing), `${route}: nothing to try in the first section`)
+    const closing = sections[sections.length - 1]
+    assert.equal(closing.id, 'interest', route)
+    assert.match(closing.textContent, /Enrollment isn’t open yet\..*It doesn’t hold a seat\./, route)
+    assert.ok(closing.querySelector('a[href^="/courses?course="]'), route)
+  }
 })
 
 test('/for-teams and /projects ship verified Guam proof and named graduate capstones', () => {
@@ -442,15 +454,8 @@ test('/for-teams and /projects ship verified Guam proof and named graduate capst
     'Intro to AI for Staff Productivity',
     'July 9–10, 2025',
     'Tell us what your team needs',
-    'By inquiry',
-    'Audreana Crane',
-    'Father Dueñas',
-    'Alanna Cruz',
-    'DMR',
-    'Shimizu Technology',
-    '11 graduates',
-    'CSG Learn tracks Cohort 3 onward',
-    'September 2026',
+    'We quote each one after we hear from you',
+    'about 8 to 15 people',
   ]) {
     assert.ok(teamsText.includes(proof), `/for-teams missing verified proof: ${proof}`)
   }
@@ -460,19 +465,27 @@ test('/for-teams and /projects ship verified Guam proof and named graduate capst
     assert.doesNotMatch(img.getAttribute('alt') || '', /father dueñas|fd students/i)
   }
 
+  // First names only, and only the two graduates already named on the site.
+  const aboutText = new JSDOM(pages.get('/about')).window.document.querySelector('main').textContent
+  for (const proof of ['Alanna', 'DMR', 'Audreana', 'Father Dueñas', 'Shimizu Technology']) assert.ok(aboutText.includes(proof), `/about missing verified proof: ${proof}`)
+  for (const [route, html] of pages) assert.doesNotMatch(new JSDOM(html).window.document.querySelector('main').textContent, /Audreana Crane|Alanna Cruz/, route)
+
   const projectsDoc = new JSDOM(pages.get('/projects')).window.document
   const projectsMain = projectsDoc.querySelector('main')
   const projectsText = projectsMain.textContent
   const projectLinks = Array.from(projectsMain.querySelectorAll('a')).map((a) => a.getAttribute('href'))
   for (const [name, href] of [
-    ['BlueStar: Micronesian Wayfinding', 'https://www.youtube.com/watch?v=bWuS_YuiRzI&t=2223s'],
+    ['BlueStar', 'https://www.youtube.com/watch?v=bWuS_YuiRzI&t=2223s'],
     ['Shared Shores GU', 'https://www.youtube.com/watch?v=bWuS_YuiRzI&t=3627s'],
     ['Indecisive', 'https://www.youtube.com/watch?v=MNzZeL33jiw&t=739s'],
-    ['The Weekly Dish', 'https://www.youtube.com/watch?v=MNzZeL33jiw&t=3436s'],
+    ['The Weekly Dish', 'https://www.youtube.com/watch?v=MNzZeL33jiw&t=2850s'],
   ]) {
     assert.ok(projectsText.includes(name), `/projects missing capstone ${name}`)
     assert.ok(projectLinks.includes(href), `/projects missing timestamp link ${href}`)
   }
+
+  assert.match(projectsText, /Micronesian wayfinding/)
+  assert.match(projectsText, /Eleven people started our two bootcamps in 2025, and all eleven finished/)
 
   const pyDoc = new JSDOM(pages.get('/courses/python-fundamentals')).window.document
   const hafaLink = Array.from(pyDoc.querySelectorAll('a')).find((a) => /Open in Hafa Code/i.test(a.textContent || ''))
@@ -480,31 +493,40 @@ test('/for-teams and /projects ship verified Guam proof and named graduate capst
   const href = hafaLink.getAttribute('href') || ''
   assert.match(href, /^https:\/\/code\.shimizu-technology\.com\/\?lang=python#/)
   const hashParams = new URLSearchParams(href.split('#')[1])
-  assert.equal(hashParams.get('starter'), 'csg-site-expense-summary')
+  assert.equal(hashParams.get('starter'), 'csg-site-expense-report')
   const decoded = JSON.parse(Buffer.from(hashParams.get('project'), 'base64url').toString('utf8'))
   assert.equal(decoded.kind, 'python')
-  assert.equal(decoded.entryPath, 'expense_summary.py')
+  assert.equal(decoded.entryPath, 'expense_report.py')
   assert.match(decoded.files[0].content, /^costs = \{/)
   assert.ok(decoded.files[0].content.includes('print(f"Left: ${left}")'))
 })
 
-test('built / ships highlighted hero code with no editor JavaScript, and the lazy editor chunk stays under 150 KB gzipped', () => {
-  const zlib = require('node:zlib')
-  const html = pages.get('/')
-  const doc = new JSDOM(html).window.document
-  const code = doc.querySelector('.home-code-static')
-  assert.ok(code, '/: missing server-rendered hero code')
-  assert.ok(code.querySelectorAll('[class^="home-tok-"]').length >= 20, '/: hero code is not syntax-highlighted')
-
+test('no page downloads Python or an editor until someone uses it', () => {
   const chunksDir = path.join('.next', 'static', 'chunks')
-  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]))
-  const initial = new Set([...html.matchAll(/\/_next\/static\/chunks\/([^"?]+\.js)/g)].map((m) => path.join(chunksDir, m[1])))
-  const isEditorCode = (src) => /cm-gutterElement|FormatReplacement|placeCursorAtEnd\([^)]*\)\{/.test(src)
-  for (const file of initial) assert.ok(!isEditorCode(fs.readFileSync(file, 'utf8')), `/: first-load chunk ${file} contains CodeMirror`)
-  const lazy = walk(chunksDir).filter((f) => f.endsWith('.js') && !initial.has(f) && isEditorCode(fs.readFileSync(f, 'utf8')))
-  assert.ok(lazy.length > 0, 'lazy editor chunk not found')
-  const gzipped = lazy.reduce((sum, f) => sum + zlib.gzipSync(fs.readFileSync(f), { level: 9 }).length, 0)
-  assert.ok(gzipped <= 150 * 1024, `lazy editor chunks are ${(gzipped / 1024).toFixed(1)} KB gzipped (budget 150 KB)`)
+  for (const [route, html] of pages) {
+    assert.doesNotMatch(html, /micropython\.(mjs|wasm)|pyodide/i, route)
+    for (const [, name] of html.matchAll(/\/_next\/static\/chunks\/([^"?\\]+\.js)/g)) {
+      assert.doesNotMatch(fs.readFileSync(path.join(chunksDir, decodeURIComponent(name)), 'utf8'), /cm-gutterElement|loadMicroPython|loadPyodide/, `${route}: ${name}`)
+    }
+  }
+})
+
+test('every date and price on the site is written in one place: lib/course-launch.ts', () => {
+  const launch = fs.readFileSync(path.join('lib', 'course-launch.ts'), 'utf8')
+  const dates = [...new Set([...launch.matchAll(/(January|February|March|April|May|June) (\d{1,2}), (20\d\d)/g)].map((match) => match[0]))]
+  assert.equal(dates.length, 3)
+  const typed = new RegExp([
+    ...dates.flatMap((date) => { const [month, day] = date.split(/[ ,]+/); return [`${month} ${day}\\b`, `\\b${month.slice(0, 3)} ${day}\\b`] }),
+    ...[...launch.matchAll(/\$(\d+)/g)].map((match) => `\\$${match[1]}\\b`),
+  ].join('|'))
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]))
+  for (const file of ['app', 'components', 'lib', 'data'].flatMap(walk)) {
+    if (!/\.(tsx?|css)$/.test(file) || /course-launch|knowledge/.test(file)) continue
+    const code = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')
+    assert.doesNotMatch(code, typed, `${file}: type dates and prices in lib/course-launch.ts, not here`)
+  }
+  const card = fs.readFileSync(path.join('public', 'images', 'csg-courses-social-card.svg'), 'utf8')
+  assert.doesNotMatch(card, /\$\d|\b(January|February|March|April) \d/, 'the share card carries no date or price')
 })
 
 test('the privacy notice describes signup delivery and the course form links to it', () => {
