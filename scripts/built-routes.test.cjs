@@ -149,7 +149,11 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
       assert.ok(mainText.includes(EXPECTED_ADVANCED_AI_PROMISE), 'Advanced AI page missing verbatim promise')
       assert.ok(mainText.includes('comparing a folder of vendor quotes'), 'Advanced AI page missing everyday work example')
       assert.ok(mainText.includes(EXPECTED_ADVANCED_AI_REQUIREMENTS), 'Advanced AI page missing full verbatim computer and Google account requirements')
-      assert.equal(Array.from(doc.querySelectorAll('a')).some((a) => /LM Studio|2-minute/i.test(a.textContent || '')), false, '2-minute LM Studio check must not be linked yet')
+      // The check itself is written out where "Check yours" lands. The only thing to link is LM Studio's own download.
+      const check = doc.querySelector('#computer .i-check')
+      assert.equal(check.querySelectorAll('li').length, 4)
+      for (const word of ['Hardware', 'CPU', 'Compatible', 'Memory Capacity', '8 GB', 'M1 or newer', 'macOS 14 or later']) assert.ok(check.textContent.includes(word), `the LM Studio check is missing ${word}`)
+      assert.deepEqual(Array.from(doc.querySelectorAll('a')).filter((a) => /LM Studio|2-minute/i.test(a.textContent || '')).map((a) => a.href), ['https://lmstudio.ai/download'])
     }
     if (route === '/courses') {
       assert.ok(mainText.includes('$229 one time'), `${route}: missing Python price`)

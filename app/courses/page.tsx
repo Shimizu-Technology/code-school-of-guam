@@ -32,7 +32,7 @@ export default function CoursesPage() {
         <div className="d-wrap i-lead">
           <p className="d-note"># courses</p>
           <h1>Where would you start?</h1>
-          <p>Three online courses for adults, planned for {COURSE_LAUNCH_WINDOW}. You work at your own pace.</p>
+          <p>Learn practical coding and AI from Guam engineers, in three online courses for adults planned for {COURSE_LAUNCH_WINDOW}. You work at your own pace.</p>
         </div>
         <ul className="i-doors">
           {COURSES.map(({ id, who, course, opens }) => (
@@ -40,7 +40,7 @@ export default function CoursesPage() {
               <Link href={course.href}>
                 <span className="d-wrap">
                   <b>{who}</b>
-                  <span>{course.title}<small>{opens.month} {opens.day} · {"price" in course ? course.price : "Price coming"}</small></span>
+                  <span>{course.title}<small>Planned for {opens.month} {opens.day} · {"price" in course ? course.price : "Price coming"}</small></span>
                   <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </span>
               </Link>

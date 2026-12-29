@@ -69,7 +69,7 @@ const MODE_CONFIG: Record<
     successHeading: "We received your inquiry.",
     successBody: "Leon reads every note personally and will follow up by email.",
     consentText: "I agree to be contacted by Code School of Guam about this inquiry.",
-    footerNote: "Leon reads every note personally. Or email codeschoolofguam@gmail.com.",
+    footerNote: "Leon reads every note personally.",
   },
 }
 
@@ -517,7 +517,7 @@ export function UnifiedInquiryForm({
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block text-base font-medium text-slate-900">
                 Organization or school <span className="font-normal text-slate-600">Optional</span>
-                <input name="organization" autoComplete="organization" className={inputClass} placeholder="School, business, or agency name" />
+                <input name="organization" autoComplete="organization" className={inputClass} placeholder="School or company name" />
               </label>
               <label className="block text-base font-medium text-slate-900">
                 Workshop format <span className="font-normal text-slate-600">Optional</span>

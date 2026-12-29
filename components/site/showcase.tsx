@@ -9,9 +9,9 @@ import { APPS } from "@/lib/facts"
 /** Each app's screen at its own size, and the ground it stands on. */
 const SHOW = {
   bluestar: { src: "/images/apps/bluestar-patterns.webp", w: 1050, h: 690, alt: "BlueStar’s dashboard: star patterns, wave patterns and bird migrations, with where each one points", ground: "d-night" },
-  indecisive: { src: "/images/apps/indecisive-result.webp", w: 1000, h: 714, alt: "Indecisive’s Couple’s Quiz, finished: Great news! We found 10 matching dishes for you both!", ground: "d-day" },
+  indecisive: { src: "/images/apps/indecisive-dishes.webp", w: 822, h: 587, alt: "Indecisive’s matching suggestions for a couple: apple pie, served hot, and chocolate lava cake", ground: "d-day" },
   "weekly-dish": { src: "/images/apps/weekly-dish-plan.webp", w: 1000, h: 714, alt: "The Weekly Dish: Plan Your Week. Organize your meals for each day of the week.", ground: "d-day d-sage" },
-  "shared-shores": { src: "/images/apps/shared-shores-reserve.webp", w: 1000, h: 714, alt: "Shared Shores GU’s rental form: start date December 24, 6 days, total price $300, and a Request Rental button", ground: "d-day i-advanced" },
+  "shared-shores": { src: "/images/apps/shared-shores-form.webp", w: 871, h: 622, alt: "Shared Shores GU’s rental form: start date December 24, 6 days, total price $300, and a Request Rental button", ground: "d-day i-advanced" },
 } as const
 
 const CLASSES = [

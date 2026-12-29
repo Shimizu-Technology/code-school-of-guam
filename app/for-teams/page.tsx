@@ -73,6 +73,7 @@ export default function ForTeamsPage() {
               </article>
             ))}
           </div>
+          <p className="i-fine">In coding workshops, people write and run Python directly in the browser with nothing to install, which helps on locked-down school and office machines.</p>
           <p className="i-fine">You can also ask about AI for Everyone for teachers or a senior center, a coding workshop, or a supervised youth group.</p>
         </div>
       </section>
@@ -91,7 +92,7 @@ export default function ForTeamsPage() {
         <div className="d-wrap i-form">
           <div>
             <h2>Tell us what your team needs</h2>
-            <p>Roughly how many people, what you’d like them to be able to do, and when. Leon reads every note and replies by email.</p>
+            <p>Roughly how many people, what you’d like them to be able to do, and when. We’ll reply by email.</p>
             <p>Would you rather talk first? Call <a href={PHONE_HREF}>{PHONE}</a> or write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
           </div>
           <div className="i-card">

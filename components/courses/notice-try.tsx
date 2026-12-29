@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 /** A made-up notice, in four parts, and an AI's plain version of each. We changed one fact on purpose. */
 const PARTS = [
@@ -15,7 +15,14 @@ const WRONG = 1
 export function NoticeTry() {
   const [picked, setPicked] = useState<number | null>(null)
   const [caught, setCaught] = useState(false)
-  const pick = (i: number) => { setPicked(i); if (i === WRONG) setCaught(true) }
+  const ask = useRef<HTMLHeadingElement>(null)
+  const pick = (i: number) => {
+    setPicked(i)
+    if (i === WRONG) setCaught(true)
+    // The answer is right above the lines, so it is on screen for any line a thumb can reach. Only a very short window needs a nudge.
+    const box = ask.current?.nextElementSibling?.getBoundingClientRect()
+    if (box && box.top < 64 && innerWidth < 960) ask.current!.scrollIntoView({ block: "start", behavior: "instant" })
+  }
   const lit = picked ?? -1
   const say = caught && picked === WRONG ? "You caught it. The notice says 3 p.m. Trust the AI, and you’d expect water two hours too soon."
     : caught ? "You already found the wrong one: it said 1 p.m., and the notice says 3 p.m."
@@ -27,17 +34,17 @@ export function NoticeTry() {
         <blockquote>{PARTS.map(({ notice }, i) => <span key={i} data-lit={lit === i || undefined}>{notice}{" "}</span>)}</blockquote>
       </div>
       <div className="t-ai">
-        <h2>An AI put it in plain words. One line is wrong. Tap it.</h2>
+        <h2 ref={ask}>An AI put it in plain words. One line is wrong. Tap it.</h2>
+        <p className="t-say" role="status">{say}</p>
         <ul>
           {PARTS.map(({ ai }, i) => (
             <li key={i}>
               <button type="button" aria-pressed={lit === i} data-bad={(caught && i === WRONG) || undefined} onClick={() => pick(i)}>
-                {ai[0]}{ai.length > 1 ? caught ? <><s>{ai[1]}</s> <ins>{ai[2]}</ins></> : <span>{ai[1]}</span> : null}
+                {ai[0]}{ai.length > 1 ? caught ? <span className="t-both"><s>{ai[1]}</s> <ins>{ai[2]}</ins></span> : <span>{ai[1]}</span> : null}
               </button>
             </li>
           ))}
         </ul>
-        <p className="t-say" role="status">{say}</p>
       </div>
     </div>
   )

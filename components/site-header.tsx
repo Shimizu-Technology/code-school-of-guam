@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { MessageCircle, X } from "lucide-react"
+import { MessageCircle } from "lucide-react"
 import { CHAT_STATE_EVENT, requestChatClose, requestChatToggle, type ChatStateDetail } from "@/components/chat-state"
 import { Logo } from "@/components/site/logo"
 import { Menu } from "@/components/site/menu"
@@ -55,7 +55,8 @@ export function SiteHeader() {
         <Link href={COURSE_INTEREST_HREF} className="top-cta">Join the course list</Link>
         <Link href="/courses" className="top-quick" aria-current={here("/courses")}>Courses</Link>
         <button ref={chat} type="button" className="top-chat" onClick={requestChatToggle} aria-label={chatOpen ? "Close chat" : "Open chat"} aria-expanded={chatOpen}>
-          {chatOpen ? <X aria-hidden="true" /> : <MessageCircle aria-hidden="true" />}
+          {/* the open chat has its own ×, right under this. One is enough. */}
+          <MessageCircle aria-hidden="true" />
         </button>
         <Menu onOpen={requestChatClose}>
           <nav aria-label="Menu">

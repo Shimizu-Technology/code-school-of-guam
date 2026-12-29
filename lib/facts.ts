@@ -58,6 +58,12 @@ export const ADVANCED_COMPUTER = "a Windows laptop or an M1 or newer Mac"
 /** The link goes to "What you need" on the course page, which has all of it. */
 export const ADVANCED_NEEDS = { say: `Needs ${ADVANCED_COMPUTER}.`, big: `A${ADVANCED_COMPUTER.slice(1)}`, check: "Check yours", href: `${advanced.href}#labs` }
 
+/** What the 2-minute LM Studio check looks for, read from the full requirement. The processor half is LM Studio's own (AVX2 or ARM). */
+export const ADVANCED_CHECK = {
+  memory: advanced.requirements.match(/at least (\d+ GB) of memory/)![1],
+  mac: advanced.requirements.match(/\((M\d+ or newer), (macOS \d+ or later)\)/)!.slice(1),
+}
+
 /** What the closed March 2026 bootcamp cost. */
 export const BOOTCAMP_TUITION = "$7,500"
 

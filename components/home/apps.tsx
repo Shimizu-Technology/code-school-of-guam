@@ -8,9 +8,9 @@ import { APPS } from "@/lib/facts"
 const SHOT = {
   // phones get two of the three columns, down to the end of the first row
   bluestar: ["/images/apps/bluestar-patterns.webp", "BlueStar’s dashboard: star patterns, wave patterns and bird migrations, with where each one points"],
-  indecisive: ["/images/apps/indecisive-result.webp", "Indecisive’s Couple’s Quiz, finished: Great news! We found 10 matching dishes for you both!"],
+  indecisive: ["/images/apps/indecisive-dishes.webp", "Indecisive’s matching suggestions for a couple: apple pie, served hot, and chocolate lava cake"],
   "weekly-dish": ["/images/apps/weekly-dish-plan.webp", "The Weekly Dish: Plan Your Week. Organize your meals for each day of the week."],
-  "shared-shores": ["/images/apps/shared-shores-reserve.webp", "Shared Shores GU’s rental form: start date December 24, 6 days, total price $300, and a Request Rental button"],
+  "shared-shores": ["/images/apps/shared-shores-form.webp", "Shared Shores GU’s rental form: start date December 24, 6 days, total price $300, and a Request Rental button"],
 } as const
 
 /** The graduates' apps: the screen, who it's for, what it does, and their own demo. One demo plays at a time. */

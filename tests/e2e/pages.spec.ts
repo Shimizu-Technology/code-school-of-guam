@@ -110,6 +110,47 @@ test('phone: a tapped price opens its quote on screen, and the table stays where
   }
 })
 
+test('phone: a tapped line is answered on screen, and the lines stay where they were', async ({ page }, testInfo) => {
+  test.skip(!isTouch(testInfo.project.name), 'phones and tablets')
+  await page.setViewportSize({ width: 390, height: 664 })
+  await page.goto('/courses/ai-for-everyone')
+  const lines = page.locator('.t-ai li button')
+  const spots = () => lines.evaluateAll((all) => all.map((line) => (line as HTMLElement).offsetTop))
+  const before = await spots()
+  for (const [i, answer] of [[0, 'The day matches the notice.'], [2, 'The notice says that too.'], [3, 'Same number, digit for digit.'], [1, 'You caught it.']] as const) {
+    await lines.nth(i).tap()
+    await expect(page.locator('.t-ai .t-say')).toContainText(answer)
+    await expect(page.locator('.t-ai .t-say')).toBeInViewport({ ratio: 1 })
+    expect(await spots()).toEqual(before)
+  }
+})
+
+test('the four numbers in the report are 44px to a finger', async ({ page }) => {
+  await page.goto('/courses/python-fundamentals')
+  for (const box of await page.locator('.t-report input').all()) {
+    const { width, height } = (await box.boundingBox())!
+    expect(Math.min(width, height)).toBeGreaterThanOrEqual(44)
+  }
+})
+
+test('laptop: the first answer and the first app are whole on a 1280 by 800 screen', async ({ page }, testInfo) => {
+  test.skip(isTouch(testInfo.project.name), 'laptops')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/courses/python-fundamentals')
+  await expect(page.locator('.t-paper .t-big')).toBeInViewport({ ratio: 1 })
+  await page.goto('/projects')
+  await expect(page.locator('#bluestar h2')).toBeInViewport({ ratio: 1 })
+})
+
+test('footer: Student login stays on one line', async ({ page }, testInfo) => {
+  for (const width of isTouch(testInfo.project.name) ? [320, 360, 390, 440] : [640, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/privacy')
+    const lines = await page.locator('footer nav a').evaluateAll((all) => all.map((link) => { const words = document.createRange(); words.selectNodeContents(link); return [link.textContent, new Set(Array.from(words.getClientRects(), (row) => Math.round(row.top))).size] }))
+    expect(lines.filter(([, rows]) => rows !== 1), `at ${width}px`).toEqual([])
+  }
+})
+
 test('Join names what is missing and brings the first of it on screen', async ({ page }) => {
   await page.goto('/courses')
   await page.getByRole('button', { name: 'Join the interest list' }).click()

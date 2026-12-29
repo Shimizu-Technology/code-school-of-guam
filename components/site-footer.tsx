@@ -17,8 +17,8 @@ export function SiteFooter() {
         <p className="foot-reach"><a href={PHONE_HREF}>{PHONE}</a><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
         <nav aria-label="Footer">
           {LINKS.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
-          <a href={CSG_LEARN_URL}>Student login (Hafa&nbsp;Class)</a>
           <a href="https://shimizu-technology.com">Shimizu Technology</a>
+          <a href={CSG_LEARN_URL} className="foot-login">Student login (Hafa&nbsp;Class)</a>
         </nav>
       </div>
     </footer>
