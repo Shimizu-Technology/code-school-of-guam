@@ -30,9 +30,10 @@ export function Py({ children }: { children: string }) {
   return <>{out}</>
 }
 
-export function RunButton({ busy, onPointerDown }: { busy: boolean; onPointerDown?: () => void }) {
+/** Submits the form it is in. With `onClick` it stands on its own. */
+export function RunButton({ busy, onPointerDown, onClick }: { busy: boolean; onPointerDown?: () => void; onClick?: () => void }) {
   return (
-    <button type="submit" className="d-run" onPointerDown={onPointerDown}>
+    <button type={onClick ? "button" : "submit"} className="d-run" onPointerDown={onPointerDown} onClick={onClick}>
       <svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M1 1v12l10-6z" fill="currentColor" /></svg>
       {busy ? "Starting" : "Run"}
     </button>

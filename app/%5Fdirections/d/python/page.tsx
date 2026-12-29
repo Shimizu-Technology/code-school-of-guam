@@ -8,7 +8,7 @@ import { Budget } from "./budget"
 export default function DirectionDPython() {
   return (
     <>
-      <Top home="/_directions/d" />
+      <Top />
       <span id="content" tabIndex={-1} />
       <section className="d-wrap d-py">
         <div className="d-py-lead">

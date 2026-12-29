@@ -16,13 +16,12 @@ import { REPORT_FILE, REPORT_LINES } from "./report"
 const READ_HEIGHT = 'document.currentScript.parentElement.style.setProperty("--win",innerHeight+"px")'
 const REPORT_URL = buildHafaCodePythonUrl(REPORT_LINES.join("\n"), { title: "Expense report", filename: REPORT_FILE, starterKey: "csg-site-expense-report" })
 
-/** Two first screens to compare: ?hero=c and ?hero=d2 (what opens without one). */
+/** ?hero=d2 opens the earlier first screen, to compare. */
 export default async function DirectionD({ searchParams }: { searchParams: Promise<{ hero?: string }> }) {
-  const asked = (await searchParams).hero
-  const hero = asked === "c" || asked === "d2" ? asked : "d2"
+  const hero = (await searchParams).hero === "d2" ? "d2" : "d3"
   return (
     <>
-      <Top home="/_directions/d" />
+      <Top courses="#courses" />
       <div id="content" tabIndex={-1} suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: READ_HEIGHT }} />
         <Lesson key={hero} hero={hero} day={`${pythonOpens.month} ${pythonOpens.day}, ${pythonOpens.year}`}>
@@ -50,7 +49,7 @@ export default async function DirectionD({ searchParams }: { searchParams: Promi
                   <article key={course.title}>
                     <div className="d-for">
                       <p className="d-who">{who}</p>
-                      <h3><Link href={i === 0 ? "/_directions/d/python" : course.href}>{"subtitle" in course ? `${course.title}: ${course.subtitle}` : course.title}</Link></h3>
+                      <h3><Link href={course.href}>{"subtitle" in course ? `${course.title}: ${course.subtitle}` : course.title}</Link></h3>
                       <p>{get}</p>
                       <p className="d-format">{how}</p>
                       {"needs" in choice ? <ul className="d-needs">{choice.needs.map(({ need, what }) => <li key={need}><b>{need}:</b> {what}</li>)}</ul> : null}

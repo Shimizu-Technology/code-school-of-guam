@@ -13,11 +13,11 @@ function Logo({ className }: { className: string }) {
 }
 
 /** Shared markup only. Each direction styles .top and .foot itself. */
-export function Top({ home }: { home: string }) {
+export function Top({ courses = "/#courses" }: { courses?: string }) {
   return (
     <header className="top">
       <a href="#content" className="skip-link">Skip to content</a>
-      <Link href={home} className="top-brand">
+      <Link href="/" className="top-brand">
         <Logo className="top-logo" />
       </Link>
       <nav aria-label="Main">
@@ -25,7 +25,7 @@ export function Top({ home }: { home: string }) {
         <a href={CSG_LEARN_URL}>Student login</a>
       </nav>
       <Link href={COURSE_INTEREST_HREF} className="top-cta">Join the course list</Link>
-      <Link href={`${home}#courses`} className="top-quick">Courses</Link>
+      <Link href={courses} className="top-quick">Courses</Link>
       <Menu>
           <Link href={COURSE_INTEREST_HREF} className="top-join">Join the course list</Link>
           {[...NAV, ...MORE].map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}

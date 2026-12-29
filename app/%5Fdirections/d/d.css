@@ -73,13 +73,15 @@ body:has(.d) { background: #0a1020; font-family: system-ui, sans-serif; }
 /* --win is the window's height, read once (page.tsx). No svh or vh here: Chrome on iPhone changes both when its bars hide.
    --first is the first screen. The width caps it, so a page opened while the bars are hidden still fits once they come back.
    --under is what stands below the sky; --keep is how much sky stays pinned over the reading. */
-.d-bench { --first: max(540px, min(var(--win, 660px), 172vw)); --under: 240px; --keep: 196px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+.d-bench { --first: max(540px, min(var(--win, 660px), 172vw)); --under: 222px; --dusk: #0f1a35; --keep: 196px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
 [data-hero="d2"] .d-bench { --under: 76px; }
 .d-first { grid-area: 1 / 1; display: flex; flex-direction: column; min-height: var(--first); }
+/* d3: the code stands under the open sky, on the same night going dark. The sky hides it as it slides beneath the pinned strip. */
+[data-hero="d3"] .d-first { background: linear-gradient(var(--dusk) calc(100% - var(--under)), var(--ground) calc(100% - 20px)); }
 .d-first > *, .d-read { padding-inline: var(--pad); }
 .d-read { grid-area: 2 / 1; }
 .d-sky { --north: 50; --fit: .9; --sky: calc(var(--first) - var(--under)); grid-area: 1 / 1 / 3 / 2; align-self: start; position: sticky; z-index: 2; top: calc(var(--keep) - var(--sky)); height: var(--sky); background: var(--ground); }
-/* what scrolls under the pinned sky fades out first, so half a control never shows at its edge */
+/* what scrolls under the pinned sky fades out first */
 .d-sky::after { content: ""; position: absolute; inset: 100% 0 auto; height: 16px; background: linear-gradient(var(--ground), rgb(10 16 32 / 0)); pointer-events: none; }
 .d-dome { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: linear-gradient(#0a1020 40%, #0d1628 62%, #15264a 86%, #0a1020); }
 .d-dome canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 900ms ease; }
@@ -87,6 +89,12 @@ body:has(.d) { background: #0a1020; font-family: system-ui, sans-serif; }
 /* painted fades, not a mask: a mask costs a phone too much on every frame */
 .d-dome::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 270px; background: linear-gradient(#0a1020 60px, rgb(10 16 32 / .84) 190px, rgb(10 16 32 / 0)); }
 .d-dome::after { content: ""; position: absolute; inset: auto 0 0; height: 56px; background: linear-gradient(rgb(10 16 32 / 0), #0a1020 88%); }
+/* d3 rubs the drawing itself out near words (lesson.tsx), so the night behind it stays one piece */
+[data-hero="d3"] .d-dome { background: linear-gradient(#0a1020 26%, #0d1628 50%, #15264a 84%, var(--dusk)); }
+[data-hero="d3"] .d-dome::before, [data-hero="d3"] .d-dome::after { content: none; }
+/* d2 has 8px between the sky and Run */
+[data-hero="d2"] .d-sky::after { height: 7px; }
+[data-hero="d3"] .d-sky::after { height: 22px; background: linear-gradient(var(--dusk), rgb(15 26 53 / 0)); }
 .d-clock { position: absolute; z-index: 1; left: calc(var(--north) * 1%); bottom: 10px; transform: translateX(-50%); white-space: nowrap; color: var(--text); font: 500 16px/1.2 var(--d-mono), monospace; letter-spacing: -.02em; }
 .d-lead { position: relative; z-index: 3; padding-top: 74px; }
 .d-lead h1 { font-size: clamp(40px, 10.4vw, 46px); }
@@ -94,26 +102,26 @@ body:has(.d) { background: #0a1020; font-family: system-ui, sans-serif; }
 
 /* the program. Each line is a row, so the one Python is on can light up. */
 .d-lesson { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 14px; }
-[data-hero="d2"] .d-lesson { z-index: 3; justify-content: space-between; }
+[data-hero="d2"] .d-lesson { justify-content: space-between; }
 .d-prog { position: relative; font: 400 clamp(16px, 4.6vw, 20px)/31px var(--d-mono), ui-monospace, monospace; font-variant-ligatures: none; color: var(--text); }
 .d-prog p { position: relative; min-height: 31px; white-space: pre; transition: opacity 260ms ease; }
-.d-prog p::before { content: ""; position: absolute; inset: 0 -12px; background: linear-gradient(90deg, rgb(169 185 146 / .2), rgb(169 185 146 / .06)); box-shadow: inset 2px 0 0 var(--lit); opacity: 0; transition: opacity 260ms ease; }
+.d-prog p::before { content: ""; position: absolute; inset: 0 -12px; box-shadow: inset 2px 0 0 var(--lit); opacity: 0; transition: opacity 260ms ease; }
 .d-prog p > * { position: relative; }
 .d-prog[data-busy] p:not([data-lit]) { opacity: .6; }
 .d-prog p[data-lit]::before { opacity: 1; }
+/* over the lines above and below it, or they would take part of its 46px */
+.d-prog .d-num { z-index: 1; }
 .d-prog label { position: relative; display: inline-block; cursor: text; }
 /* the whole of "hours = 3" is one 46px target, though the box around the number is smaller */
 .d-prog label::before { content: ""; position: absolute; inset: -7px -8px -7px 0; }
 .d-prog input { font: inherit; font-weight: 500; position: relative; height: 32px; min-width: 40px; vertical-align: top; box-sizing: border-box; padding: 0 .2ch; text-align: center; color: var(--yours); background: rgb(255 138 133 / .13); border: 0; border-radius: 6px 6px 0 0; box-shadow: inset 0 -2px 0 var(--yours); }
-/* c: one quiet panel */
-[data-hero="c"] .d-prog { margin-inline: -12px; padding: 12px; background: #111b32; border-radius: 12px; }
 /* d2: no panel, only a soft patch of darker night behind the words */
-[data-hero="d2"] .d-prog p::before { background: linear-gradient(90deg, rgb(169 185 146 / .22), rgb(169 185 146 / 0) 88%); }
-[data-hero="d2"] .d-prog { margin-top: 30px; }
+.d-prog p::before { background: linear-gradient(90deg, rgb(169 185 146 / .22), rgb(169 185 146 / 0) 88%); }
+[data-hero="d2"] .d-prog { z-index: 3; margin-top: 30px; }
 [data-hero="d2"] .d-prog::before { content: ""; position: absolute; inset: -10px -24px; border-radius: 30px; background: rgb(10 16 32 / .7); filter: blur(16px); }
 /* Run, and what it said. The words always have their two lines, so nothing moves when they change. */
 .d-go { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 54px; }
-[data-hero="c"] .d-go { margin-top: 12px; }
+[data-hero="d3"] .d-go { margin-top: 12px; }
 .d-go p { font-size: 16px; line-height: 22px; color: #d3dbea; text-wrap: balance; }
 .d-go span { display: block; }
 .d-lesson .d-run { border-radius: 10px; min-height: 54px; font-size: 18px; }
@@ -124,15 +132,16 @@ body:has(.d) { background: #0a1020; font-family: system-ui, sans-serif; }
 .d-read { padding-top: 60px; }
 .d-read h2 + p { margin-top: 10px; }
 .d-read dl { margin-top: 18px; }
-.d-read dl div { display: grid; grid-template-columns: 84px minmax(0, 1fr); padding: 13px 0; border-top: 1px solid var(--line); }
-.d-read dt { font: 500 17px/26px var(--d-mono), monospace; color: var(--text); }
+.d-read dl div { padding: 13px 0 14px; border-top: 1px solid var(--line); }
+.d-read dt { font: 400 17px/28px var(--d-mono), monospace; font-variant-ligatures: none; white-space: pre; color: var(--text); }
 .d-read dd { font-size: 16px; line-height: 26px; }
 .d-read code, .d-line { font: 400 .97em/1 var(--d-mono), monospace; color: var(--text); font-variant-ligatures: none; }
 .d-yours { font-weight: 500; color: var(--yours); }
-.d-paint { margin: 0; padding: 24px 0 26px; border: 0; border-top: 1px solid var(--line); min-width: 0; }
-.d-paint legend { float: left; width: 100%; padding: 0; font-size: 21px; line-height: 1.2; font-weight: 500; letter-spacing: -.01em; color: var(--text); }
-.d-paint legend + p { clear: both; padding-top: 7px; font-size: 16px; }
-.d-paint .d-line { margin: 14px 0 12px; font-size: 17px; line-height: 26px; white-space: pre; }
+.d-paint { position: relative; margin: 0; padding: 24px 0 26px; border: 0; border-top: 1px solid var(--line); min-width: 0; }
+.d-paint legend { float: left; width: 100%; padding: 0; font-size: 21px; line-height: 44px; font-weight: 500; letter-spacing: -.01em; color: var(--text); }
+.d-paint .d-run { position: absolute; top: 24px; right: 0; width: 104px; min-height: 44px; border-radius: 8px; }
+.d-paint p { clear: both; padding-top: 4px; font-size: 16px; min-height: 55px; }
+.d-paint .d-line { min-height: 0; padding: 0; margin: 14px 0 12px; font-size: 17px; line-height: 26px; white-space: pre; }
 .d-paint div { display: flex; gap: 8px; }
 .d-paint label { position: relative; flex: 1 1 auto; }
 .d-paint input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -141,8 +150,9 @@ body:has(.d) { background: #0a1020; font-family: system-ui, sans-serif; }
 .d-paint input:focus-visible + span { outline: 2px solid var(--lit); outline-offset: 3px; }
 /* room for the longest wording, so nothing below moves when it changes */
 .d-turn dd { min-height: 52px; }
-.d-paint legend + p { min-height: 55px; }
-.d-slide { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 48px; margin: 2px 0 -4px; background: none; cursor: grab; touch-action: pan-y; }
+/* going under the pinned sky: gone before only its edge is left showing */
+.d-slide[data-under] { opacity: 0; }
+.d-slide { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 48px; margin: 2px 0 -4px; background: none; cursor: grab; touch-action: pan-y; transition: opacity 160ms ease; }
 .d-slide:active { cursor: grabbing; }
 .d-slide::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, var(--yours) calc(var(--at) * 100%), rgb(190 208 255 / .3) 0); }
 .d-slide::-moz-range-track { height: 2px; background: linear-gradient(90deg, var(--yours) calc(var(--at) * 100%), rgb(190 208 255 / .3) 0); }
@@ -318,7 +328,7 @@ body:has(.d) { background: #0a1020; font-family: system-ui, sans-serif; }
 @media (max-width: 374px) {
   .d-lines { font-size: 14px; }
   .d-n { width: 34px; padding-right: 10px; }
-  .d-read dl div { grid-template-columns: 74px minmax(0, 1fr); }
+  .d-read dt { font-size: 16px; }
   .d-paint label span { font-size: 14px; padding-inline: 4px; }
 }
 @media (max-width: 350px) {
@@ -378,22 +388,24 @@ body:has(.d) { background: #0a1020; font-family: system-ui, sans-serif; }
   /* small words to read, so the trails step further back behind them */
   [data-hero="d2"] .d-read::before { content: ""; position: absolute; z-index: -1; inset: 10px -50px -30px; border-radius: 40px; background: rgb(10 16 32 / .72); filter: blur(24px); }
   .d-sky { --north: 74; --fit: .92; grid-area: 1 / 1 / 3 / 4; top: 0; z-index: 0; }
-  .d-sky::after { content: none; }
   .d-dome { background: linear-gradient(#0a1020 42%, #15264a 82%, #0a1020); }
-  .d-dome::before { height: auto; bottom: 0; background: linear-gradient(90deg, #0a1020 calc(50% - 90px), rgb(10 16 32 / 0) calc(50% + 70px)), linear-gradient(#0a1020 60px, rgb(10 16 32 / 0) 150px); }
+  .d-dome::before { height: auto; bottom: 0; }
+  [data-hero="d3"] .d-dome { background: linear-gradient(#0a1020 30%, #14244a 84%, #0a1020); }
+  [data-hero="d3"] .d-first { background: none; }
+  .d .d-hero .d-sky::after { content: none; }
   [data-hero="d2"] .d-dome::before { background: linear-gradient(90deg, rgb(10 16 32 / .8) calc(50% - 180px), rgb(10 16 32 / 0) calc(50% + 80px)), linear-gradient(#0a1020 60px, rgb(10 16 32 / 0) 150px); }
   .d-dome::after { height: 100px; }
   .d-lead { padding-top: 0; }
   .d-lead h1 { font-size: 64px; }
   .d-lead p { margin-top: 14px; font-size: 19px; }
   .d-clock { bottom: 30px; font-size: 22px; }
-  .d-lesson { flex: none; z-index: 3; padding: 0; }
-  .d-prog, [data-hero="d2"] .d-prog { margin-top: 36px; font-size: 24px; line-height: 40px; }
+  .d-lesson { flex: none; padding: 0; }
+  .d-first { position: relative; z-index: 3; }
+  .d .d-hero .d-prog { margin-top: 36px; font-size: 24px; line-height: 40px; }
   .d-prog p { min-height: 40px; }
   .d-prog input { height: 41px; min-width: 48px; }
   .d-go span { display: inline; }
-  [data-hero="c"] .d-prog { margin-inline: 0; padding: 20px 24px; }
-  .d-go, [data-hero="c"] .d-go { margin-top: 24px; }
+  .d .d-hero .d-go { margin-top: 24px; }
   .d-go p { font-size: 17px; line-height: 24px; }
   .d-lesson .d-run { width: 128px; }
 
