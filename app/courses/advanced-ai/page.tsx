@@ -15,6 +15,7 @@ export const metadata: Metadata = {
     title: `${course.title} | Code School of Guam`,
     description: courseDescription(course),
     url: course.href,
+    card: "advanced-ai",
   }),
 }
 
@@ -43,7 +44,7 @@ export default function AdvancedAiPage() {
             openingFact(advancedOpens),
             { label: "Price", big: course.offer, small: "The price and enrollment details aren’t posted yet." },
             { label: "How it runs", big: "Online, self-paced", small: "Start at your own pace after it opens." },
-            { label: "What you need", big: "A newer laptop", small: <a href="#computer">See if yours will work</a> },
+            { label: "What you need", big: "A Windows laptop or an M1 or newer Mac", small: <a href="#computer">See if yours will work</a> },
           ]} />
         </div>
         <div className="d-wrap i-gap">

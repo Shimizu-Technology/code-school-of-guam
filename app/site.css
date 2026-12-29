@@ -134,7 +134,7 @@
 .d-slide::-moz-range-track { height: 2px; background: linear-gradient(90deg, var(--yours) calc(var(--at) * 100%), rgb(190 208 255 / .3) 0); }
 .d-slide::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -13px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 6px rgb(255 138 133 / .28); }
 .d-slide::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 6px rgb(255 138 133 / .28); }
-.d .d-slide:focus-visible { outline: none; }
+.d .d-slide:focus-visible { outline: 2px solid var(--lit); outline-offset: 2px; border-radius: 8px; }
 .d-slide:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--ground), 0 0 0 7px var(--yours); }
 .d-slide:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--ground), 0 0 0 7px var(--yours); }
 .d-where { padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; }
@@ -146,55 +146,48 @@
 .d-class p { margin-top: 14px; }
 .d-how { margin-top: 12px; max-width: 36em; }
 
-/* courses. Each keeps its own ground and its own kind of picture, so you can tell them apart from across the room. */
+/* courses. Each keeps its own ground and its own kind of sample. The name leads and is the largest thing on the tile. */
 .d-courses { padding: 34px 0 32px; }
-.d-lineup { display: grid; gap: 12px; margin-top: 20px; }
-.c-course { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; }
-.c-course[data-course="python"] { --text: #eff2f8; --soft: #b9c2d4; --lit: #a9b992; --str: #ffd9a8; background: #0a1020; }
-.c-course[data-course="everyone"] { --soft: #444a3b; background: #cfdabb; }
-.c-course[data-course="advanced"] { --soft: #57481f; --lit: #7d6420; background: #f2d991; }
-.c-words { position: relative; display: flex; flex-direction: column; padding: 13px 20px 6px; color: var(--soft); }
-.c-words h3 { font-size: 25px; }
-.c-words p { margin-top: 4px; font-size: 17px; line-height: 24px; }
+.d-courses .c-open { margin-top: 8px; color: var(--text); }
+.d-lineup { display: grid; gap: 10px; margin-top: 18px; --pad: 12px; }
+.c-course { position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: var(--ground); }
+.c-course[data-course="python"] { --ground: #0a1020; --text: #eff2f8; --soft: #b9c2d4; --lit: #a9b992; background: #15264a linear-gradient(#0a1020 45%, #15264a); }
+.c-course[data-course="everyone"] { --ground: #cfdabb; --soft: #444a3b; }
+.c-course[data-course="advanced"] { --ground: #f2d991; --soft: #57481f; --lit: #7d6420; }
+/* one sky behind all three: Home's stars, turning around the place where the tiles meet */
+.c-sky { position: absolute; z-index: -1; left: calc(100% - 30px); top: calc(100% + 6px); width: 1500px; height: 1500px; margin: -750px 0 0 -750px; background: url(/images/night.svg) center / contain no-repeat; opacity: .5; }
+.c-course:not([data-course="python"]) .c-sky { top: -6px; filter: brightness(0) invert(1); opacity: .42; }
+.c-words { display: flex; flex-direction: column; padding: 14px 18px 0; color: var(--soft); }
+/* the trails dim behind Python's words, where they are thickest */
+[data-course="python"] .c-words { background: linear-gradient(rgb(10 16 32 / .74) 78%, rgb(10 16 32 / 0)); }
+.c-words h3 { font-size: clamp(26px, 8.2vw, 34px); }
+.c-words p { margin-top: 5px; font-size: 17px; line-height: 24px; }
 .c-words .c-when { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
-.c-words a { color: var(--text); text-decoration: underline; text-decoration-color: var(--lit); text-decoration-thickness: 1px; text-underline-offset: 5px; }
-.c-in { display: flex; align-items: center; width: fit-content; min-height: 44px; font-weight: 500; }
-.c-in::after { content: ""; position: absolute; inset: -600px 0 0; }
+.c-words a { display: flex; align-items: center; width: fit-content; min-height: 44px; font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--lit); text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.c-in::after { content: ""; position: absolute; z-index: 1; inset: 0; }
 /* above the card's own link */
-.c-needs a { position: relative; z-index: 1; display: inline-block; padding-block: 10px; margin-block: -10px; white-space: nowrap; }
-.c-look { position: relative; box-sizing: border-box; }
+.c-needs a { position: relative; z-index: 2; margin-bottom: 8px; }
+.c-look { box-sizing: border-box; padding: 0 18px 14px; }
 .c-look p { margin: 0; }
-.c-big { color: var(--text); font-weight: 500; text-wrap: balance; }
-.c-look-py { padding: 20px 20px 0; font: 400 17px/26px var(--d-mono), monospace; font-variant-ligatures: none; color: #9fabc2; }
-.c-look-py p:first-child span { display: block; }
-.c-look-py .c-big { margin-top: 6px; font-size: 46px; line-height: 54px; letter-spacing: -.04em; color: #c3d1aa; }
-.c-notice { font: 400 16px/22px "Times New Roman", Times, serif; color: #3d3b36; background: #fffdf8; }
-.c-notice span { display: block; font: 400 14px/20px var(--d-sans), system-ui, sans-serif; color: #6b675d; }
-/* the wrong price gets struck out, then the right one comes in under it */
-.c-look-adv { color: var(--soft); font-size: 16px; line-height: 24px; }
-.c-look-adv .c-tag { font-size: 14px; line-height: 20px; }
-.c-look-adv s { position: relative; text-decoration: none; color: #8b2a2e; font-size: 30px; line-height: 38px; letter-spacing: -.02em; margin-left: 5px; }
-.c-look-adv s::after { content: ""; position: absolute; left: -4%; right: -4%; top: 52%; height: 3px; background: #b3262d; transform-origin: 0 50%; transition: transform 320ms var(--out) 500ms; }
-.c-look-adv b { display: block; }
-.c-true { transition: opacity 240ms ease 820ms, transform 420ms var(--out) 820ms; }
+.c-look-py { display: flex; align-items: baseline; gap: clamp(12px, 4.6vw, 18px); white-space: nowrap; font: 400 clamp(15px, 4.4vw, 17px)/38px var(--d-mono), monospace; font-variant-ligatures: none; color: var(--soft); }
+.c-look-py span:nth-last-child(n + 3) { display: none; }
+.c-look-py span:last-child { font-size: clamp(24px, 7.7vw, 30px); font-weight: 500; letter-spacing: -.04em; color: #c3d1aa; }
+.c-paper { padding: 10px 14px; border-radius: 8px; background: #fffdf8; color: #55534d; font-size: 16px; line-height: 24px; box-shadow: 0 1px 2px rgb(62 50 22 / .16); }
+.c-tag { font-size: 14px; line-height: 20px; color: #6b675d; }
+.c-notice { font: 400 16px/22px "Times New Roman", Times, serif; color: #3d3b36; }
+.c-look-ai .c-paper { margin-right: 24px; padding-bottom: 18px; }
+.c-look-ai .c-notice { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.c-plain { position: relative; width: fit-content; max-width: min(88%, 14.5em); margin: -13px 0 0 auto !important; padding: 8px 13px 9px; border-radius: 12px 12px 2px 12px; background: #4d5d39; color: #fff; font-weight: 500; font-size: 18px; line-height: 24px; text-wrap: balance; }
+.c-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.c-row b { font-weight: 500; font-size: clamp(26px, 8.2vw, 32px); line-height: 40px; letter-spacing: -.03em; color: #191920; }
+.c-more { display: none; }
+.c-read { margin-top: 4px !important; padding-top: 6px; border-top: 1px solid rgb(62 50 22 / .18); }
+/* the wrong price gets struck out */
+.c-read s { position: relative; text-decoration: none; font-size: 20px; color: #8b2a2e; }
+.c-read s::after { content: ""; position: absolute; left: -4%; right: -4%; top: 54%; height: 2px; background: #b3262d; transform-origin: 0 50%; transition: transform 320ms var(--out) 300ms; }
 [data-wait] s::after { transform: scaleX(0); transition: none; }
-[data-wait] .c-true { opacity: 0; transform: translateY(8px); transition: none; }
-.c-join { display: grid; gap: 16px; padding-top: 24px; }
+.c-join { display: grid; gap: 14px; padding-top: 20px; }
 .c-join p { font-size: 17px; line-height: 25px; color: var(--text); }
-
-
-/* one very large thing each, edge to edge */
-.d-courses .d-lineup { gap: 0; }
-.d-courses .c-course { border-radius: 0; }
-.d-courses .c-look { padding: 22px var(--pad) 0; }
-.d-courses .c-words { padding-inline: var(--pad); }
-.d-courses .c-look-py p:first-child { font-size: 16px; line-height: 24px; }
-.d-courses .c-look-py .c-big { margin-top: 4px; font-size: min(19vw, 84px); line-height: 1.1; }
-.d-courses .c-notice { background: none; color: #4c5342; font-size: 17px; }
-.d-courses .c-notice span { color: inherit; }
-.d-courses .c-look-ai .c-big { margin-top: 9px; font-size: min(9.4vw, 44px); line-height: 1.1; letter-spacing: -.025em; }
-.d-courses .c-true { margin-top: 5px; }
-.d-courses .c-true .c-big { font-size: min(21vw, 92px); line-height: .98; letter-spacing: -.045em; margin-left: -.04em; }
 .d-fine { margin-top: 18px; font-size: 15px; }
 .d-write { padding-block: 52px 26px; }
 .d-write .d-how { margin-bottom: 22px; }
@@ -229,6 +222,9 @@
 .d-app { position: relative; min-width: 0; }
 .d-screen { position: relative; overflow: hidden; border-radius: 10px; background: #02082f; }
 .d-screen img { width: 100%; height: auto; }
+/* the still stays, and says so, until the video is really moving */
+.d-demo[data-wait] { opacity: 0; }
+.d .d-loading { position: absolute; max-width: calc(100% - 24px); box-sizing: border-box; pointer-events: none; left: 12px; bottom: 12px; margin: 0; padding: 7px 12px; border-radius: 6px; background: rgb(10 16 32 / .88); color: #eff2f8; font-size: 15px; line-height: 20px; }
 .d-demo { position: absolute; inset: 0; display: grid; align-items: center; background: #000; }
 .d-demo iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; }
 .d-big { margin-top: 28px; }
@@ -302,6 +298,22 @@
   .d-three .d-told { padding: 0; }
   .d-three .d-acts { margin-top: 0; }
 }
+@media (min-width: 600px) {
+  .c-course { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .c-words { padding-bottom: 12px; }
+  .c-look { align-self: center; padding-top: 18px; }
+  .c-paper { padding: 18px 18px 16px; }
+  .c-look-ai .c-paper { padding-bottom: 32px; }
+  .c-look-ai .c-notice { white-space: normal; }
+  .c-plain { margin-top: -18px !important; font-size: 21px; line-height: 27px; padding: 11px 15px 12px; }
+  .c-more { display: flex; margin-top: 8px !important; }
+  .c-row b { font-size: 34px; line-height: 46px; }
+  .c-look-py { display: block; }
+  .c-look-py { line-height: 27px; }
+  .c-look-py span { display: block !important; }
+  .c-look-py span:last-child { font-size: 32px; line-height: 44px; }
+  [data-course="python"] .c-words { background: linear-gradient(90deg, rgb(10 16 32 / .74) 78%, rgb(10 16 32 / 0)); }
+}
 @media (min-width: 960px) {
 
   /* the words and the program read down the left. The sky fills the window behind them and stays while you read. */
@@ -336,20 +348,23 @@
   .d-class img { width: 100%; margin: 0; border-radius: 10px; aspect-ratio: 1600 / 997; }
   .d-class > div { padding: 0; }
   .d-courses { padding: 104px 0 96px; }
-  .d-lineup { margin-top: 32px; }
+  .d-courses .c-open { margin-top: 12px; font-size: 19px; }
+  /* Python opens first and leads. The other two sit beside it, sample next to words. */
+  .d-lineup { margin-top: 32px; gap: 20px; grid-template-columns: minmax(0, 11fr) minmax(0, 14fr); grid-template-rows: 1fr 1fr; --pad: 20px; }
+  .c-course[data-course="python"] { display: flex; grid-row: 1 / 3; }
+  .c-sky { left: calc(100% + 10px); top: 50%; }
+  .c-course:not([data-course="python"]) .c-sky { left: -10px; top: -10px; }
+  .c-course[data-course="everyone"] .c-sky { top: calc(100% + 10px) !important; }
+  .c-words { padding: 28px 12px 22px 32px; }
+  .c-words h3 { font-size: 40px; }
+  .c-words p { margin-top: 8px; font-size: 18px; line-height: 26px; }
+  .c-look { padding: 28px 28px 28px 12px; }
+  [data-course="python"] .c-look-py { align-self: stretch; margin-top: auto; padding: 0 32px 26px; font-size: 22px; line-height: 38px; }
+  [data-course="python"] .c-words { background: linear-gradient(rgb(10 16 32 / .74) 78%, rgb(10 16 32 / 0)); }
+  .c-look-py span:last-child { margin-top: 4px; font-size: 38px; line-height: 50px; }
+  .c-row b { font-size: 38px; line-height: 52px; }
   .c-join { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding-top: 28px; }
   .c-join p { font-size: 18px; }
-  .c-words { padding: 22px 28px 14px; }
-  .c-words h3 { font-size: 28px; }
-  /* Python opens first and leads. The other two sit beside it, words next to picture. */
-  .d-courses .d-lineup { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) minmax(0, 5fr); min-height: 570px; }
-  .d-courses .c-look { padding: 40px 40px 0; }
-  .d-courses .c-course > .c-words { margin-top: auto; padding: 28px 40px 20px; }
-  .d-courses .c-look-py p:first-child { font-size: 20px; line-height: 32px; }
-  .d-courses .c-look-py .c-big { font-size: min(8.3vw - 18px, 128px); }
-  .d-courses .c-look-ai .c-big { font-size: min(3.3vw, 58px); }
-  .d-courses .c-look-adv s { font-size: 40px; line-height: 50px; }
-  .d-courses .c-true .c-big { font-size: min(7.4vw, 124px); }
   .d-write { padding-block: 112px 88px; }
   .d-write .d-how { margin-bottom: 30px; }
   .d-report { margin-top: 56px; padding-top: 40px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 56px; align-items: center; }

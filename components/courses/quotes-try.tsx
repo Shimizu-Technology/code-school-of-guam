@@ -1,14 +1,7 @@
 "use client"
 
 import { useState } from "react"
-
-/** Three made-up quotes and what an AI read off them. Two digits of B's price are swapped. */
-const VENDORS = [
-  { name: "Vendor A", read: "$1,240", quote: "$1,240", days: "5 days" },
-  { name: "Vendor B", read: "$1,180", quote: "$1,810", days: "2 weeks" },
-  { name: "Vendor C", read: "$1,395", quote: "$1,395", days: "3 days" },
-] as const
-const WRONG = 1
+import { VENDORS, WRONG } from "@/lib/sample-quotes"
 
 /** The part of the job that stays yours: open the original and look at the number. */
 export function QuotesTry() {

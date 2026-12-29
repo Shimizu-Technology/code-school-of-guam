@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     title: "Python Fundamentals | Code School of Guam",
     description: courseDescription(course),
     url: "/courses/python-fundamentals",
+    card: "python-fundamentals",
   }),
 }
 

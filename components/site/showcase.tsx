@@ -32,7 +32,7 @@ export function Showcase() {
             <div className="d-wrap">
               <div className="i-screen">
                 <Image src={src} alt={alt} width={w} height={h} quality={85} sizes="(min-width: 960px) 760px, 100vw" priority={app.id === "bluestar"} />
-                {on ? <div className="d-demo"><Demo app={app} /></div> : null}
+                {on ? <Demo video={app.video} start={app.start} title={`${app.name}, presented by its builder`} /> : null}
               </div>
               <div className="i-told">
                 <h2>{app.name}</h2>
@@ -58,7 +58,7 @@ export function Showcase() {
               <article key={video}>
                 <div className="i-screen">
                   <Image src={src} alt={alt} width={1280} height={720} quality={75} sizes="(min-width: 960px) 580px, 100vw" />
-                  {playing === video ? <div className="d-demo"><iframe src={`https://www.youtube-nocookie.com/embed/${video}?autoplay=1&start=${start}`} title={`${name} capstone presentations`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /></div> : null}
+                  {playing === video ? <Demo video={video} start={start} title={`${name} capstone presentations`} /> : null}
                 </div>
                 <h3>{name}</h3>
                 <p>{day}, {count}</p>

@@ -15,6 +15,7 @@ export const metadata: Metadata = {
     title: `${course.displayTitle} | Code School of Guam`,
     description: courseDescription(course),
     url: course.href,
+    card: "ai-for-everyone",
   }),
 }
 

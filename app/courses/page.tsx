@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 const COURSES = [
   { id: "python", who: "I’ve never coded.", course: python, opens: pythonOpens, finish: "You finish with an expense report you built, tested and can explain.", format: python.partsSummary, need: "A web browser" },
   { id: "everyone", who: "I’m new to AI.", course: everyone, opens: everyoneOpens, finish: "You practice on messages, bills, notices, claims and scams, and check what the AI says.", format: everyone.partsSummary, need: "A web browser, or paper for the checks" },
-  { id: "advanced", who: "I use AI at work.", course: advanced, opens: advancedOpens, finish: "You leave with one task you can hand to AI safely. No coding needed.", format: "Details coming", need: "A newer Mac or Windows laptop" },
+  { id: "advanced", who: "I use AI at work.", course: advanced, opens: advancedOpens, finish: "You leave with one task you can hand to AI safely. No coding needed.", format: "Details coming", need: "A Windows laptop or an M1 or newer Mac" },
 ] as const
 
 export default function CoursesPage() {

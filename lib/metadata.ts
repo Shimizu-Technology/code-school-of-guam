@@ -1,22 +1,26 @@
 import type { Metadata } from "next"
 
-export const SOCIAL_CARD_PATH = "/images/csg-courses-social-card.png"
-
-export const SOCIAL_CARD_IMAGE = {
-  url: SOCIAL_CARD_PATH,
-  width: 1200,
-  height: 630,
-  alt: "Code School of Guam — Self-paced courses from Guam: Python Fundamentals, AI for Everyone, and Advanced AI",
+/** The share cards, drawn by scripts/make-share-cards.mjs. None of them carries a date or a price. */
+const CARDS = {
+  home: "Code School of Guam. Where Guam learns to code.",
+  "python-fundamentals": "Code School of Guam. Python Fundamentals, for adults new to programming.",
+  "ai-for-everyone": "Code School of Guam. AI for Everyone, for adults new to AI, including older adults.",
+  "advanced-ai": "Code School of Guam. Advanced AI, for working adults who already use chat AI.",
 } as const
+
+const cardPath = (card: keyof typeof CARDS) => `/images/share/${card}.png`
+export const SOCIAL_CARD_PATH = cardPath("home")
 
 export function buildSocialMetadata({
   title,
   description,
   url,
+  card = "home",
 }: {
   title: string
   description: string
   url?: string
+  card?: keyof typeof CARDS
 }): Pick<Metadata, "openGraph" | "twitter"> {
   return {
     openGraph: {
@@ -24,7 +28,7 @@ export function buildSocialMetadata({
       description,
       ...(url ? { url } : {}),
       siteName: "Code School of Guam",
-      images: [SOCIAL_CARD_IMAGE],
+      images: [{ url: cardPath(card), width: 1200, height: 630, alt: CARDS[card] }],
       locale: "en_US",
       type: "website",
     },
@@ -32,7 +36,7 @@ export function buildSocialMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: [SOCIAL_CARD_PATH],
+      images: [cardPath(card)],
     },
   }
 }

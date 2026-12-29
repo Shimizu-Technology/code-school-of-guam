@@ -259,6 +259,8 @@ figcaption { margin-top: 10px; font-size: 15px; }
 .i-lost pre * { font: inherit; }
 .i-lost ul { margin-top: 18px; }
 .i-game > .d-wrap { display: grid; gap: 30px; }
+/* what the game says before and after: dark on paper, over the bright sky it's played in */
+.i-game-says { width: min(300px, 88%); padding: 18px 20px 20px; border-radius: 12px; background: #fffdf8; color: #191920; text-align: center; text-wrap: balance; box-shadow: 0 6px 24px rgb(10 16 32 / .28); }
 
 @media (max-width: 374px) {
   .top-quick { display: none; }

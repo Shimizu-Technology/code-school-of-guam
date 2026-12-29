@@ -5,7 +5,9 @@ const test = require('node:test')
 const ts = require('typescript')
 const { JSDOM } = require('jsdom')
 
-const EXPECTED_SOCIAL_CARD_URL = 'https://codeschoolofguam.com/images/csg-courses-social-card.png'
+const SHARE_CARDS = ['home', 'python-fundamentals', 'ai-for-everyone', 'advanced-ai']
+const shareCard = (name) => `https://codeschoolofguam.com/images/share/${name}.png`
+const shareCardFor = (route) => shareCard(SHARE_CARDS.find((name) => route === `/courses/${name}`) ?? 'home')
 const EXPECTED_ADVANCED_AI_PROMISE =
   "You leave with one task you can hand to AI safely: a spec, an agent run you checked, a second AI's review against your checklist, and a private version that runs offline on your laptop."
 const EXPECTED_ADVANCED_AI_REQUIREMENTS =
@@ -42,8 +44,8 @@ for (const [route, html] of pages) {
     assert.ok(doc.querySelector('nav[aria-label="Main navigation"]'))
     const ogImage = doc.querySelector('meta[property="og:image"]')?.getAttribute('content')
     const twitterImage = doc.querySelector('meta[name="twitter:image"]')?.getAttribute('content')
-    assert.equal(ogImage, EXPECTED_SOCIAL_CARD_URL, `${route}: unexpected og:image`)
-    assert.equal(twitterImage, EXPECTED_SOCIAL_CARD_URL, `${route}: unexpected twitter:image`)
+    assert.equal(ogImage, shareCardFor(route), `${route}: unexpected og:image`)
+    assert.equal(twitterImage, shareCardFor(route), `${route}: unexpected twitter:image`)
     assert.doesNotMatch(html, /code-school-social-card/, `${route}: stale social card reference`)
     for (const a of doc.querySelectorAll('a[href^="/"]')) {
       const href = a.getAttribute('href')
@@ -170,9 +172,8 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
 
   const doc = new JSDOM(pages.get('/')).window.document
   const schema = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)
-  assert.equal(schema.image, EXPECTED_SOCIAL_CARD_URL)
-  assert.ok(fs.existsSync(path.join('public', 'images', 'csg-courses-social-card.png')), 'missing public/images/csg-courses-social-card.png')
-  assert.ok(fs.existsSync(path.join('public', 'images', 'csg-courses-social-card.svg')), 'missing public/images/csg-courses-social-card.svg')
+  assert.equal(schema.image, shareCard('home'))
+  for (const name of SHARE_CARDS) assert.ok(fs.existsSync(path.join('public', 'images', 'share', `${name}.png`)), `missing share card ${name}`)
   assert.equal(fs.existsSync(path.join('public', 'images', 'code-school-social-card.png')), false, 'stale code-school-social-card.png should be removed')
   assert.equal(fs.existsSync(path.join('public', 'images', 'code-school-social-card.svg')), false, 'stale code-school-social-card.svg should be removed')
 
@@ -525,8 +526,23 @@ test('every date and price on the site is written in one place: lib/course-launc
     const code = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')
     assert.doesNotMatch(code, typed, `${file}: type dates and prices in lib/course-launch.ts, not here`)
   }
-  const card = fs.readFileSync(path.join('public', 'images', 'csg-courses-social-card.svg'), 'utf8')
-  assert.doesNotMatch(card, /\$\d|\b(January|February|March|April) \d/, 'the share card carries no date or price')
+  // the cards are pictures, so check what they are drawn from
+  const cards = fs.readFileSync('scripts/make-share-cards.mjs', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  assert.doesNotMatch(cards, /\$\d|\b(January|February|March|April|Saturday)\b|\b(opening|openingDate|price|offer)\b/, 'a share card carries no date or price')
+})
+
+test('Home’s course tiles lead with the name, and say enrollment is closed first', () => {
+  const doc = new JSDOM(pages.get('/')).window.document
+  const section = doc.querySelector('#courses')
+  const tiles = [...section.querySelectorAll('article')]
+  assert.equal(tiles.length, 3)
+  const text = section.textContent
+  assert.ok(text.indexOf('Enrollment isn’t open yet.') < text.indexOf(tiles[0].textContent))
+  for (const tile of tiles) {
+    const parts = [...tile.querySelectorAll('h3, .c-when, .c-in, .c-look')].map((el) => el.classList[0] ?? el.localName)
+    assert.deepEqual(parts, ['h3', 'c-when', 'c-in', 'c-look'])
+  }
+  assert.match(tiles[2].textContent, /Price coming.*Needs a Windows laptop or an M1 or newer Mac\..*Sample vendor quote/)
 })
 
 test('the privacy notice describes signup delivery and the course form links to it', () => {

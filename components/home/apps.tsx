@@ -81,7 +81,7 @@ export function Apps() {
         <div className="d-screen">
           <Image src={src} alt={alt} width={big ? 1050 : 1000} height={big ? 690 : 714} sizes={big ? "760px" : "(min-width: 960px) 380px, 80vw"} className={big ? "d-wide-shot" : undefined} />
           {big ? <Image src="/images/apps/bluestar-patterns-phone.webp" alt="BlueStar’s dashboard: star patterns and wave patterns, with where each one points" width={690} height={388} sizes="100vw" quality={90} className="d-phone-shot" /> : null}
-          {on ? <div className="d-demo"><Demo app={app} /></div> : null}
+          {on ? <Demo video={app.video} start={app.start} title={`${app.name}, presented by its builder`} /> : null}
         </div>
         <div className="d-told">
           <h3>{app.name}</h3>

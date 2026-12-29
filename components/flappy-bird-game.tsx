@@ -397,21 +397,25 @@ export default function FlappyBirdGame() {
 
           {/* Game State Overlays */}
           {gameState === 'waiting' && (
-            <div className="absolute inset-4 md:inset-6 flex flex-col items-center justify-center text-white pointer-events-none bg-black/60 rounded-lg">
-              <Bird className="w-10 h-10 md:w-12 md:h-12 text-yellow-400 mb-4 mx-auto" />
-              <div className="text-lg md:text-xl font-bold mb-2 text-center">Ready to Fly?</div>
-              <div className="text-sm md:text-base opacity-90 text-center px-4">Tap anywhere or press Space to start</div>
+            <div className="absolute inset-4 md:inset-6 flex items-center justify-center pointer-events-none">
+              <div className="i-game-says">
+                <Bird className="w-10 h-10 mb-2 mx-auto text-[#8a5a00]" aria-hidden="true" />
+                <div className="text-2xl font-bold">Ready to Fly?</div>
+                <div className="mt-1 text-lg">Tap anywhere or press Space to start</div>
+              </div>
             </div>
           )}
 
           {gameState === 'gameOver' && (
-            <div className="absolute inset-4 md:inset-6 flex flex-col items-center justify-center text-white pointer-events-none bg-black/60 rounded-lg">
-              <div className="text-2xl md:text-3xl font-bold text-red-400 mb-3 flex items-center justify-center gap-2"><XCircle className="w-8 h-8" /> Game Over!</div>
-              <div className="text-lg md:text-xl mb-2">Final Score: <span className="text-yellow-400 font-bold">{score}</span></div>
+            <div className="absolute inset-4 md:inset-6 flex items-center justify-center pointer-events-none">
+              <div className="i-game-says">
+              <div className="text-2xl font-bold text-[#a3262b] mb-2 flex items-center justify-center gap-2"><XCircle className="w-7 h-7" aria-hidden="true" /> Game Over!</div>
+              <div className="text-xl mb-1">Final Score: <span className="font-bold">{score}</span></div>
               {score === highScore && score > 0 && (
-                <div className="text-yellow-400 text-sm md:text-base mb-3 animate-pulse flex items-center justify-center gap-1"><Trophy className="w-4 h-4" /> New High Score! <Trophy className="w-4 h-4" /></div>
+                <div className="text-[#7a5000] font-bold text-lg mb-1 flex items-center justify-center gap-1"><Trophy className="w-4 h-4" /> New High Score! <Trophy className="w-4 h-4" /></div>
               )}
-              <div className="text-sm md:text-base opacity-90 text-center px-4">Tap to try again</div>
+              <div className="text-lg">Tap to try again</div>
+              </div>
             </div>
           )}
 
