@@ -1,12 +1,12 @@
-import { COURSE_LAUNCH } from "@/lib/course-launch"
+import { COURSE_LAUNCH, type Course } from "@/lib/course-launch"
 
-export interface Opening { weekday: string; month: string; day: number; year: number; date: Date }
+export type Opening = ReturnType<typeof parseOpening>
 
 /** "Weekday, Month Day, Year" → parts. Every date on the site comes from lib/course-launch.ts, through here. */
-export function parseOpening(text: string): Opening {
-  const [weekday, monthDay, year] = text.split(", ")
+export function parseOpening(course: Course) {
+  const [weekday, monthDay, year] = course.openingDate.split(", ")
   const [month, day] = monthDay.split(" ")
-  return { weekday, month, day: Number(day), year: Number(year), date: new Date(`${month} ${day}, ${year} 00:00:00`) }
+  return { label: course.openingLabel, prefix: course.openingPrefix, weekday, month, day: Number(day), year: Number(year), date: new Date(`${month} ${day}, ${year} 00:00:00`) }
 }
 
 export const python = COURSE_LAUNCH.python
@@ -16,9 +16,9 @@ export const advanced = COURSE_LAUNCH["advanced-ai"]
 /** "13 short captioned videos plus…" → 13 */
 export const PYTHON_PARTS = Number.parseInt(python.partsSummary, 10)
 
-export const pythonOpens = parseOpening(python.openingDate)
-export const everyoneOpens = parseOpening(everyone.openingDate)
-export const advancedOpens = parseOpening(advanced.openingDate)
+export const pythonOpens = parseOpening(python)
+export const everyoneOpens = parseOpening(everyone)
+export const advancedOpens = parseOpening(advanced)
 /** The year these courses open, for "our 2027 courses" and the like. */
 export const COURSE_YEAR = pythonOpens.year
 
@@ -44,14 +44,14 @@ export const APPS = [
   { id: "shared-shores", name: "Shared Shores GU", who: "For people who’d rather rent than buy", say: "Rent things by the day, like a jet ski or a surfboard.", ...CSG2, start: 3627 },
 ] as const
 
-const planned = (o: Opening) => `Planned for ${o.month.slice(0, 3)} ${o.day}`
+const shortOpening = (o: Opening) => `${o.prefix} ${o.month.slice(0, 3)} ${o.day}`
 
 /** Home says only this much. Videos, format, what the price includes and the full computer list are on each course's page. */
 export const COURSES = [
-  { id: "python", name: python.title, line: "Never coded? Finish with an expense report you built, tested and can explain.", when: `${planned(pythonOpens)}\u00a0· ${python.price}`, href: python.href, see: "See what you’ll build" },
-  { id: "everyone", name: everyone.title, line: "New to AI? Learn to use it on messages and bills, and to check what it says.", when: `${planned(everyoneOpens)}\u00a0· ${everyone.price}`, href: everyone.href, see: "See what you’ll practice" },
+  { id: "python", name: python.title, line: "Never coded? Finish with an expense report you built, tested and can explain.", when: `${shortOpening(pythonOpens)}\u00a0· ${python.price}`, href: python.href, see: "See what you’ll build" },
+  { id: "everyone", name: everyone.title, line: "New to AI? Learn to use it on messages and bills, and to check what it says.", when: `${shortOpening(everyoneOpens)}\u00a0· ${everyone.price}`, href: everyone.href, see: "See what you’ll practice" },
   // the approved promise is "one task you can hand to AI safely"
-  { id: "advanced", name: advanced.title, line: "Already use AI at work? Leave with one task you can hand to it safely.", when: `${planned(advancedOpens)}\u00a0· Price coming`, href: advanced.href, see: "See how it works" },
+  { id: "advanced", name: advanced.title, line: "Already use AI at work? Leave with one task you can hand to it safely.", when: `${shortOpening(advancedOpens)}\u00a0· Price coming`, href: advanced.href, see: "See how it works" },
 ] as const
 /** Shortened from advanced.requirements, and the only place it is. tests/facts.test.tsx fails if the full requirement changes and this doesn't. */
 export const ADVANCED_COMPUTER = "a Windows laptop or an M1 or newer Mac"

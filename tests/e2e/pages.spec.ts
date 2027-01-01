@@ -156,7 +156,7 @@ test('Join names what is missing and brings the first of it on screen', async ({
   await page.getByRole('button', { name: 'Join the interest list' }).click()
   await expect(page.locator('#email-missing')).toBeVisible()
   await expect(page.locator('input[name="audience_role"]').first()).toBeFocused()
-  await expect(page.getByText('Myself')).toBeInViewport({ ratio: 1 })
+  await expect(page.getByText('Myself (18 or older)')).toBeInViewport({ ratio: 1 })
 })
 
 test("Enlarge shows an app's screen bigger than the page does", async ({ page }) => {

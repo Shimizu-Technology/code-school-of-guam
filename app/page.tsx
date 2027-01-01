@@ -8,16 +8,15 @@ import { Courses } from "@/components/home/courses"
 import { Editor, Line, Py } from "@/components/home/editor"
 import { Fix } from "@/components/home/fix"
 import { Lesson } from "@/components/home/lesson"
-import { COURSE_LAUNCH_WINDOW } from "@/lib/course-launch"
 import { REPORT_FILE, REPORT_LINES } from "@/lib/expense-report"
 import { buildSocialMetadata } from "@/lib/metadata"
-import { SITE_PROMISE } from "@/lib/python-offer"
+import { COURSE_DESCRIPTION } from "@/lib/python-offer"
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
   ...buildSocialMetadata({
     title: "Code School of Guam — Practical Coding & AI Courses",
-    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from ${COURSE_LAUNCH_WINDOW}.`,
+    description: COURSE_DESCRIPTION,
     url: "https://codeschoolofguam.com",
   }),
 }

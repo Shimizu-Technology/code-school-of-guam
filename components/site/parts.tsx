@@ -21,7 +21,7 @@ export function Facts({ facts }: { facts: Fact[] }) {
 }
 
 export const openingFact = (opens: Opening): Fact => ({
-  label: "Planned opening",
+  label: opens.label,
   big: `${opens.month} ${opens.day}, ${opens.year}`,
   small: `${opens.weekday}, Guam time. Start any time after that.`,
 })
@@ -55,5 +55,5 @@ export function Join({ hour, title, children, href = COURSE_INTEREST_HREF, label
     </section>
   )
 }
-/** What the list does and doesn't do. The same words wherever someone is asked to join. */
+/** General interest list reminder. */
 export const LIST_NOTE = "Enrollment isn’t open yet. Join the list and we’ll email you dates and enrollment updates. It doesn’t hold a seat."

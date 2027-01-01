@@ -1,6 +1,8 @@
 # Code School of Guam — About
 
-Code School of Guam was founded by Leon Shimizu in 2024 to help people in Guam learn to build software. CSG is preparing a beginner Python course and has run full software development bootcamps. Shimizu Technology is the software company connected to CSG.
+Code School of Guam was founded by Leon Shimizu in 2024 to help people in Guam learn to build software. CSG has run full software development bootcamps. Shimizu Technology is the software company connected to CSG.
+
+Python Fundamentals is for anyone 13 or older. When enrollment opens, a parent or guardian must handle enrollment and payment for learners under 18. Public enrollment is closed. The course opens Saturday, February 6, 2027 (Guam time). Enrollment opens that day.
 
 ## Teaching approach
 

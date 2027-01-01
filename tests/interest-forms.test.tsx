@@ -83,7 +83,7 @@ for (const [mode, formName, ariaLabel, expectedRequired] of unifiedModes) {
     if (mode === 'course') {
       // Deliberate audience choice: no radio preselected initially.
       expect(Array.from(form.querySelectorAll<HTMLInputElement>('input[name="audience_role"]')).some((r) => r.checked)).toBe(false)
-      fireEvent.click(screen.getByLabelText('Myself'))
+      fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
       fireEvent.click(screen.getByLabelText('Python Fundamentals'))
     } else {
       fireEvent.change(form.querySelector('[name="name"]')!, { target: { value: 'Guam Learner' } })
@@ -158,7 +158,7 @@ test('UnifiedInquiryForm supports AI for Everyone audience select, accessible co
 
   // Unchecking all courses blocks submit, links error with aria-describedby, and moves focus to the first checkbox.
   fireEvent.click(screen.getByLabelText('AI for Everyone'))
-  fireEvent.click(screen.getByLabelText('Myself'))
+  fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
   fireEvent.change(form.querySelector('[name="email"]')!, { target: { value: 'maria@example.invalid' } })
   fireEvent.click(form.querySelector('[name="update_consent"]')!)
   fireEvent.submit(form)
@@ -193,11 +193,11 @@ test('Join stays active, says what is missing under each field, and goes to the 
   expect([says('audience_role'), screen.getByRole('alert').textContent, says('email'), says('update_consent')]).toEqual([
     'Choose who you’re looking for.', 'Please choose at least one course.', 'Enter an email address, like name@example.com.', 'Tick this box so we can email you.',
   ])
-  expect(document.activeElement).toBe(screen.getByLabelText('Myself'))
+  expect(document.activeElement).toBe(screen.getByLabelText('Myself (18 or older)'))
   expect(email.getAttribute('aria-describedby')).toBe('email-missing')
 
   // Each message goes as its field is filled in, and the next press goes to what is left.
-  fireEvent.click(screen.getByLabelText('Myself'))
+  fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
   expect(says('audience_role')).toBeUndefined()
   fireEvent.click(screen.getByLabelText('Advanced AI'))
   fireEvent.change(email, { target: { value: 'not an address' } })
@@ -262,7 +262,7 @@ test('a new preselection after success opens a fresh course form with consent cl
   mockSearch = 'course=python'
   const { rerender } = render(<UnifiedInquiryForm readQueryCourse />)
   const form = screen.getByRole('form', { name: 'Course interest list' })
-  fireEvent.click(screen.getByLabelText('Myself'))
+  fireEvent.click(screen.getByLabelText('Myself (18 or older)'))
   fireEvent.change(form.querySelector('[name="email"]')!, { target: { value: 'learner@example.invalid' } })
   fireEvent.click(form.querySelector('[name="update_consent"]')!)
   fireEvent.submit(form)
@@ -303,7 +303,7 @@ test('course signup retains consent and inputs through HTTP and network failures
     expect(consent.checked).toBe(true)
     expect(email.value).toBe('learner@example.invalid')
     expect(audience.value).toBe('For a senior center')
-    expect((screen.getByLabelText('Myself') as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByLabelText('Myself (18 or older)') as HTMLInputElement).checked).toBe(true)
     expect((screen.getByLabelText('AI for Everyone') as HTMLInputElement).checked).toBe(true)
     expect((screen.getByLabelText('Advanced AI') as HTMLInputElement).checked).toBe(true)
   }

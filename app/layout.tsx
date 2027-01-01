@@ -9,8 +9,8 @@ import { Metadata, Viewport } from "next"
 import { Geist_Mono, Schibsted_Grotesk } from "next/font/google"
 import { ChatButton } from '@/components/chat-button'
 import { buildSocialMetadata, SOCIAL_CARD_PATH } from '@/lib/metadata'
-import { COURSE_LAUNCH, COURSE_LAUNCH_WINDOW, courseDescription } from "@/lib/course-launch"
-import { SITE_PROMISE } from "@/lib/python-offer"
+import { COURSE_LAUNCH, courseDescription } from "@/lib/course-launch"
+import { COURSE_DESCRIPTION, SITE_PROMISE } from "@/lib/python-offer"
 
 const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--d-sans" })
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--d-mono" })
@@ -20,14 +20,14 @@ export const metadata: Metadata = {
     default: "Code School of Guam — Practical Coding & AI Courses",
     template: "%s | Code School of Guam"
   },
-  description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from ${COURSE_LAUNCH_WINDOW}.`,
+  description: COURSE_DESCRIPTION,
   keywords: "Code School, Guam, Programming, Python, AI Courses, AI for Everyone, Learn to Code Guam",
   authors: [{ name: "Code School of Guam" }],
   creator: "Leon Shimizu",
   metadataBase: new URL('https://codeschoolofguam.com'),
   ...buildSocialMetadata({
     title: "Code School of Guam — Practical Coding & AI Courses",
-    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from ${COURSE_LAUNCH_WINDOW}.`,
+    description: COURSE_DESCRIPTION,
   }),
   robots: {
     index: true,

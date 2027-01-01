@@ -1,6 +1,5 @@
-import { COURSE_LAUNCH } from "@/lib/course-launch"
 import { BOOTCAMP_TUITION, COURSE_YEAR } from "@/lib/facts"
-import { PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
+import { PYTHON_STATUS, PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
 
 export interface FaqLink {
   label: string
@@ -21,7 +20,7 @@ export interface FaqGroup {
   items: FaqItem[]
 }
 
-const PYTHON_AGE_REQUIREMENT = "Python Fundamentals is for anyone 13 or older. If you’re under 18, a parent or guardian must sign you up and pay for the course."
+const PYTHON_AGE_REQUIREMENT = "Python Fundamentals is for anyone 13 or older. When enrollment opens, a parent or guardian must handle enrollment and payment for learners under 18. For updates, ask them to join the interest list with their own email address."
 
 /** Answers that belong to a course. They are on the course pages (fromFaq), not on /faq. */
 export const courseAnswers: FaqItem[] = [
@@ -31,11 +30,11 @@ export const courseAnswers: FaqItem[] = [
   },
   {
     question: "Is there an age requirement?",
-    answer: `${PYTHON_AGE_REQUIREMENT} For updates, ask them to join the interest list with their own email address.`,
+    answer: PYTHON_AGE_REQUIREMENT,
   },
   {
     question: "Can I take a course from outside Guam?",
-    answer: `Yes, if you live in the United States or its territories, the Federated States of Micronesia, Palau or the Marshall Islands. The ${COURSE_YEAR} courses are self-paced online. The planned opening dates are Guam dates. Once a course opens, you can choose when to start.`,
+    answer: `Yes, if you live in the United States or its territories, the Federated States of Micronesia, Palau or the Marshall Islands. The ${COURSE_YEAR} courses are self-paced online. All opening dates are in Guam time. Once a course opens, you can choose when to start.`,
   },
   {
     question: "How long do I have access to course materials?",
@@ -55,7 +54,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "Can I enroll in Python Fundamentals now?",
-        answer: `Public enrollment is closed. Python Fundamentals is planned to open ${COURSE_LAUNCH.python.openingDate} (Guam time), and you can start at your own pace after it opens. ${PYTHON_AGE_REQUIREMENT} ${PYTHON_UPDATES_LABEL} by email.`,
+        answer: `${PYTHON_STATUS} You can start at your own pace after it opens. ${PYTHON_AGE_REQUIREMENT} ${PYTHON_UPDATES_LABEL} by email.`,
         links: [{ label: PYTHON_UPDATES_LABEL, href: PYTHON_UPDATES_HREF }],
       },
       {

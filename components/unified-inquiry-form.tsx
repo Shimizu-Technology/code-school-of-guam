@@ -16,9 +16,8 @@ const inputClass =
 const selectClass =
   "mt-2 h-12 w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-base font-normal text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ruby-700"
 
-const SELF_ROLE = "Myself (18 or older)"
 const AUDIENCE_ROLES = [
-  SELF_ROLE,
+  "Myself (18 or older)",
   "My child or teen (I'm their parent or guardian)",
   "I represent a school, team or community group",
 ] as const
@@ -328,10 +327,13 @@ export function UnifiedInquiryForm({
             <input type="hidden" name="consent_timestamp" value="" />
             {!aiSelected ? <input type="hidden" name="ai_audience" value="" /> : null}
 
-            <fieldset>
+            <fieldset aria-describedby="signup-age">
               <legend className="text-base font-medium text-slate-900">
                 Who are you looking for? <span className="text-ruby-700">*</span>
               </legend>
+              <p id="signup-age" className="mt-2 text-sm leading-5 text-slate-600">
+                If you&apos;re under 18, a parent or guardian must join the interest list for you using their own email address. Python Fundamentals is for anyone 13 or older.
+              </p>
               <div className="mt-2.5 space-y-2">
                 {AUDIENCE_ROLES.map((role) => (
                   <label
@@ -352,14 +354,11 @@ export function UnifiedInquiryForm({
                       onChange={() => setAudienceRole(role)}
                       className="h-4 w-4 shrink-0 accent-ruby-700"
                     />
-                    <span>{role === SELF_ROLE ? "Myself" : role}</span>
+                    <span>{role}</span>
                   </label>
                 ))}
               </div>
               {fix("audience_role")}
-              <p className="mt-2 text-sm leading-5 text-slate-600">
-                Python Fundamentals is for anyone 13 or older. If you’re under 18, a parent or guardian must join the interest list for you using their own email address.
-              </p>
               {audienceRole === "I represent a school, team or community group" ? (
                 <p className="mt-2 rounded-lg border border-[#d9d2c0] bg-[#f8f4eb] px-3.5 py-2.5 text-sm leading-5 text-slate-700">
                   Planning a workshop for your organization? You can also{" "}

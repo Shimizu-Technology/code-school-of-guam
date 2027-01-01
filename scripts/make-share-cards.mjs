@@ -1,8 +1,7 @@
 /**
  * Draws the four share cards in public/images/share. With the site running:
  *   node scripts/make-share-cards.mjs http://127.0.0.1:3000
- * The page lends its fonts. Names and audiences come from lib/course-launch.ts. A card never carries a date, a weekday
- * or a price: apps keep old cards for months.
+ * The page lends its fonts. Only Python shows its confirmed opening date. Omit prices and tentative dates.
  */
 import { mkdirSync } from "node:fs"
 import { chromium } from "@playwright/test"
@@ -22,7 +21,7 @@ const course = (ground, { title, audience }, sample, x, y) => `
 const CARDS = {
   home: `<main data-ground="night" class="home"><i style="left:900px;top:330px"></i><div class="logo"><img src="/images/csg-logo.svg"></div>
     <h1>Where Guam<br>learns to code.</h1><pre><b>for</b> star <b>in</b> stars:</pre></main>`,
-  "python-fundamentals": course("night", python, `<pre class="sample"><b>for</b> item <b>in</b> costs:
+  "python-fundamentals": course("night", python, `<p class="opens">${python.opening} (Guam time)</p><pre class="sample"><b>for</b> item <b>in</b> costs:
     cost = costs[item]
     total = total + cost</pre>`, 1130, 560),
   "ai-for-everyone": course("sage", everyone, `<div class="sample"><div class="paper"><small>Sample notice</small><q>Pursuant to your agreement, a late charge shall be assessed on any balance remaining unpaid.</q></div><p class="plain">Pay late and there’s a fee.</p></div>`, 1200, 0),
@@ -45,6 +44,7 @@ const CSS = `
   [data-ground=night] .logo { left: 34px; top: 12px; }
   h1 { position: absolute; left: 64px; font-weight: 500; font-size: 88px; line-height: 1.02; letter-spacing: -.028em; color: var(--text); }
   main:not(.home) h1 { top: 188px; }
+  .opens { position: absolute; left: 66px; top: 344px; color: var(--text); font-weight: 500; }
   .for { position: absolute; left: 66px; top: 290px; font-size: 32px; }
   pre { font: 400 34px/52px var(--d-mono); font-variant-ligatures: none; color: #eff2f8; }
   pre b { font-weight: 400; color: #8fb0ea; }

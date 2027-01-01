@@ -256,14 +256,14 @@ test('replays never show what was typed: the programs, their answers and their l
   expect(maskReplayAttribute('aria-label', 'Learn', container.querySelector('h1')!)).toBe('Learn')
 })
 
-test('the course dates and prices on Home come from course-launch.ts, and stay "planned"', () => {
+test('Home gives Python a firm date and keeps both AI dates planned', () => {
   render(<Courses />)
   for (const key of ['python', 'ai-for-everyone', 'advanced-ai'] as const) {
     const course = COURSE_LAUNCH[key]
-    const { month, day } = parseOpening(course.openingDate)
+    const { month, day } = parseOpening(course)
     const card = screen.getByRole('heading', { name: course.title }).closest('article')!
     const price = 'price' in course ? course.price : 'Price coming'
-    expect(card.querySelector('.c-when')!.textContent).toBe(`Planned for ${month.slice(0, 3)} ${day}\u00a0· ${price}`)
+    expect(card.querySelector('.c-when')!.textContent).toBe(`${key === 'python' ? 'Opens' : 'Planned for'} ${month.slice(0, 3)} ${day}\u00a0· ${price}`)
     expect(Array.from(card.querySelectorAll('a')).at(-1)!.getAttribute('href')).toBe(course.href)
   }
   expect(screen.getByRole('link', { name: 'Check yours' }).getAttribute('href')).toBe('/courses/advanced-ai#labs')

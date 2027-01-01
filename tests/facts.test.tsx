@@ -17,7 +17,7 @@ test('the answer about taking a course from outside Guam gets its year from the 
   const { answer } = courseAnswers.find(({ question }) => question === 'Can I take a course from outside Guam?')!
   const years = new Set(Object.values(COURSE_LAUNCH).map(({ openingDate }) => openingDate.slice(-4)))
   expect(years.size).toBe(1)
-  expect(answer).toBe(`Yes, if you live in the United States or its territories, the Federated States of Micronesia, Palau or the Marshall Islands. The ${[...years][0]} courses are self-paced online. The planned opening dates are Guam dates. Once a course opens, you can choose when to start.`)
+  expect(answer).toBe(`Yes, if you live in the United States or its territories, the Federated States of Micronesia, Palau or the Marshall Islands. The ${[...years][0]} courses are self-paced online. All opening dates are in Guam time. Once a course opens, you can choose when to start.`)
 })
 
 test('/faq stays short, and never repeats what a course page answers', () => {

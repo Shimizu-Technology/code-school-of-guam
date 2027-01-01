@@ -2,18 +2,17 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Stars } from "@/components/site/parts"
 import { UnifiedInquiryForm } from "@/components/unified-inquiry-form"
-import { COURSE_LAUNCH_WINDOW } from "@/lib/course-launch"
 import { ADVANCED_NEEDS, advanced, advancedOpens, everyone, everyoneOpens, HOW_IT_RUNS, python, pythonOpens } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
-import { SITE_PROMISE } from "@/lib/python-offer"
+import { COURSE_DESCRIPTION, PYTHON_ENROLLMENT } from "@/lib/python-offer"
 
 export const metadata: Metadata = {
   title: "Courses — Python & AI",
-  description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from ${COURSE_LAUNCH_WINDOW}.`,
+  description: COURSE_DESCRIPTION,
   alternates: { canonical: "/courses" },
   ...buildSocialMetadata({
     title: "Courses | Code School of Guam",
-    description: `${SITE_PROMISE} Explore three self-paced courses with planned openings from ${COURSE_LAUNCH_WINDOW}.`,
+    description: COURSE_DESCRIPTION,
     url: "/courses",
   }),
 }
@@ -32,7 +31,7 @@ export default function CoursesPage() {
         <div className="d-wrap i-lead">
           <p className="d-note"># courses</p>
           <h1>Where would you start?</h1>
-          <p>Learn practical coding and AI from Guam engineers in three online courses planned for {COURSE_LAUNCH_WINDOW}. You work at your own pace.</p>
+          <p>Learn practical coding and AI from Guam engineers in three online courses. You work at your own pace.</p>
         </div>
         <ul className="i-doors">
           {COURSES.map(({ id, who, course, opens }) => (
@@ -40,7 +39,7 @@ export default function CoursesPage() {
               <Link href={course.href}>
                 <span className="d-wrap">
                   <b>{who}</b>
-                  <span>{course.title}<small>Planned for {opens.month} {opens.day} · {"price" in course ? course.price : "Price coming"}</small></span>
+                  <span>{course.title}<small>{opens.prefix} {opens.month} {opens.day} · {"price" in course ? course.price : "Price coming"}</small></span>
                   <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </span>
               </Link>
@@ -62,7 +61,7 @@ export default function CoursesPage() {
                   <h3><Link href={course.href}>{course.title}</Link></h3>
                   <p className="i-finish">{finish}</p>
                   <dl>
-                    <div><dt>Planned opening</dt><dd><b>{opens.month} {opens.day}, {opens.year}</b></dd></div>
+                    <div><dt>{opens.label}</dt><dd><b>{opens.month} {opens.day}, {opens.year}</b></dd></div>
                     <div><dt>Price</dt><dd><b>{price}</b>{includes ? <span>{includes}</span> : null}</dd></div>
                     <div><dt>Format</dt><dd>{format}</dd></div>
                     <div><dt>You need</dt><dd>{need}{id === "advanced" ? <>. <Link href={`${course.href}#computer`}>Check yours</Link></> : null}</dd></div>
@@ -80,7 +79,7 @@ export default function CoursesPage() {
           <div>
             <h2>Get course updates</h2>
             <p>Pick any that interest you. We’ll email you dates and enrollment updates for those courses.</p>
-            <p>Enrollment isn’t open yet, and joining the list doesn’t hold a seat.</p>
+            <p>{PYTHON_ENROLLMENT} Joining the list doesn’t hold a seat.</p>
           </div>
           <div className="i-card">
             <UnifiedInquiryForm defaultMode="course" readQueryCourse />

@@ -2,11 +2,11 @@ import type { Metadata } from "next"
 import { ReportTry } from "@/components/courses/report-try"
 import { Py } from "@/components/home/editor"
 import { fromFaq } from "@/components/site/faq-answer"
-import { Facts, Join, LIST_NOTE, openingFact, priceFact, Questions, Stars } from "@/components/site/parts"
+import { Facts, Join, openingFact, priceFact, Questions, Stars } from "@/components/site/parts"
 import { courseDescription } from "@/lib/course-launch"
 import { HOW_IT_RUNS, python as course, pythonOpens } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
-import { LESSON_FORMAT_SUMMARY, PYTHON_AI_VOICE_DISCLOSURE } from "@/lib/python-offer"
+import { LESSON_FORMAT_SUMMARY, PYTHON_AI_VOICE_DISCLOSURE, PYTHON_STATUS } from "@/lib/python-offer"
 import { STAGES } from "@/lib/python-stages"
 
 export const metadata: Metadata = {
@@ -93,7 +93,7 @@ export default function PythonFundamentalsPage() {
         </div>
       </section>
 
-      <Join hour={7} title={<>Get a note when Python opens</>} href={course.interestHref} label={course.updateLabel}>{LIST_NOTE}</Join>
+      <Join hour={7} title={<>Get a note when Python opens</>} href={course.interestHref} label={course.updateLabel}>{PYTHON_STATUS} Join the list for updates. It doesn’t hold a seat.</Join>
     </div>
   )
 }
