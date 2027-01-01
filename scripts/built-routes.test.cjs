@@ -118,6 +118,7 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
       }
     }
     if (route === '/courses/python-fundamentals') {
+      assert.doesNotMatch(publicCopy, /for\s+adults/i, 'Python is open to learners 13 or older')
       assert.ok(mainText.includes('13 short captioned videos plus a short intro from Leon'), 'Python page missing 13 short videos + intro')
       assert.ok(mainText.includes('$229 one time'), 'Python page missing $229 one time price')
       assert.ok(mainText.includes('One written review of the finished project'), 'Python page missing written project review terms')
@@ -214,6 +215,19 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
   assert.equal(schema.address.addressRegion, 'GU')
   assert.equal(schema.telephone, '+1-671-483-0219')
   assert.equal(schema.areaServed, 'Guam')
+})
+
+test('Python and the FAQ explain who can enroll and who signs up and pays', () => {
+  for (const [route, question] of [
+    ['/courses/python-fundamentals', 'Is there an age requirement?'],
+    ['/faq', 'Can I enroll in Python Fundamentals now?'],
+  ]) {
+    const doc = new JSDOM(pages.get(route)).window.document
+    const summary = Array.from(doc.querySelectorAll('main summary')).find((item) => item.textContent === question)
+    const answer = summary?.closest('details').querySelector('p')?.textContent ?? ''
+    assert.match(answer, /Python Fundamentals is for anyone 13 or older\./, route)
+    assert.match(answer, /If you’re under 18, a parent or guardian must sign you up and pay for the course\./, route)
+  }
 })
 
 test('Hafa Class naming is consistent and header nav matches the approved menu', () => {

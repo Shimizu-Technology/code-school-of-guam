@@ -78,7 +78,7 @@ export default function PrivacyPage() {
           <div>
             <h2>Youth and families</h2>
             <p>
-              Our interest lists are intended for adults (18 or older), including parents, guardians, and educators. If you are under 18, please ask a parent or guardian to join for you using their own email address. A parent or guardian can ask about hosted youth workshops through For Teams.
+              Python Fundamentals is for anyone 13 or older. If you’re under 18, a parent or guardian must join the interest list for you using their own email address. A parent or guardian can ask about hosted youth workshops through For Teams.
             </p>
           </div>
 

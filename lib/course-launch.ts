@@ -14,7 +14,7 @@ export const COURSE_LAUNCH = {
     opening: "Planned opening Saturday, February 6, 2027",
     price: "$229",
     offer: "$229 one time · One written review of the finished project",
-    audience: "For adults new to programming",
+    audience: "For anyone 13 or older who’s new to programming",
     partsSummary: "13 short captioned videos plus a short intro from Leon",
     summary:
       'Start each part with a real-world use, write Python in your browser, and build and test an expense report. In the closing part, "Ask an AI, then check it", ask a free AI chatbot for a change, check it, fix it, and explain it.',

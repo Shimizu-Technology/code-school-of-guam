@@ -21,6 +21,8 @@ export interface FaqGroup {
   items: FaqItem[]
 }
 
+const PYTHON_AGE_REQUIREMENT = "Python Fundamentals is for anyone 13 or older. If you’re under 18, a parent or guardian must sign you up and pay for the course."
+
 /** Answers that belong to a course. They are on the course pages (fromFaq), not on /faq. */
 export const courseAnswers: FaqItem[] = [
   {
@@ -29,7 +31,7 @@ export const courseAnswers: FaqItem[] = [
   },
   {
     question: "Is there an age requirement?",
-    answer: "The course interest list is for adults 18 or older. If you’re under 18, ask a parent or guardian to sign up using their own email address.",
+    answer: `${PYTHON_AGE_REQUIREMENT} For updates, ask them to join the interest list with their own email address.`,
   },
   {
     question: "Can I take a course from outside Guam?",
@@ -53,7 +55,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "Can I enroll in Python Fundamentals now?",
-        answer: `Public enrollment is closed. Python Fundamentals is planned to open ${COURSE_LAUNCH.python.openingDate} (Guam time), and you can start at your own pace after it opens. ${PYTHON_UPDATES_LABEL} by email.`,
+        answer: `Public enrollment is closed. Python Fundamentals is planned to open ${COURSE_LAUNCH.python.openingDate} (Guam time), and you can start at your own pace after it opens. ${PYTHON_AGE_REQUIREMENT} ${PYTHON_UPDATES_LABEL} by email.`,
         links: [{ label: PYTHON_UPDATES_LABEL, href: PYTHON_UPDATES_HREF }],
       },
       {

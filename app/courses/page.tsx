@@ -32,7 +32,7 @@ export default function CoursesPage() {
         <div className="d-wrap i-lead">
           <p className="d-note"># courses</p>
           <h1>Where would you start?</h1>
-          <p>Learn practical coding and AI from Guam engineers, in three online courses for adults planned for {COURSE_LAUNCH_WINDOW}. You work at your own pace.</p>
+          <p>Learn practical coding and AI from Guam engineers in three online courses planned for {COURSE_LAUNCH_WINDOW}. You work at your own pace.</p>
         </div>
         <ul className="i-doors">
           {COURSES.map(({ id, who, course, opens }) => (

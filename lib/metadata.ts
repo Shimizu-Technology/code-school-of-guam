@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 /** The share cards, drawn by scripts/make-share-cards.mjs. None of them carries a date or a price. */
 const CARDS = {
   home: "Code School of Guam. Where Guam learns to code.",
-  "python-fundamentals": "Code School of Guam. Python Fundamentals, for adults new to programming.",
+  "python-fundamentals": "Code School of Guam. Python Fundamentals, for anyone 13 or older who’s new to programming.",
   "ai-for-everyone": "Code School of Guam. AI for Everyone, for adults new to AI, including older adults.",
   "advanced-ai": "Code School of Guam. Advanced AI, for working adults who already use chat AI.",
 } as const
