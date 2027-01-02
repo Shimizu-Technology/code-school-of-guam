@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { models } from '../lib/chat-models'
 import { prompt } from '../lib/chat-prompt'
 import { openChat, type ChatMessage } from '../lib/openrouter'
+import { median, medianFirstMs } from './chat-metrics'
 import { copyIssues, questions, score } from './chat-questions'
 
 type Candidate = keyof typeof models
@@ -15,12 +16,6 @@ type Row = {
 
 function rows(path: string): Row[] {
   return readFileSync(path, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-}
-
-function median(numbers: number[]) {
-  const sorted = numbers.slice().sort((a, b) => a - b)
-  const mid = Math.floor(sorted.length / 2)
-  return (sorted[mid] + sorted[(sorted.length - 1) - mid]) / 2
 }
 
 function report(path: string) {
@@ -40,7 +35,7 @@ function report(path: string) {
   const times = data.map(row => row.ms)
   console.log(path, {
     passed, copyFailures, attempts: data.length, medianMs: median(times), slowestMs: Math.max(...times),
-    medianFirstMs: median(data.map(row => row.firstMs ?? row.ms)),
+    medianFirstMs: medianFirstMs(data),
     billedTurns: reported.length, cost: reported.length ? cost : null,
     per1000: reported.length ? 1000 * cost / reported.length : null,
   })

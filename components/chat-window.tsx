@@ -54,6 +54,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
     viewport?.addEventListener("scroll", resize);
     return () => {
       requestRef.current?.abort();
+      requestRef.current = null;
       viewport?.removeEventListener("resize", resize);
       viewport?.removeEventListener("scroll", resize);
     };
@@ -109,21 +110,26 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
     if (document.activeElement !== inputRef.current) dialogRef.current?.focus({ preventScroll: true });
     setIsLoading(true);
     show("");
+    // Only closing the dialog clears the ref. A timed-out visitor can retry.
+    const timeout = window.setTimeout(() => controller.abort(), 40_000);
     let limited = false;
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" },
         body: JSON.stringify({ message: question, history }),
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(40_000)]),
+        signal: controller.signal,
       });
       limited = response.status === 429;
       await readReply(response, show);
     } catch {
-      if (!controller.signal.aborted) show("", limited ? "Too many questions at once. Wait a minute and try again." : "I couldn’t finish that reply.");
+      if (requestRef.current === controller) show("", limited ? "Too many questions at once. Wait a minute and try again." : "I couldn’t finish that reply.");
     } finally {
-      requestRef.current = null;
-      setIsLoading(false);
+      window.clearTimeout(timeout);
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setIsLoading(false);
+      }
     }
   }
 

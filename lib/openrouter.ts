@@ -26,7 +26,51 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
   let count = 0
   let limited = false
   let invalid = false
+  let fence = ''
+  let example = ''
+
+  // Prose streams word by word. A fenced example is a single unit, even if a
+  // comment ends in punctuation or the opening fence spans several events.
+  function consume(word: string) {
+    if (limited || invalid || !word.trim()) return ''
+    let rendered: string
+    try {
+      rendered = renderWord(word)
+    } catch {
+      invalid = true
+      return ''
+    }
+
+    const token = word.trimStart()
+    const marker = token.match(/^`{3,}|^~{3,}/)?.[0]
+    const startsLine = !count || word.includes('\n')
+    count++
+    if (fence || (startsLine && marker)) {
+      if (count > 90) {
+        limited = true
+        return '…'
+      }
+      example += rendered
+      if (!fence) {
+        fence = marker!
+        return ''
+      }
+      if (!startsLine || !token.startsWith(fence) || token !== marker) return ''
+      fence = ''
+      rendered = example
+      example = ''
+    }
+    if (count >= 75 && /[.!?]$/.test(word)) limited = true
+    else if (count >= 90) {
+      limited = true
+      // An ellipsis on the closing fence would invalidate the code block.
+      if (!marker) rendered += '…'
+    }
+    return rendered
+  }
+
   for await (const chunk of stream) {
+    // Drain the stream for billing even after a local cutoff or invalid tag.
     if (chunk.usage) onUsage?.(chunk.usage)
     const choice = chunk.choices[0]
     if (!choice) continue
@@ -35,29 +79,14 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
     const parts = pending.split(/(?<=\S)(?=\s)/)
     pending = parts.pop() ?? ''
     for (const word of parts) {
-      if (limited) continue
-      try {
-        yield renderWord(word)
-      } catch {
-        invalid = true
-        limited = true
-        continue
-      }
-      count++
-      // Finish at a sentence boundary when possible. Keep draining for billing.
-      if (count >= 75 && /[.!?]$/.test(word)) limited = true
-      else if (count >= 90) {
-        limited = true
-        yield '…'
-      }
+      const text = consume(word)
+      if (text) yield text
     }
   }
-  if (invalid || finish !== 'stop') throw Error('Incomplete response')
-  if (!limited && pending.trim()) {
-    yield renderWord(pending.trimEnd())
-    count++
-  }
-  if (!count) throw Error('Empty response')
+  if (finish !== 'stop' && !(limited && finish === 'length')) throw Error('Incomplete response')
+  const last = consume(pending.trimEnd())
+  if (invalid || (fence && !limited) || !count) throw Error('Invalid response')
+  if (last) yield last
 }
 
 export async function openChat(

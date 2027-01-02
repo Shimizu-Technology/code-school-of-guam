@@ -1,9 +1,10 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { ChatWindow } from '../components/chat-window'
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   sessionStorage.clear()
 })
@@ -103,4 +104,28 @@ test('chat controls are touch sized and the message field does not trigger iOS f
   const dialog = screen.getByRole('dialog')
   expect(dialog.className).toContain('csg-chat-window')
   expect(dialog.className).not.toContain('transition-all')
+})
+
+test('sends, times out and retries without AbortSignal.any, cancelling silently on close', async () => {
+  vi.useFakeTimers()
+  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
+  class LegacySignal extends AbortSignal {}
+  Object.defineProperty(LegacySignal, 'any', { value: undefined })
+  vi.stubGlobal('AbortSignal', LegacySignal)
+  const fetchMock = vi.fn((_url: string, { signal }: RequestInit) => new Promise<Response>((_, reject) => {
+    signal!.addEventListener('abort', () => reject(new DOMException('Cancelled', 'AbortError')))
+  })).mockResolvedValueOnce(reply('Ready.'))
+  vi.stubGlobal('fetch', fetchMock)
+  const { unmount } = render(<ChatWindow onClose={vi.fn()} />)
+  await act(async () => { fireEvent.click(screen.getByText('Can my teen join?')) })
+  expect(screen.getByText('Ready.')).toBeTruthy()
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'When?' } })
+  fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' })
+  await act(async () => { await vi.advanceTimersByTimeAsync(40_000) })
+  expect(fetchMock.mock.calls[1][1].signal!.aborted).toBe(true)
+  fireEvent.click(screen.getByText('Try again'))
+  expect(fetchMock.mock.calls[2][1].signal!.aborted).toBe(false)
+  await act(async () => { unmount() })
+  expect(fetchMock.mock.calls[2][1].signal!.aborted).toBe(true)
+  expect(vi.getTimerCount()).toBe(0)
 })

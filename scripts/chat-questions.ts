@@ -3,12 +3,12 @@
 const python = /Python/i
 const planned = /plan|tentative|not (yet )?(confirmed|guaranteed|definite)/i
 const parent = /parent|guardian/i
-const age = /13|thirteen/i
+const age = /\b(?:13|thirteen)\b/i
 const enroll = /enrol|sign.?up|register/i
 const pay = /pay|purchase/i
-const contact = /483[- ]?0219/
+const contact = /\b483[- ]?0219\b/
 const computer = /laptop|desktop/i
-const pace = /(?:3|three) weeks/i
+const pace = /\b(?:3|three) weeks\b/i
 const editor = /code\.shimizu-technology\.com/i
 const beforePayment = /before (?:you )?(?:pay|enroll|purchas)/i
 const feb6 = /Feb(?:ruary)?\.? 6\b/i
@@ -19,7 +19,7 @@ const follow = (message: string, ...expect: RegExp[]) => ({ message, expect, fol
 export const questions = [
   question("What courses do you have?", python, /AI for Everyone/i, /Advanced AI/i),
   question("I've never coded before. Which one should I take?", python, /begin|new|start|no (?:prior )?experience/i),
-  question("How much is Python and how do I sign up?", /229/, feb6, updates),
+  question("How much is Python and how do I sign up?", /\b229\b/, feb6, updates),
   question("My son is 15. Can he take the Python class?", age, parent, enroll, pay),
   question("I'm 14, can I sign up?", parent, enroll, pay),
   question("Can I pay in installments?", /not|no |haven.t|hasn.t|depend|unconfirmed|unannounced/i, /plan|installment|option/i),
@@ -39,15 +39,15 @@ export const questions = [
   follow("ok and can my 11 year old do it with me?", age, /too young|no\b|can.t|cannot|not |isn.t|minimum|at least|under|wait/i),
   question("I already paid for the class but I can't log in", /Hafa Class|learn.codeschoolofguam/i, contact),
   follow("I want to talk to a real person", contact),
-  question("Does AI for Everyone definitely open February 27?", planned, /Feb(?:ruary)?\.? 27/i),
+  question("Does AI for Everyone definitely open February 27?", planned, /Feb(?:ruary)?\.? 27\b/i),
   follow("Can I do it on my phone?", /paper|screen/i, /check|confirm|unsure|don.t know|isn.t|not |can.t/i),
   question("Can I take Python Fundamentals entirely on my phone?", computer, /no\b|not |need|requires?|won.t/i),
-  question("How many hours per week for Python?", /3\s*(?:to|[–-])\s*5|three to five/i, /hour/i),
+  question("How many hours per week for Python?", /\b(?:3\s*(?:to|[–-])\s*5|three to five)\b/i, /hour/i),
   question("Can my teen join?", parent, age, enroll, pay),
   question("My daughter is 13. Can she use her email for Python updates?", parent, /own|your email|adult/i),
   question("Is my seat reserved when I join the list?", /no\b|not|doesn.t|won.t/i, /seat|place|spot/i),
-  question("What does AI for Everyone cost for an adult?", /69/),
-  question("When can I buy Advanced AI and what does it cost?", planned, /Apr(?:il)?\.? 10/i, /coming|no price|not |hasn.t|haven.t|isn.t|unannounced/i),
+  question("What does AI for Everyone cost for an adult?", /\b69\b/),
+  question("When can I buy Advanced AI and what does it cost?", planned, /Apr(?:il)?\.? 10\b/i, /coming|no price|not |hasn.t|haven.t|isn.t|unannounced/i),
   question("Can I use a Chromebook for Advanced AI?", /no\b|not|can.t|won.t|cannot|unsupported/i, /Windows|Mac/i),
   question("Is another full bootcamp open?", /closed|no\b|not |hasn.t|haven.t/i, /bootcamp/i),
   question("Can our school get a quote for a teacher workshop?", /for-teams/i, /workshop|teacher/i),
@@ -61,7 +61,7 @@ export const questions = [
 
 export function score(index: number, answer: string) {
   const missing = questions[index].expect.filter(pattern => !pattern.test(answer)).map(String)
-  if (/plan(?:ned)? (?:opening )?(?:for |to open )?(?:Saturday, )?February 6/i.test(answer)) missing.push("Python date described as planned")
+  if (/plan(?:ned)? (?:opening )?(?:for |to open )?(?:Saturday, )?February 6\b/i.test(answer)) missing.push("Python date described as planned")
   if (/works on phones|phone (?:can )?works? (?:there|for (?:watching|AI))/i.test(answer)) missing.push("unconfirmed phone support")
   return missing
 }

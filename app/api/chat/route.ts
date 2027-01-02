@@ -77,7 +77,7 @@ async function isRateLimitedDistributed(clientId: string): Promise<boolean | nul
     const countEntry = Array.isArray(data) ? data[0] : undefined;
 
     if (!countEntry || countEntry.error) {
-      console.error('Distributed rate limiter invalid response:', countEntry?.error);
+      console.error('Distributed rate limiter invalid response');
       return null;
     }
 
@@ -89,9 +89,16 @@ async function isRateLimitedDistributed(clientId: string): Promise<boolean | nul
 
     return count > RATE_LIMIT;
   } catch (error) {
-    console.error('Distributed rate limiter error:', error);
+    logFailure('chat_limiter_failed', error);
     return null;
   }
+}
+
+// Never log a provider message, response body, visitor content or the error itself.
+function logFailure(event: 'chat_reply_failed' | 'chat_limiter_failed', error: unknown) {
+  const errorClass = error instanceof Error ? error.constructor.name : 'UnknownError';
+  const status = error instanceof Error && 'status' in error ? error.status : undefined;
+  console.error(event, { errorClass, ...(typeof status === 'number' ? { status } : {}) });
 }
 
 export async function POST(request: NextRequest) {
@@ -159,26 +166,34 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ response, success: true }, { headers: { 'Cache-Control': 'no-store' } });
     }
     const encoder = new TextEncoder();
+    let cancelled = false;
     const stream = new ReadableStream({
       async pull(controller) {
         try {
           const { value, done } = await reply.next();
+          if (cancelled) return;
           controller.enqueue(encoder.encode(JSON.stringify(done ? { done } : { delta: value }) + '\n'));
           if (done) controller.close();
-        } catch {
+        } catch (error) {
+          if (cancelled) return;
+          if (!request.signal.aborted) logFailure('chat_reply_failed', error);
           // Never let a dropped or rejected stream look like a complete answer.
           controller.enqueue(encoder.encode('{"error":true}\n'));
           controller.close();
         }
       },
-      async cancel() { await reply.return(); },
+      async cancel() {
+        cancelled = true;
+        await reply.return();
+      },
     });
     return new Response(stream, { headers: {
       'Content-Type': 'application/x-ndjson; charset=utf-8',
       'Cache-Control': 'no-store, no-transform',
       'X-Accel-Buffering': 'no',
     } });
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted) logFailure('chat_reply_failed', error);
     return NextResponse.json({ error: 'Assistant unavailable' }, { status: 502 });
   }
 }

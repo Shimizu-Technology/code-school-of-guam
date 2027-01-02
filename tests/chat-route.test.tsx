@@ -71,10 +71,12 @@ test.each([['', 'stop'], ['broken {{sig', 'length'], ['incomplete', null], ['{{m
 )
 
 test('unavailable model is a non-answer, with no provider diagnostics or retries', async () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {})
   const request = model([])
   request.mockResolvedValueOnce(new Response('private', { status: 503 }))
   const response = await ask()
   expect(response.status).toBe(502)
+  expect(log.mock.calls).toEqual([['chat_reply_failed', { errorClass: 'InternalServerError', status: 503 }]])
   expect(await response.json()).toEqual({ error: 'Assistant unavailable' })
   expect(request).toHaveBeenCalledOnce()
 })
@@ -98,4 +100,65 @@ test('the comparison includes all conversations and catches missing facts', () =
 // Review and rerun the visitor questions before accepting a new facts/prompt version.
 test('reviewed chat prompt v1 matches the current site facts', () => {
   expect(createHash('sha256').update(prompt).digest('hex')).toBe('3e7f794690bb963f8c0b671acb43e37211ed02eb58453607000692b4c323b990')
+})
+
+test.each([70, 71])('keeps a whole fenced example after %i words, including punctuation in comments', async count => {
+  const intro = 'word '.repeat(count).trimEnd()
+  const example = '\n```python\n# Say hello.\nprint("Hello")\n```'
+  model([intro, example.slice(0, 3), example.slice(3, -1), example.slice(-1), '\nTry it.'])
+  const update = vi.fn()
+  const answer = await readReply(await ask(), update)
+  expect(answer).toContain(intro + example)
+  for (const [partial] of update.mock.calls) {
+    if (partial.includes('```')) expect(partial).toContain(example)
+  }
+})
+
+test('drops a fenced example that would overrun the hard limit', async () => {
+  const intro = 'word '.repeat(87).trimEnd()
+  model([intro + '\n```python\n# Say hello.\nprint("Hello")\n```\nMore.'])
+  expect(await readReply(await ask(), vi.fn())).toBe(intro + '…')
+})
+
+test.each(['stop', 'length'])('keeps a completed local sentence with provider finish %s', async finish => {
+  const sentence = 'word '.repeat(74) + 'Done.'
+  model([sentence, ' extra output'], finish)
+  expect(await readReply(await ask(), vi.fn())).toBe(sentence)
+})
+
+test.each([
+  ['Short uncapped answer', 'length'],
+  ['```python\nprint(1)', 'stop'],
+  ['{{invalid}} extra', 'length'],
+  ['word '.repeat(74) + 'Done. more', null],
+])('fails safely on incomplete streams (finish %s, %s)', async (text, finish) => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+  model([text!], finish)
+  await expect(readReply(await ask('private', [], 'invalid'), vi.fn())).rejects.toThrow()
+  expect(log.mock.calls).toEqual([['chat_reply_failed', { errorClass: 'Error' }]])
+})
+
+test('cancelling a visitor request does not log an upstream failure', async () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const cancel = new AbortController()
+  const request = model([])
+  request.mockImplementationOnce(async () => {
+    cancel.abort()
+    throw Error('private')
+  })
+  await POST(new NextRequest('https://example.test/api/chat', {
+    method: 'POST', signal: cancel.signal, body: JSON.stringify({ message: 'private' }),
+  }))
+  expect(log).not.toHaveBeenCalled()
+})
+
+test.each([
+  [18, 'It takes about 13 weeks.', 'It takes about 3 weeks.'],
+  [2, 'Python costs $1229. Sign-ups open February 6. Get updates.', 'Python costs $229. Sign-ups open February 6. Get updates.'],
+  [29, 'It costs $169 per adult.', 'It costs $69 per adult.'],
+  [25, '13–5 hours', '3–5 hours'],
+  [26, '113 or older. A parent must sign up and pay.', '13 or older. A parent must sign up and pay.'],
+] as const)('requires complete numbers on question index %d', (index, wrong, right) => {
+  expect(score(index, wrong)).not.toHaveLength(0)
+  expect(score(index, right)).toHaveLength(0)
 })
