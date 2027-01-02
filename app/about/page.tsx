@@ -8,7 +8,7 @@ const YEARS = [
   { year: "2024", title: "Code School of Guam starts", text: "When I looked back home, I couldn’t find anything like it. So I started one, where people here could learn with an instructor, practice, and build things they could explain." },
   { year: "2025", title: "Two classes, eleven graduates", text: "Everyone who started Cohorts 1 and 2 finished. In July we also taught two AI workshops for University of Guam staff." },
   { year: "2026", title: "A third class", text: "Cohort 3 began in March, with a full-stack and AI program." },
-  { year: String(COURSE_YEAR), title: "Shorter courses, online", text: `Python Fundamentals opens ${python.openingDate} (Guam time). AI for Everyone is planned for ${everyoneOpens.month} ${everyoneOpens.day} and Advanced AI for ${advancedOpens.month} ${advancedOpens.day}.` },
+  { year: String(COURSE_YEAR), title: "Shorter courses, online", text: `Python Fundamentals ${python.openingPrefix.toLowerCase()} ${python.openingDate} (Guam time). AI for Everyone is planned for ${everyoneOpens.month} ${everyoneOpens.day} and Advanced AI for ${advancedOpens.month} ${advancedOpens.day}.` },
 ] as const
 
 export default function AboutPage() {

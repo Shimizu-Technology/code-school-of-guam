@@ -22,7 +22,7 @@ const checkout = config.PYTHON_CHECKOUT_URL
 const PYTHON_STATUS = checkout ? 'Sign-ups are open. Start at your own pace.' : PREOPEN_STATUS
 const PYTHON_LABEL = checkout ? 'Sign up for Python' : 'Get Python updates'
 const PYTHON_HREF = checkout ?? '/courses?course=python#course-interest'
-const PYTHON_ENROLLMENT = `Python Fundamentals — ${PYTHON_STATUS}`
+const PYTHON_ENROLLMENT = checkout ? 'Python Fundamentals sign-ups are open. Start at your own pace.' : 'Python Fundamentals sign-ups open Saturday, February 6. Get an email when they do.'
 const PYTHON_OPENING = checkout ? 'Opened' : 'Opens'
 const AGE_ON_SITE = checkout ? PYTHON_AGE.replace('When enrollment opens, a parent', 'A parent') : PYTHON_AGE
 

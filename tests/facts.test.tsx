@@ -33,6 +33,7 @@ test('Python offers email updates until a checkout URL is supplied', () => {
   expect(pythonSignup(null)).toEqual({
     open: false,
     status: 'Sign-ups open Saturday, February 6. Get an email when they do.',
+    enrollment: 'Python Fundamentals sign-ups open Saturday, February 6. Get an email when they do.',
     label: 'Get Python updates',
     href: '/courses?course=python#course-interest',
   })
@@ -40,6 +41,7 @@ test('Python offers email updates until a checkout URL is supplied', () => {
   expect(pythonSignup(checkout)).toEqual({
     open: true,
     status: 'Sign-ups are open. Start at your own pace.',
+    enrollment: 'Python Fundamentals sign-ups are open. Start at your own pace.',
     label: 'Sign up for Python',
     href: checkout,
   })

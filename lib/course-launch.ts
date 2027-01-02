@@ -3,15 +3,17 @@ export const COURSE_INTEREST_HREF = "/courses#course-interest"
 export const COURSE_LAUNCH_WINDOW = "February to April 2027"
 export const COURSE_LAUNCH_WINDOW_SHORT = "February–April 2027"
 
-function opening(openingDate: string, status: "confirmed" | "planned") {
-  const openingLabel = status === "confirmed" ? "Opens" : "Planned opening"
-  const openingPrefix = status === "confirmed" ? "Opens" : "Planned for"
+function opening(openingDate: string, status: "opened" | "confirmed" | "planned") {
+  const openingLabel = status === "opened" ? "Opened" : status === "confirmed" ? "Opens" : "Planned opening"
+  const openingPrefix = status === "opened" ? "Opened" : status === "confirmed" ? "Opens" : "Planned for"
   return { openingDate, openingLabel, openingPrefix, opening: `${openingLabel} ${openingDate}` }
 }
 
 const pythonOpeningDate = "Saturday, February 6, 2027"
 
 // TODO: Set this to the reviewed checkout URL when Python sign-ups open. No automatic date switch.
+// It also turns "Opens" into "Opened" on About and in the Python share text. Redraw the share cards
+// (scripts/make-share-cards.mjs) in the same change so the image matches.
 export const PYTHON_CHECKOUT_URL: `https://${string}` | null = null
 
 export function pythonSignup(checkoutUrl: typeof PYTHON_CHECKOUT_URL) {
@@ -19,6 +21,7 @@ export function pythonSignup(checkoutUrl: typeof PYTHON_CHECKOUT_URL) {
     return {
       open: true,
       status: "Sign-ups are open. Start at your own pace.",
+      enrollment: "Python Fundamentals sign-ups are open. Start at your own pace.",
       label: "Sign up for Python",
       href: checkoutUrl,
     } as const
@@ -26,6 +29,7 @@ export function pythonSignup(checkoutUrl: typeof PYTHON_CHECKOUT_URL) {
   return {
     open: false,
     status: `Sign-ups open ${pythonOpeningDate.replace(/, \d{4}$/, "")}. Get an email when they do.`,
+    enrollment: `Python Fundamentals sign-ups open ${pythonOpeningDate.replace(/, \d{4}$/, "")}. Get an email when they do.`,
     label: "Get Python updates",
     href: "/courses?course=python#course-interest",
   } as const
@@ -38,7 +42,7 @@ export const COURSE_LAUNCH = {
     title: "Python Fundamentals",
     displayTitle: "Python Fundamentals",
     href: "/courses/python-fundamentals",
-    ...opening(pythonOpeningDate, "confirmed"),
+    ...opening(pythonOpeningDate, PYTHON_SIGNUP.open ? "opened" : "confirmed"),
     signup: PYTHON_SIGNUP,
     price: "$229",
     offer: "$229 one time · One written review of the finished project",

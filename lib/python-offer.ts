@@ -1,9 +1,9 @@
-import { COURSE_LAUNCH, PYTHON_SIGNUP } from "./course-launch"
+import { PYTHON_SIGNUP } from "./course-launch"
 
 export { COURSE_INTEREST_HREF } from "./course-launch"
 
 export const SITE_PROMISE = "Learn practical coding and AI from Guam engineers."
-export const PYTHON_ENROLLMENT = `${COURSE_LAUNCH.python.title} — ${PYTHON_SIGNUP.status}`
+export const PYTHON_ENROLLMENT = PYTHON_SIGNUP.enrollment
 export const COURSE_DESCRIPTION = `${SITE_PROMISE} ${PYTHON_ENROLLMENT} Explore all three self-paced courses.`
 export const CSG_LEARN_URL = "https://learn.codeschoolofguam.com/"
 export const HAFA_CODE_URL = "https://code.shimizu-technology.com/"
