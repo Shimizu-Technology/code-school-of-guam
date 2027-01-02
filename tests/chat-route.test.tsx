@@ -212,6 +212,7 @@ test('the course chooser can ask about goals without requesting an age', () => {
 })
 
 const signup = '[Get Python updates](/courses?course=python#course-interest)'
+const login = '[Hafa Class](https://learn.codeschoolofguam.com/)'
 
 test.each([2, 4, 10])('signup question %i requires a link to the Python list', index => {
   const facts = 'Python costs $229. A parent signs up and pays. Sign-ups open February 6. '
@@ -335,6 +336,18 @@ test.each(['stop', 'length'])('keeps a trailing action tag after the prose cutof
   const sentence = 'word '.repeat(74) + 'Done.'
   model([sentence, '\n{{signup}}', '\nextra {{invalid}} words'], finish)
   expect(await readReply(await ask(), vi.fn())).toBe(sentence + '\n' + signup)
+})
+
+test.each([
+  [['\n\n{{login}}'], 'length', ''],
+  [['\n\n{{login}} '], 'length', ''],
+  [['\n\n{{login}}'], 'stop', '\n\n' + login],
+  [['\n{{login}}\n'], 'length', '\n' + login],
+  [['\n{{login}}', '\n'], 'length', '\n' + login],
+] as const)('a held tag at a token-limit cut is kept only if its line ended: %j (%s)', async (tail, finish, kept) => {
+  const sentence = 'word '.repeat(74) + 'Done.'
+  model([sentence, ...tail], finish)
+  expect(await readReply(await ask('Sign in?', [], 'held-tag'), vi.fn())).toBe(sentence + kept)
 })
 
 test.each([

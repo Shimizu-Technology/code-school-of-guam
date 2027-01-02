@@ -135,10 +135,12 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
     }
   }
   if (finish !== 'stop' && !(limited && finish === 'length')) throw Error('Incomplete response')
+  // A held tag counts only if its line ended: a newline followed it, or the model stopped on its own.
+  const endedLine = /\n\s*$/.test(pending)
   const last = consume(pending.trimEnd())
   if (invalid || (fence && !limited) || !count) throw Error('Invalid response')
   if (last) yield last
-  else if (candidate) yield candidate
+  else if (candidate && (finish === 'stop' || endedLine)) yield candidate
   else if (!emitted) yield 'I couldn’t verify that link.'
 }
 
