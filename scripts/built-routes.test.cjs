@@ -448,6 +448,9 @@ test('the /courses page puts the three courses first, each with its date, price 
   assert.ok(doc.getElementById('course-interest').textContent.includes(PYTHON_ENROLLMENT))
   const intro = doc.getElementById('course-interest')
   assert.ok(intro.textContent.includes(PYTHON_OPENING_WEEK))
+  // Opening-week line (Feb 6–15, 2027): remove after Feb 15.
+  const compareHead = doc.querySelector('.i-compare').previousElementSibling
+  assert.equal(compareHead.textContent.includes(PYTHON_OPENING_WEEK), Boolean(checkout), 'open sign-up links in the comparison need the opening-week line above them')
   assert.ok(intro.textContent.includes('Joining the list doesn’t hold a seat.'))
   assert.equal(intro.querySelector('.d-btn')?.getAttribute('href') ?? null, checkout)
   const helper = doc.querySelector('fieldset legend + p#signup-age')

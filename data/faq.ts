@@ -24,6 +24,7 @@ const pythonAge = PYTHON_SIGNUP.open
   ? "Python Fundamentals is for anyone 13 or older. A parent or guardian must handle enrollment and payment for learners under 18."
   : "Python Fundamentals is for anyone 13 or older. When enrollment opens, a parent or guardian must handle enrollment and payment for learners under 18. For updates, ask them to join the interest list with their own email address."
 
+// Opening-week line (Feb 6–15, 2027): remove after Feb 15.
 const PYTHON_AGE_REQUIREMENT = `${pythonAge} ${PYTHON_OPENING_WEEK}`
 
 /** Answers that belong to a course. They are on the course pages (fromFaq), not on /faq. */

@@ -39,6 +39,7 @@ export default function PythonFundamentalsPage() {
               </div>
               <Link className="d-btn" href={signup.href}>{signup.label}</Link>
             </div>
+            {/* Opening-week line (Feb 6–15, 2027): remove after Feb 15. */}
             <p className="i-try i-guardian">{PYTHON_OPENING_WEEK}</p>
             <p className="i-try">{course.audience}. This is a short version of what you’ll build. The numbers are yours to change.</p>
           </div>
@@ -88,7 +89,8 @@ export default function PythonFundamentalsPage() {
 
       <Join hour={7} title={signup.open ? course.title : "Get a note when Python opens"} href={signup.href} label={signup.label}>
         {signup.status}{!signup.open && " Joining the list doesn’t hold a seat."}
-        <span className="block mt-3">{PYTHON_OPENING_WEEK}</span>
+        {/* Opening-week line (Feb 6–15, 2027): remove after Feb 15. */}
+        {" "}<span className="block mt-3">{PYTHON_OPENING_WEEK}</span>
       </Join>
     </div>
   )

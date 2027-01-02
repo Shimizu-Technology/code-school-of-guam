@@ -4,6 +4,7 @@ import { Stars } from "@/components/site/parts"
 import { UnifiedInquiryForm } from "@/components/unified-inquiry-form"
 import { ADVANCED_NEEDS, advanced, advancedOpens, everyone, everyoneOpens, HOW_IT_RUNS, python, pythonOpens } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
+import { PYTHON_OPENING_WEEK } from "@/lib/course-launch"
 import { COURSE_DESCRIPTION, PYTHON_ENROLLMENT } from "@/lib/python-offer"
 
 export const metadata: Metadata = {
@@ -52,6 +53,8 @@ export default function CoursesPage() {
         <div className="d-wrap">
           <div className="i-head">
             <h2>What you get, and when</h2>
+            {/* Opening-week line (Feb 6–15, 2027): remove after Feb 15. */}
+            {python.signup.open && <p>{PYTHON_OPENING_WEEK}</p>}
           </div>
           <div className="i-compare">
             {COURSES.map(({ id, course, opens, finish, format, need }) => {
