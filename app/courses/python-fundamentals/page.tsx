@@ -41,7 +41,7 @@ export default function PythonFundamentalsPage() {
           <Facts facts={[
             openingFact(pythonOpens),
             priceFact(course),
-            { label: "How it runs", big: HOW_IT_RUNS, small: course.partsSummary },
+            { label: "How it runs", big: HOW_IT_RUNS, small: `${course.partsSummary}. ${course.pace}.` },
             { label: "What you need", big: "A web browser", small: "Nothing to install, and no coding experience" },
           ]} />
         </div>

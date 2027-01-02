@@ -135,6 +135,7 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
       }
       assert.doesNotMatch(publicCopy, /for\s+adults/i, 'Python is open to learners 13 or older')
       assert.ok(mainText.includes('13 short captioned videos plus a short intro from Leon'), 'Python page missing 13 short videos + intro')
+      assert.ok(mainText.includes('About 3 weeks at 3 to 5 hours a week'), 'Python page missing the time estimate')
       assert.ok(mainText.includes('$229 one time'), 'Python page missing $229 one time price')
       assert.ok(mainText.includes('One written review of the finished project'), 'Python page missing written project review terms')
       assert.ok(mainText.includes('Ask an AI, then check it'), 'Python page missing closing AI part')
