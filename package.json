@@ -12,7 +12,8 @@
     "test": "npm run test:knowledge && vitest run",
     "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run test:routes && npm audit --audit-level=moderate",
     "test:routes": "node --test scripts/built-routes.test.cjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "chat:check": "tsx scripts/chat-check.ts"
   },
   "dependencies": {
     "@netlify/plugin-nextjs": "^5.15.9",
@@ -51,6 +52,7 @@
     "jsdom": "^27.4.0",
     "postcss": "^8.5.28",
     "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.18",
     "typescript": "^5",
     "typescript-eslint": "^8.71.0",
     "vitest": "^4.1.11"

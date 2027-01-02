@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { assistantModel } from "@/lib/chat-models"
 import Link from "next/link"
 import { buildSocialMetadata } from "@/lib/metadata"
 
@@ -90,9 +91,12 @@ export default function PrivacyPage() {
           </div>
 
           <div>
-            <h2>Website assistant</h2>
+            <h2 id="assistant">Website assistant</h2>
             <p>
-              The optional CSG Assistant answers questions about our courses and school policies using reviewed school information. Please do not share sensitive personal, financial, or student records in the chat.
+              When you use the CSG Assistant, we send your question and up to 10 recent messages to OpenRouter. OpenRouter sends them to {assistantModel.company}, which runs the AI that answers you. We only use providers that don’t train their AI on your messages.
+            </p>
+            <p>
+              We don’t save your conversation. Closing the chat clears it. Please leave out passwords, payment details and private student information.
             </p>
           </div>
 

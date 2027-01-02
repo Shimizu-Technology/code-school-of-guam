@@ -153,7 +153,6 @@ body {
     height: calc(100dvh - 1rem);
     max-height: none;
   }
-  .csg-chat-tagline { display: none; }
   /* The floating button would cover Send. The window has its own close button. */
   .chat-launcher[aria-expanded="true"] { display: none; }
   .csg-chat-header { padding-block: 0; }
@@ -166,3 +165,15 @@ body {
   .csg-chat-notice { display: none; }
 }
 
+
+/* Keep both the close control and the composer inside a panned keyboard viewport. */
+.csg-chat-window[data-keyboard] {
+  top: calc(var(--chat-top) + 0.25rem);
+  bottom: auto;
+  height: calc(var(--chat-height) - 0.5rem);
+  max-height: none;
+}
+.csg-chat-window[data-keyboard] .csg-chat-notice,
+.csg-chat-window[data-keyboard] + .chat-launcher { display: none; }
+.csg-chat-window[data-keyboard] .csg-chat-header { padding-block: 0; }
+.csg-chat-window[data-keyboard] .csg-chat-input { padding-block: 0.375rem; }

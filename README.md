@@ -26,9 +26,6 @@ To get the application running locally, follow these steps:
 
 3. Create a `.env.local` file in the root directory and add the following environment variables:
    ```bash
-   PINECONE_API_KEY=your_pinecone_api_key
-   PINECONE_INDEX=csg-knowledge
-   OPENAI_API_KEY=your_openai_api_key
    OPENROUTER_API_KEY=your_openrouter_api_key
 
    # Optional analytics
@@ -36,7 +33,10 @@ To get the application running locally, follow these steps:
    NEXT_PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
    ```
 
-   Replace the values with your actual chatbot and analytics credentials.
+   Use a development key only for a deliberate live check. No key is needed for the build or automated tests.
+   The assistant no longer uses embeddings. The separate legacy publication script still needs
+   `OPENAI_API_KEY`, `PINECONE_API_KEY` and its existing `PINECONE_INDEX`. Leave the index and keys in place.
+   Do not run the publication script for a chat update.
 
 4. Run the development server:
    ```bash
@@ -185,3 +185,43 @@ Work through **signups, not addresses**: someone with an old signup may also hav
 6. Delete old local exports. Keep real entries on the do-not-email record.
 
 **Check:** every marked signup is gone, every signup you kept is still in Netlify, and every kept person who was in Resend is still there. Write down the date of the review.
+
+
+## Checking the website assistant
+
+The widget requests newline-delimited JSON from `/api/chat`. A successful stream ends with
+`{"done":true}`. Clients without that Accept header still get JSON. Closing the panel clears the
+conversation. Only the last five complete exchanges are sent with a follow-up.
+
+The approved course data, selected FAQ answers and school policies in `lib/chat-prompt.ts` are the
+entire context. The old versioned Pinecone bundle is independent and unchanged. Keep the model
+and named host together in `lib/chat-models.ts` so the privacy notice stays accurate. Check
+[endpoint retention](https://openrouter.ai/api/v1/endpoints/zdr) and
+[provider policies](https://openrouter.ai/docs/guides/routing/provider-selection) before switching.
+Verify OpenRouter prompt logging and sharing are off before rollout. Requests pin the host,
+require zero data retention and deny data collection. A rejected route must fail closed.
+
+Before a prompt or facts change, review the expected facts in `scripts/chat-questions.ts`.
+It includes the 24 January visitor turns and 16 additional cases. With approval for paid
+calls, use a private directory outside the checkout and an authorized key file containing
+an `OPENROUTER_API_KEY=` line. Alternatively omit the path and provide that variable to
+the command only. Never put a key on the command line.
+
+```sh
+npm run chat:check -- estimate - all
+npm run chat:check -- run "$RESULTS" haiku "$KEY_FILE"
+npm run chat:check -- report "$RESULTS/<run>-haiku.jsonl"
+```
+
+Use `all` for the three-way comparison, or a comma-separated selection. Each run uses
+40 calls per model, at most two at a time, with no retries. Use the same results directory
+and one process throughout. The ledger caps a comparison at 200 calls and $2, including
+a $0.50 reserve for the legacy baseline and $0.005 per unreported call. The separate
+`scripts/chat-before.ts` captured that public baseline once. Do not replay it without separate approval.
+No model calls run in CI.
+
+Read each answer alongside the expected facts. Pattern checks can miss contradictions and
+valid paraphrases. Copy flags are separate from the facts score. Times are milliseconds to
+first word and completion. The cost per 1,000 single-question turns extrapolates returned
+OpenRouter usage, including any prompt cache discounts. Keep the synthetic answers out of Git.
+After review, increment the prompt version and update the digest in `tests/chat-route.test.tsx`.

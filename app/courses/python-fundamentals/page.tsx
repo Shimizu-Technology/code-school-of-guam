@@ -49,7 +49,7 @@ export default function PythonFundamentalsPage() {
         <div className="d-wrap">
           <Facts facts={[
             { label: "How it runs", big: HOW_IT_RUNS, small: `${course.partsSummary}. ${course.pace}.` },
-            { label: "What you need", big: "A web browser", small: "Nothing to install, and no coding experience" },
+            { label: "What you need", big: course.requirements, small: "Nothing to install, and no coding experience" },
           ]} />
         </div>
 
