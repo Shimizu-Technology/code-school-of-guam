@@ -138,7 +138,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </main>
             <SiteFooter />
           </div>
-          {/* The chat window, and its round button on wide screens. On phones the header has the button. */}
           <ChatButton />
         </PostHogProvider>
       </body>

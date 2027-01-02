@@ -299,13 +299,12 @@ test('a plain link to the list starts with no course ticked, and a course link w
   await expect.poll(ticked).toEqual(['Advanced AI'])
 })
 
-test('phone: the menu and the chat take turns, and the chat stays docked in the header', async ({ page }, testInfo) => {
-  test.skip(!isTouch(testInfo.project.name), 'The menu and header chat button are for phones')
+test('phone: the menu and the chat take turns, and the launcher stays out of the header', async ({ page }, testInfo) => {
+  test.skip(!isTouch(testInfo.project.name), 'The menu is for phones')
   await page.goto('/courses')
-  await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }))
-  await expect(page.locator('.chat-launcher')).toBeHidden()
+  await expect(page.locator('header .chat-launcher')).toHaveCount(0)
   const chat = page.locator('.csg-chat-window')
-  await page.locator('header').getByRole('button', { name: 'Open chat' }).tap()
+  await page.getByRole('button', { name: 'Ask a question' }).tap()
   await expect(chat).toBeVisible()
   const menu = page.locator('.top-menu')
   await menu.locator('summary').tap()
