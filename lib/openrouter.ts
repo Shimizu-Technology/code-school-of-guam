@@ -10,9 +10,10 @@ type Usage = { cost?: number, prompt_tokens: number, completion_tokens: number }
 // Wait for a whole word before exposing it, so even a tag split over many
 // events is expanded atomically. Never publish partial URLs or addresses.
 function renderWord(word: string, lastExample: string) {
-  // A printed string may repeat a URL from the Python example. Keep it
-  // literal, even when the model omits the Markdown code delimiters.
-  const output = lastExample && word.match(/^(\s*)[`'"]?(https?:\/\/[^\s`'"<>]+?)[`'"]?([.,!?]?)$/i)
+  // A printed string may repeat a URL or address from the Python example.
+  // Keep it literal, even when the model omits the Markdown code delimiters.
+  const output = lastExample &&
+    word.match(/^(\s*)[`'"]?(https?:\/\/[^\s`'"<>]+?|[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+?)[`'"]?([.,!?]?)$/iu)
   if (output) {
     const [, space, url, punctuation] = output
     if (lastExample.includes('"' + url + '"') || lastExample.includes("'" + url + "'")) {
@@ -46,7 +47,15 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
   // Prose streams word by word. A fenced example is a single unit, even if a
   // comment ends in punctuation or the opening fence spans several events.
   function consume(word: string) {
-    if (limited || invalid || !word.trim()) return ''
+    if (invalid || !word.trim()) return ''
+    if (limited) {
+      // Past the prose cutoff, keep only a valid action tag such as a
+      // trailing {{signup}}; drop everything else.
+      const tag = word.trim().match(/^\{\{([a-z]+)\}\}$/)?.[1]
+      if (fence || !tag || !Object.hasOwn(chatLinks, tag)) return ''
+      const [label, href] = chatLinks[tag as keyof typeof chatLinks]
+      return word.replace(word.trim(), `[${label}](${href})`)
+    }
     let rendered: string
     const token = word.trimStart()
     const marker = token.match(/^`{3,}|^~{3,}/)?.[0]

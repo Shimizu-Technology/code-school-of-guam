@@ -281,6 +281,28 @@ test.each(['https://example.com', 'www.example.com', 'ana@example.com', '[bad](/
   },
 )
 
+test.each(['stop', 'length'])('keeps a trailing action tag after the prose cutoff (finish %s)', async finish => {
+  const sentence = 'word '.repeat(74) + 'Done.'
+  model([sentence, '\n{{signup}}', ' extra {{invalid}} words'], finish)
+  expect(await readReply(await ask(), vi.fn())).toBe(sentence + '\n' + signup)
+})
+
+test.each(['ana@example.com', '`ana@example.com`.', '"ana@example.com".'])(
+  'keeps a printed address from the Python example as inline code: %s', async output => {
+    const example = '```python\nemail = "ana@example.com"\nprint(email)\n```\nThis prints:'
+    model([example, ' ' + output.slice(0, 4), output.slice(4), '\n{{editor}}'])
+    const answer = await readReply(await ask('How do I print an email address?', [], 'printed-address'), vi.fn())
+    expect(answer).toBe(example + ' `ana@example.com`' + (output.endsWith('.') ? '.' : '') +
+      '\n[Hafa Code](https://code.shimizu-technology.com/)')
+  },
+)
+
+test('an address that is not printed by the example is still omitted', async () => {
+  model(['```python\nprint("hi")\n```\nWrite to', ' ana@example.com.', ' {{courses}}'])
+  expect(await readReply(await ask('Contact?', [], 'examples'), vi.fn()))
+    .toBe('```python\nprint("hi")\n```\nWrite to [Compare courses](/courses)')
+})
+
 test('a dropped address at the cutoff cannot let later words through', async () => {
   model(['word '.repeat(89), 'ana@example.com more words'])
   expect(await readReply(await ask('Example?', [], 'examples'), vi.fn())).toBe('word '.repeat(89).trimEnd())
