@@ -10,7 +10,7 @@ const everyoneList = /\]\((?:https:\/\/codeschoolofguam\.com)?\/courses\?course=
 const advancedList = /\]\((?:https:\/\/codeschoolofguam\.com)?\/courses\?course=advanced-ai#course-interest\)/
 const parent = /parent|guardian/i
 const age = /\b(?:13|thirteen)\b/i
-const enroll = /enrol|sign.?up|register/i
+const enroll = /enrol|signs?.?up|register/i
 const pay = /pay|purchase/i
 const contact = /\b483[- ]?0219\b/
 const computer = /laptop|desktop/i

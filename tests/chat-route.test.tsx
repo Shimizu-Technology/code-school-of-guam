@@ -113,8 +113,8 @@ test('the chat prompt includes the opening-week guidance for parents signing up 
 })
 
 // Review and rerun the visitor questions before accepting a new facts/prompt version.
-test('reviewed chat prompt v6 matches the current site facts', () => {
-  expect(createHash('sha256').update(prompt).digest('hex')).toBe('5b5f342fea38ec73dd86ecea3b3cc86462cb7ecb50606ecb0e9374d6cae153cb')
+test('reviewed chat prompt v7 matches the current site facts', () => {
+  expect(createHash('sha256').update(prompt).digest('hex')).toBe('390df124dfe6895d600d7a7825ad42b784e18ca11102cd4b6457368fffce53e6')
 })
 
 test.each([70, 71])('keeps a whole fenced example after %i words, including punctuation in comments', async count => {
