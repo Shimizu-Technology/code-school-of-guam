@@ -153,7 +153,7 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
         maskCapturedNetworkRequestFn: (request) => {
           if (typeof request.name !== 'string') return request
           const name = sanitizeAnalyticsUrl(request.name)
-          if (/(?:^|\/)__forms\.html(?:[?#]|$)/.test(name)) return null
+          if (/(?:^|\/)(?:__forms\.html|api\/chat\/?)(?:[?#]|$)/.test(name)) return null
           return { ...request, name }
         },
       },

@@ -1,5 +1,4 @@
-import { afterEach, expect, test, vi } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
 vi.mock('next/dynamic', () => ({ default: () => () => <div role="dialog" aria-label="CSG Assistant" /> }))
@@ -9,99 +8,72 @@ vi.mock('next/image', () => ({ default: (props: Record<string, unknown>) => <img
 import { ChatButton } from '../components/chat-button'
 import { SiteHeader } from '../components/site-header'
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  vi.stubGlobal('scrollY', 0)
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    if (this.matches('.chat-dock')) return new DOMRect(374, 828, 0, 0)
+    if (this.matches('.chat-launcher')) return new DOMRect(210, 780, 164, 48)
+    return new DOMRect()
+  })
+})
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
-const stubWidth = (desktop: boolean) => vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: desktop, addEventListener: vi.fn(), removeEventListener: vi.fn() })))
+function setup() {
+  render(<><div id="root"><SiteHeader /><form name="partner-inquiry" data-netlify="true"><input /></form></div><ChatButton /></>)
+  return screen.getByRole('button', { name: 'Ask a question' })
+}
 
-test('the launcher stays mounted, fades in after scrolling, stays desktop-only, and has no attention pulse', () => {
-  stubWidth(true)
-  Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
-  const { container } = render(<ChatButton />)
-  const launcher = screen.getByRole('button', { hidden: true, name: 'Open chat' })
-  expect(launcher.getAttribute('data-visible')).toBe('false')
-  expect(launcher.getAttribute('aria-expanded')).toBe('false')
-  expect(launcher.className).toContain('invisible')
-  expect(launcher.className).toContain('hidden')
-  expect(launcher.className).toContain('lg:flex')
-  expect(launcher.className).not.toContain('transition-all')
-  expect(container.querySelector('.animate-ping')).toBeNull()
-
-  Object.defineProperty(window, 'scrollY', { configurable: true, value: 900 })
+test('one labelled floating launcher is available immediately and becomes compact on scroll', () => {
+  const launcher = setup()
+  expect(launcher.closest('header')).toBeNull()
+  expect(launcher.textContent).toBe('Ask a question')
+  expect(launcher.hasAttribute('data-visible')).toBe(true)
+  expect(launcher.hasAttribute('data-compact')).toBe(false)
+  vi.stubGlobal('scrollY', 1)
   fireEvent.scroll(window)
-  expect(launcher.getAttribute('data-visible')).toBe('true')
-  expect(launcher.className).toContain('opacity-100')
-  expect(launcher.className).toContain('active:scale-[0.97]')
+  expect(launcher.hasAttribute('data-compact')).toBe(true)
+  expect(launcher.getAttribute('aria-label')).toBe('Ask a question')
+})
 
+test('ordinary controls scroll past, while a form or a focused field hides the launcher', () => {
+  const launcher = setup()
+  const form = document.querySelector('form')!
+  const link = document.querySelector('a')!
+  link.getBoundingClientRect = () => new DOMRect(20, 750, 340, 400)
+  fireEvent.resize(window)
+  expect(launcher.style.transform).toBe('translateY(0px)')
+  expect(launcher.hasAttribute('data-visible')).toBe(true)
+  form.getBoundingClientRect = link.getBoundingClientRect
+  vi.stubGlobal('scrollY', 900)
+  fireEvent.scroll(window)
+  expect(launcher.hasAttribute('data-visible')).toBe(false)
+  form.getBoundingClientRect = () => new DOMRect()
+  const field = screen.getByRole('textbox')
+  field.focus()
+  expect(launcher.hasAttribute('data-visible')).toBe(false)
+  field.blur()
+  expect(launcher.hasAttribute('data-visible')).toBe(true)
+})
+
+test('closing after rotation returns focus to the launcher', () => {
+  const launcher = setup()
   fireEvent.click(launcher)
-  expect(screen.getByRole('dialog', { name: 'CSG Assistant' })).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'Close chat' })).toBe(launcher)
-  expect(launcher.getAttribute('aria-expanded')).toBe('true')
-})
-
-test('the mobile header chat button opens and closes the shared chat window and restores focus', () => {
-  stubWidth(false)
-  render(
-    <>
-      <SiteHeader />
-      <ChatButton />
-    </>
-  )
-  const headerButtons = screen.getAllByRole('button', { hidden: true, name: 'Open chat' })
-  const headerChatButton = headerButtons.find((el) => el.closest('header'))!
-  expect(headerChatButton).toBeTruthy()
-  expect(headerChatButton.className).toBe('top-chat')
-  expect(readFileSync('app/inner.css', 'utf8')).toMatch(/^\.top-chat \{[^}]*width: 44px; height: 44px;/m)
-  expect(headerChatButton.getAttribute('aria-expanded')).toBe('false')
-
-  fireEvent.click(headerChatButton)
-  expect(screen.getByRole('dialog', { name: 'CSG Assistant' })).toBeTruthy()
-  expect(headerChatButton.getAttribute('aria-label')).toBe('Close chat')
-  expect(headerChatButton.getAttribute('aria-expanded')).toBe('true')
-
-  fireEvent.click(headerChatButton)
-  expect(screen.queryByRole('dialog', { name: 'CSG Assistant' })).toBeNull()
-  expect(headerChatButton.getAttribute('aria-label')).toBe('Open chat')
-  expect(document.activeElement).toBe(headerChatButton)
-})
-
-test.each([
-  ['phone to desktop', false, true],
-  ['desktop to phone', true, false],
-])('closing after a resize from %s focuses the chat button that is on screen', (_label, openedOnDesktop, closedOnDesktop) => {
-  Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
-  stubWidth(openedOnDesktop)
-  render(
-    <>
-      <SiteHeader />
-      <ChatButton />
-    </>
-  )
-  const buttons = screen.getAllByRole('button', { hidden: true, name: 'Open chat' })
-  const header = buttons.find((el) => el.closest('header'))!
-  const launcher = buttons.find((el) => !el.closest('header'))!
-  fireEvent.click(openedOnDesktop ? launcher : header)
-  expect(screen.getByRole('dialog', { name: 'CSG Assistant' })).toBeTruthy()
-
-  stubWidth(closedOnDesktop)
+  expect(screen.getByRole('dialog')).toBeTruthy()
+  fireEvent.resize(window)
   fireEvent(window, new CustomEvent('csg-chat-close'))
-  expect(screen.queryByRole('dialog', { name: 'CSG Assistant' })).toBeNull()
-  expect(document.activeElement).toBe(closedOnDesktop ? launcher : header)
-  if (closedOnDesktop) expect(launcher.getAttribute('data-visible')).toBe('true')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(document.activeElement).toBe(launcher)
 })
 
-test('opening the phone menu closes the chat and keeps focus with the menu', () => {
-  stubWidth(false)
-  const { container } = render(
-    <>
-      <SiteHeader />
-      <ChatButton />
-    </>
-  )
-  fireEvent.click(screen.getAllByRole('button', { hidden: true, name: 'Open chat' }).find((el) => el.closest('header'))!)
-  expect(screen.getByRole('dialog', { name: 'CSG Assistant' })).toBeTruthy()
-  const menu = container.querySelector<HTMLDetailsElement>('.top-menu')!
+test('opening the phone menu closes chat without stealing focus', () => {
+  const launcher = setup()
+  fireEvent.click(launcher)
+  const menu = document.querySelector<HTMLDetailsElement>('.top-menu')!
   menu.open = true
+  menu.querySelector('summary')!.focus()
   fireEvent(menu, new Event('toggle'))
-  expect(screen.queryByRole('dialog', { name: 'CSG Assistant' })).toBeNull()
-  expect(menu.open).toBe(true)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(document.activeElement).toBe(menu.querySelector('summary'))
+  expect(launcher.hasAttribute('data-visible')).toBe(false)
 })

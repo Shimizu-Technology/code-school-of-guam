@@ -57,7 +57,7 @@ test('the phone menu has every page, and closes on Escape, a tap outside, or cho
 
 test('header controls are at least 44px tall', () => {
   const css = readFileSync('app/inner.css', 'utf8')
-  for (const control of ['.top-chat', '.top-quick', '.top-menu summary', '.top-menu nav a', '.top-brand']) {
+  for (const control of ['.top-quick', '.top-menu summary', '.top-menu nav a', '.top-brand']) {
     const sizes = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
       .filter(([, selector]) => selector.split(',').some((one) => one.trim() === control))
       .flatMap(([, , rules]) => [...rules.matchAll(/(?:^|[;\s])(?:min-)?height:\s*(\d+)px/g)].map((match) => Number(match[1])))

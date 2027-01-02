@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getRelevantContext } from '@/lib/rag';
-import { generateChatResponse } from '@/lib/openrouter';
+import { openChat, type ChatMessage } from '@/lib/openrouter';
 
 // Simple in-memory rate limiter with periodic cleanup
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
@@ -9,11 +8,6 @@ const RATE_WINDOW = 60 * 1000; // 1 minute
 const RATE_WINDOW_SECONDS = Math.floor(RATE_WINDOW / 1000);
 const CLEANUP_INTERVAL = 5 * 60 * 1000; // Clean up every 5 minutes
 let lastCleanup = Date.now();
-
-interface ChatMessage {
-  role: 'user' | 'assistant';
-  content: string;
-}
 
 function getClientIdentifier(request: NextRequest): string {
   const forwardedFor = request.headers.get('x-forwarded-for');
@@ -83,7 +77,7 @@ async function isRateLimitedDistributed(clientId: string): Promise<boolean | nul
     const countEntry = Array.isArray(data) ? data[0] : undefined;
 
     if (!countEntry || countEntry.error) {
-      console.error('Distributed rate limiter invalid response:', countEntry?.error);
+      console.error('Distributed rate limiter invalid response');
       return null;
     }
 
@@ -95,9 +89,16 @@ async function isRateLimitedDistributed(clientId: string): Promise<boolean | nul
 
     return count > RATE_LIMIT;
   } catch (error) {
-    console.error('Distributed rate limiter error:', error);
+    logFailure('chat_limiter_failed', error);
     return null;
   }
+}
+
+// Never log a provider message, response body, visitor content or the error itself.
+function logFailure(event: 'chat_reply_failed' | 'chat_limiter_failed', error: unknown) {
+  const errorClass = error instanceof Error ? error.constructor.name : 'UnknownError';
+  const status = error instanceof Error && 'status' in error ? error.status : undefined;
+  console.error(event, { errorClass, ...(typeof status === 'number' ? { status } : {}) });
 }
 
 export async function POST(request: NextRequest) {
@@ -113,10 +114,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
-    const { message, history = [] } = body;
+    const body = await request.json().catch(() => null);
+    const { message, history = [] } = body ?? {};
 
-    if (!message || typeof message !== 'string') {
+    if (typeof message !== 'string' || !message.trim()) {
       return NextResponse.json(
         { error: 'Message is required' },
         { status: 400 }
@@ -157,26 +158,43 @@ export async function POST(request: NextRequest) {
       }))
       .slice(-10);
 
-    // Get relevant context from the knowledge base
-    const context = await getRelevantContext(message);
-
-    // Generate response using DeepSeek via OpenRouter
-    const response = await generateChatResponse(message, context, sanitizedHistory);
-
-    return NextResponse.json({
-      response,
-      success: true,
-    });
-  } catch (error) {
-    console.error('Chat API error:', error);
-    return NextResponse.json(
-      {
-        error: 'Failed to process chat request',
-        response: 'I apologize, but I encountered an error. Please try again or contact codeschoolofguam@gmail.com for assistance.',
-        success: false,
+    const reply = await openChat(message.trim(), sanitizedHistory, request.signal);
+    // Keep the JSON contract for existing clients. The widget opts into streaming.
+    if (!request.headers.get('accept')?.includes('application/x-ndjson')) {
+      let response = '';
+      for await (const delta of reply) response += delta;
+      return NextResponse.json({ response, success: true }, { headers: { 'Cache-Control': 'no-store' } });
+    }
+    const encoder = new TextEncoder();
+    let cancelled = false;
+    const stream = new ReadableStream({
+      async pull(controller) {
+        try {
+          const { value, done } = await reply.next();
+          if (cancelled) return;
+          controller.enqueue(encoder.encode(JSON.stringify(done ? { done } : { delta: value }) + '\n'));
+          if (done) controller.close();
+        } catch (error) {
+          if (cancelled) return;
+          if (!request.signal.aborted) logFailure('chat_reply_failed', error);
+          // Never let a dropped or rejected stream look like a complete answer.
+          controller.enqueue(encoder.encode('{"error":true}\n'));
+          controller.close();
+        }
       },
-      { status: 500 }
-    );
+      async cancel() {
+        cancelled = true;
+        await reply.return();
+      },
+    });
+    return new Response(stream, { headers: {
+      'Content-Type': 'application/x-ndjson; charset=utf-8',
+      'Cache-Control': 'no-store, no-transform',
+      'X-Accel-Buffering': 'no',
+    } });
+  } catch (error) {
+    if (!request.signal.aborted) logFailure('chat_reply_failed', error);
+    return NextResponse.json({ error: 'Assistant unavailable' }, { status: 502 });
   }
 }
 

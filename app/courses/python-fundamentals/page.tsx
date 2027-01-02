@@ -4,7 +4,7 @@ import { ReportTry } from "@/components/courses/report-try"
 import { Py } from "@/components/home/editor"
 import { fromFaq } from "@/components/site/faq-answer"
 import { Facts, Join, Questions, Stars } from "@/components/site/parts"
-import { courseDescription } from "@/lib/course-launch"
+import { courseDescription, PYTHON_OPENING_WEEK } from "@/lib/course-launch"
 import { HOW_IT_RUNS, python as course, pythonOpens } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
 import { LESSON_FORMAT_SUMMARY } from "@/lib/python-offer"
@@ -39,6 +39,8 @@ export default function PythonFundamentalsPage() {
               </div>
               <Link className="d-btn" href={signup.href}>{signup.label}</Link>
             </div>
+            {/* Opening-week line (Feb 6–15, 2027): remove after Feb 15. */}
+            <p className="i-try i-guardian">{PYTHON_OPENING_WEEK}</p>
             <p className="i-try">{course.audience}. This is a short version of what you’ll build. The numbers are yours to change.</p>
           </div>
           <ReportTry />
@@ -49,7 +51,7 @@ export default function PythonFundamentalsPage() {
         <div className="d-wrap">
           <Facts facts={[
             { label: "How it runs", big: HOW_IT_RUNS, small: `${course.partsSummary}. ${course.pace}.` },
-            { label: "What you need", big: "A web browser", small: "Nothing to install, and no coding experience" },
+            { label: "What you need", big: course.requirements, small: "Nothing to install, and no coding experience" },
           ]} />
         </div>
 
@@ -87,6 +89,8 @@ export default function PythonFundamentalsPage() {
 
       <Join hour={7} title={signup.open ? course.title : "Get a note when Python opens"} href={signup.href} label={signup.label}>
         {signup.status}{!signup.open && " Joining the list doesn’t hold a seat."}
+        {/* Opening-week line (Feb 6–15, 2027): remove after Feb 15. */}
+        {" "}<span className="block mt-3">{PYTHON_OPENING_WEEK}</span>
       </Join>
     </div>
   )

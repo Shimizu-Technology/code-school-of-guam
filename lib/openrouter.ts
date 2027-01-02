@@ -1,117 +1,160 @@
-import { PYTHON_SIGNUP } from './course-launch';
+import OpenAI from 'openai'
+import { assistantModel, models } from './chat-models'
+import { prompt } from './chat-prompt'
+import { chatLinks, restoreChatTags } from './chat-links'
 
-const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const MODEL = 'deepseek/deepseek-chat'; // DeepSeek V3
+export type ChatMessage = { role: 'user' | 'assistant', content: string }
+type Model = (typeof models)[keyof typeof models]
+type Usage = { cost?: number, prompt_tokens: number, completion_tokens: number }
 
-// System prompt for the Code School of Guam chatbot
-const SYSTEM_PROMPT = `You are a helpful assistant for Code School of Guam, which teaches practical coding and AI from Guam engineers.
-
-Your role is to:
-- Answer questions about Python Fundamentals, AI for Everyone, Advanced AI, For Teams workshops, interest-list privacy, and the closed bootcamp archive
-- Help prospective learners distinguish current courses from the archived March 2026 full bootcamp
-- Provide accurate information based on the knowledge base provided
-- Be friendly, encouraging, and professional
-- Direct prospective learners to the correct page and contact channel
-
-Formatting rules:
-- NEVER use emoji characters in your responses. Use plain text only.
-- Use markdown formatting: **bold** for emphasis, [text](url) for links, numbered/bulleted lists for structure.
-- Keep responses concise and well-structured. Use short paragraphs.
-
-Current offer facts:
-- Visitors can run Python directly on the homepage or open it in Hafa Code at https://code.shimizu-technology.com/ without signup.
-- Existing students and alumni sign in at Hafa Class (formerly called CSG Learn): https://learn.codeschoolofguam.com/ .
-- Schools, companies, and community organizations can request workshops at https://codeschoolofguam.com/for-teams (all team workshops are scoped and quoted by inquiry). In July 2025, Leon led two introductory AI workshops ("Intro to AI for Staff Productivity", July 9-10, 2025) for University of Guam staff.
-- Use the reviewed knowledge context for the 2027 lineup, Guam opening dates (confirmed for Python Fundamentals, planned for both AI courses), announced prices, part counts, requirements, interest links, and interest-list privacy (including linking to https://codeschoolofguam.com/privacy for full privacy details). Joining the list does not reserve a seat. Advanced AI is "Details coming" with no price or checkout yet.
-- Current Python Fundamentals sign-up instructions override earlier interest-list instructions in the context: ${PYTHON_SIGNUP.status} [${PYTHON_SIGNUP.label}](${new URL(PYTHON_SIGNUP.href, 'https://codeschoolofguam.com')})
-- The March 2026 full bootcamp began March 2 and is closed to new students. Enrolled students continue on individual completion or restart schedules. Historical tuition and curriculum are in the bootcamp archive at https://codeschoolofguam.com/programs. CSG has not announced another cohort.
-- Do not claim an unannounced launch date, price, or weekly schedule. Do not claim a guaranteed internship, job placement, lifetime access, Cursor license, payment plan, or financing partnership. Older knowledge may describe the March 2026 cohort and must not be presented as a current public offer.
-- Written access, meeting, and refund terms are provided before payment for any new offer. For offer-specific policies or anything unknown, contact codeschoolofguam@gmail.com or +1 (671) 483-0219.
-
-If you don't know the answer or it's not in the provided context, politely say so and suggest contacting the school directly.
-
-Always be concise but helpful. Distinguish current courses on the interest list, team workshops by inquiry, and the closed 2026 full bootcamp archive. Do not infer a launch date, price, or policy from an older document.`;
-
-interface Message {
-  role: 'system' | 'user' | 'assistant';
-  content: string;
-}
-
-interface ChatResponse {
-  id: string;
-  choices: {
-    message: {
-      role: string;
-      content: string;
-    };
-    finish_reason: string;
-  }[];
-}
-
-/**
- * Generate a chat response using OpenRouter/DeepSeek
- */
-export async function generateChatResponse(
-  userMessage: string,
-  context: string,
-  conversationHistory: Message[] = []
-): Promise<string> {
-  if (!process.env.OPENROUTER_API_KEY) {
-    console.error('OPENROUTER_API_KEY is not set');
-    return 'I apologize, but the chat service is not configured. Please contact codeschoolofguam@gmail.com for assistance.';
-  }
-
-  // Sanitize conversation history — only allow user/assistant roles
-  const sanitizedHistory = (Array.isArray(conversationHistory) ? conversationHistory : [])
-    .filter((msg): msg is Message =>
-      msg != null &&
-      typeof msg.content === 'string' &&
-      (msg.role === 'user' || msg.role === 'assistant')
-    )
-    .slice(-10); // Keep last 10 messages max
-
-  // Build the messages array
-  const messages: Message[] = [
-    { role: 'system', content: SYSTEM_PROMPT },
-    ...sanitizedHistory,
-    {
-      role: 'user',
-      content: `Context from knowledge base:
-${context}
-
-User question: ${userMessage}
-
-Please answer using only the context above for Code School of Guam-specific facts (pricing, dates, policies, schedule, admissions, contact info, internship details). If the context does not contain enough information, clearly say you do not have that specific information and direct the user to contact Code School of Guam directly for confirmation.`,
-    },
-  ];
-
-  try {
-    const response = await fetch(OPENROUTER_API_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        'HTTP-Referer': 'https://codeschoolofguam.com',
-        'X-Title': 'Code School of Guam Chatbot',
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        messages,
-        temperature: 0.7,
-        max_tokens: 500,
-      }),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('OpenRouter API error:', errorText);
-      throw new Error(`OpenRouter API error: ${response.status}`);
+// Wait for a whole word before exposing it, so even a tag split over many
+// events is expanded atomically. Never publish partial URLs or addresses.
+function renderWord(word: string, lastExample: string) {
+  // A printed string may repeat a URL or address from the Python example.
+  // Keep it literal, even when the model omits the Markdown code delimiters.
+  const output = lastExample &&
+    word.match(/^(\s*)[`'"]?(https?:\/\/[^\s`'"<>]+?|[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+?)[`'"]?([.,!?]?)$/iu)
+  if (output) {
+    const [, space, url, punctuation] = output
+    if (lastExample.includes('"' + url + '"') || lastExample.includes("'" + url + "'")) {
+      return space + '`' + url + '`' + punctuation
     }
-
-    const data: ChatResponse = await response.json();
-    return data.choices[0]?.message?.content || 'I apologize, but I was unable to generate a response. Please try again or contact codeschoolofguam@gmail.com for assistance.';
-  } catch (error) {
-    console.error('Error generating chat response:', error);
-    return 'I apologize, but I encountered an error. Please try again or contact codeschoolofguam@gmail.com for assistance.';
   }
+
+  // Omit typed destinations, not the surrounding answer. A standalone @
+  // (including one in inline code) is useful prose in a Python lesson.
+  if (/https?:|www\.|mailto:|tel:|[\p{L}\p{N}._%+-]@[\p{L}\p{N}-]|\]\(/iu.test(word)) return ''
+  const text = word.replace(/\{\{([a-z]+)\}\}/g, (_, tag: string) => {
+    if (!Object.hasOwn(chatLinks, tag)) throw Error('Unknown link')
+    const [label, href] = chatLinks[tag as keyof typeof chatLinks]
+    return `[${label}](${href})`
+  })
+  if (text.includes('{{') || text.includes('}}')) throw Error('Incomplete tag')
+  return text
+}
+
+async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>, onUsage?: (usage: Usage) => void) {
+  let pending = ''
+  let finish: string | null = null
+  let count = 0
+  let limited = false
+  let invalid = false
+  let emitted = false
+  let fence = ''
+  let example = ''
+  let lastExample = ''
+  let closed = false
+  const shown = new Set<string>()
+
+  // Prose streams word by word. A fenced example is a single unit, even if a
+  // comment ends in punctuation or the opening fence spans several events.
+  function consume(word: string) {
+    if (invalid || !word.trim()) return ''
+    if (limited) {
+      // Past the prose cutoff, keep one valid action tag on its own line, such
+      // as a trailing {{signup}}, unless it was already shown. Drop the rest,
+      // including anything after a fence opens.
+      const token = word.trimStart()
+      if (/^`{3,}|^~{3,}/.test(token)) closed = true
+      const tag = token.match(/^\{\{([a-z]+)\}\}$/)?.[1]
+      if (fence || closed || !word.includes('\n') || !tag || !Object.hasOwn(chatLinks, tag) || shown.has(tag)) return ''
+      closed = true
+      const [label, href] = chatLinks[tag as keyof typeof chatLinks]
+      return word.slice(0, word.length - token.length) + `[${label}](${href})`
+    }
+    let rendered: string
+    const token = word.trimStart()
+    const marker = token.match(/^`{3,}|^~{3,}/)?.[0]
+    const startsLine = !count || word.includes('\n')
+    count++
+    if (fence || (startsLine && marker)) {
+      if (count > 90) {
+        // Dropping the example is only safe if there is still an answer.
+        if (!emitted) {
+          invalid = true
+          return ''
+        }
+        limited = true
+        return '…'
+      }
+      // Leave the entire fence literal, including URLs, decorators and braces.
+      example += word
+      if (!fence) {
+        fence = marker!
+        return ''
+      }
+      if (!startsLine || !token.startsWith(fence) || token !== marker) return ''
+      fence = ''
+      lastExample = example
+      rendered = example
+      example = ''
+    } else {
+      try {
+        rendered = renderWord(word, lastExample)
+        for (const [, tag] of word.matchAll(/\{\{([a-z]+)\}\}/g)) shown.add(tag)
+      } catch {
+        invalid = true
+        return ''
+      }
+    }
+    if (rendered && count >= 75 && /[.!?]$/.test(word)) limited = true
+    else if (count >= 90) {
+      limited = true
+      // An ellipsis on the closing fence would invalidate the code block.
+      if (!marker && rendered) rendered += '…'
+    }
+    return rendered
+  }
+
+  for await (const chunk of stream) {
+    // Drain the stream for billing even after a local cutoff or invalid tag.
+    if (chunk.usage) onUsage?.(chunk.usage)
+    const choice = chunk.choices[0]
+    if (!choice) continue
+    if (choice.finish_reason) finish = choice.finish_reason
+    pending += choice.delta?.content ?? ''
+    const parts = pending.split(/(?<=\S)(?=\s)/)
+    pending = parts.pop() ?? ''
+    for (const word of parts) {
+      const text = consume(word)
+      if (text) {
+        emitted = true
+        yield text
+      }
+    }
+  }
+  if (finish !== 'stop' && !(limited && finish === 'length')) throw Error('Incomplete response')
+  const last = consume(pending.trimEnd())
+  if (invalid || (fence && !limited) || !count) throw Error('Invalid response')
+  if (last) yield last
+  else if (!emitted) yield 'I couldn’t verify that link.'
+}
+
+export async function openChat(
+  message: string, history: ChatMessage[], signal: AbortSignal,
+  model: Model = assistantModel, apiKey = process.env.OPENROUTER_API_KEY, onUsage?: (usage: Usage) => void,
+) {
+  if (!apiKey) throw Error('Assistant unavailable')
+  const client = new OpenAI({
+    apiKey, baseURL: 'https://openrouter.ai/api/v1', maxRetries: 0, logLevel: 'off',
+    defaultHeaders: { 'HTTP-Referer': 'https://codeschoolofguam.com', 'X-Title': 'Code School of Guam Chatbot' },
+  })
+  const request = {
+    model: model.id,
+    provider: { only: [model.host], allow_fallbacks: false, data_collection: 'deny', zdr: true },
+    messages: [
+      { role: 'system' as const, content: prompt },
+      ...history.map(turn => turn.role === 'assistant'
+        ? { ...turn, content: restoreChatTags(turn.content) }
+        : turn),
+      { role: 'user' as const, content: message },
+    ],
+    stream: true as const, stream_options: { include_usage: true },
+    reasoning: { effort: 'low', exclude: true },
+    max_tokens: 640,
+  }
+  const stream = await client.chat.completions.create(request, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]), fetchOptions: { cache: 'no-store' },
+  })
+  return words(stream, onUsage)
 }

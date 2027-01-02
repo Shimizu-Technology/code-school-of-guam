@@ -9,6 +9,8 @@ function opening(openingDate: string, status: "opened" | "confirmed" | "planned"
   return { openingDate, openingLabel, openingPrefix, opening: `${openingLabel} ${openingDate}` }
 }
 
+const pythonPrice = "$229"
+const everyonePrice = "$69"
 const pythonOpeningDate = "Saturday, February 6, 2027"
 
 // TODO: Set this to the reviewed checkout URL when Python sign-ups open. No automatic date switch.
@@ -37,6 +39,9 @@ export function pythonSignup(checkoutUrl: typeof PYTHON_CHECKOUT_URL) {
 
 export const PYTHON_SIGNUP = pythonSignup(PYTHON_CHECKOUT_URL)
 
+// Opening-week line (Feb 6–15, 2027): remove after Feb 15.
+export const PYTHON_OPENING_WEEK = "Signing up a learner aged 13–17? A parent or guardian enrolls them with us directly. During opening week, Feb 6–15, this may take a few days."
+
 export const COURSE_LAUNCH = {
   python: {
     title: "Python Fundamentals",
@@ -44,10 +49,11 @@ export const COURSE_LAUNCH = {
     href: "/courses/python-fundamentals",
     ...opening(pythonOpeningDate, PYTHON_SIGNUP.open ? "opened" : "confirmed"),
     signup: PYTHON_SIGNUP,
-    price: "$229",
-    offer: "$229 one time · One written review of the finished project",
+    price: pythonPrice,
+    offer: `${pythonPrice} one time · One written review of the finished project`,
     audience: "For anyone 13 or older who’s new to programming",
     partsSummary: "13 short captioned videos plus a short intro from Leon",
+    requirements: "A laptop or desktop with a web browser",
     pace: "About 3 weeks at 3 to 5 hours a week",
     summary:
       'Write Python in your browser, and build and test an expense report. In the closing part, "Ask an AI, then check it", ask a free AI chatbot for a change, check it, fix it, and explain it.',
@@ -61,8 +67,8 @@ export const COURSE_LAUNCH = {
     interestHref: "/courses?course=ai-for-everyone#course-interest",
     updateLabel: "Get AI for Everyone updates",
     ...opening("Saturday, February 27, 2027", "planned"),
-    price: "$69",
-    offer: "$69 per adult · One written reply to a finished check card",
+    price: everyonePrice,
+    offer: `${everyonePrice} per adult · One written reply to a finished check card`,
     audience: "For adults new to AI, including older adults",
     partsSummary: "Eight short captioned parts with Leon on camera, plus a free intro and printable cards",
     pace: "two parts a week for four weeks",

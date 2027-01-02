@@ -58,6 +58,9 @@ describe('PostHogProvider', () => {
 
     const replay = initMock.mock.calls[0][1].session_recording
     expect(replay.maskCapturedNetworkRequestFn({
+      name: `${window.origin}/api/chat`, method: 'POST', requestBody: 'question', responseBody: 'answer',
+    })).toBeNull()
+    expect(replay.maskCapturedNetworkRequestFn({
       name: `${window.origin}/__forms.html`,
       method: 'POST',
       requestBody: 'email=private@example.invalid',

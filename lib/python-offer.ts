@@ -1,10 +1,11 @@
-import { PYTHON_SIGNUP } from "./course-launch"
+import { PYTHON_OPENING_WEEK, PYTHON_SIGNUP } from "./course-launch"
 
 export { COURSE_INTEREST_HREF } from "./course-launch"
 
 export const SITE_PROMISE = "Learn practical coding and AI from Guam engineers."
-export const PYTHON_ENROLLMENT = PYTHON_SIGNUP.enrollment
-export const COURSE_DESCRIPTION = `${SITE_PROMISE} ${PYTHON_ENROLLMENT} Explore all three self-paced courses.`
+// Opening-week line (Feb 6–15, 2027): remove after Feb 15.
+export const PYTHON_ENROLLMENT = `${PYTHON_SIGNUP.enrollment} ${PYTHON_OPENING_WEEK}`
+export const COURSE_DESCRIPTION = `${SITE_PROMISE} ${PYTHON_SIGNUP.enrollment} Explore all three self-paced courses.`
 export const CSG_LEARN_URL = "https://learn.codeschoolofguam.com/"
 export const HAFA_CODE_URL = "https://code.shimizu-technology.com/"
 

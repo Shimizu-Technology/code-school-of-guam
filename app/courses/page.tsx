@@ -4,6 +4,7 @@ import { Stars } from "@/components/site/parts"
 import { UnifiedInquiryForm } from "@/components/unified-inquiry-form"
 import { ADVANCED_NEEDS, advanced, advancedOpens, everyone, everyoneOpens, HOW_IT_RUNS, python, pythonOpens } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
+import { PYTHON_OPENING_WEEK } from "@/lib/course-launch"
 import { COURSE_DESCRIPTION, PYTHON_ENROLLMENT } from "@/lib/python-offer"
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 }
 
 const COURSES = [
-  { id: "python", who: "I’ve never coded.", course: python, opens: pythonOpens, finish: "You finish with an expense report you built, tested and can explain.", format: python.partsSummary, need: "A web browser" },
+  { id: "python", who: "I’ve never coded.", course: python, opens: pythonOpens, finish: "You finish with an expense report you built, tested and can explain.", format: python.partsSummary, need: python.requirements },
   { id: "everyone", who: "I’m new to AI.", course: everyone, opens: everyoneOpens, finish: "You practice on messages, bills, notices, claims and scams, and check what the AI says.", format: everyone.partsSummary, need: "A web browser. You can do the checks on paper." },
   { id: "advanced", who: "I use AI at work.", course: advanced, opens: advancedOpens, finish: "You leave with one task you can hand to AI safely. No coding needed.", format: HOW_IT_RUNS, need: ADVANCED_NEEDS.big },
 ] as const
@@ -52,6 +53,8 @@ export default function CoursesPage() {
         <div className="d-wrap">
           <div className="i-head">
             <h2>What you get, and when</h2>
+            {/* Opening-week line (Feb 6–15, 2027): remove after Feb 15. */}
+            {python.signup.open && <p>{PYTHON_OPENING_WEEK}</p>}
           </div>
           <div className="i-compare">
             {COURSES.map(({ id, course, opens, finish, format, need }) => {
