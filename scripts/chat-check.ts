@@ -69,6 +69,7 @@ async function main() {
   const runs = {
     estimate: full, run: full, verify: full,
     spot: [questions.length, 2],
+    address: [questions.length + 1],
     signup: [2, 10, 4, 2], // Repeat Q3 on turn four after earlier links.
     affected: [40, 41, 7, 24, 39], // Python examples, phone requirements and unsubscribe.
   }

@@ -194,7 +194,8 @@ const signup = '[Get Python updates](/courses?course=python#course-interest)'
 
 test.each([2, 4, 10])('signup question %i requires a link to the Python list', index => {
   const facts = 'Python costs $229. A parent signs up and pays. Sign-ups open February 6. '
-  for (const wrong of ['Get Python updates', '[Get Python updates](/courses#course-interest)', '{{signup}}', '!' + signup]) {
+  for (const wrong of ['Get Python updates', '[Get Python updates](/courses#course-interest)', '{{signup}}', '!' + signup,
+    '`' + signup + '`', '\n```python\n' + signup + '\n```']) {
     expect(score(index, facts + wrong)).not.toHaveLength(0)
   }
   expect(score(index, facts + signup)).toEqual([])
@@ -208,6 +209,7 @@ test('restoring approved destinations is idempotent and never promotes a lookali
   }
   expect(restoreChatTags('[Updates](https://codeschoolofguam.com/courses?course=python#course-interest)')).toBe('{{signup}}')
   expect(restoreChatTags('[Updates](https://example.org/courses?course=python#course-interest)')).toBe('Updates')
+  expect(restoreChatTags('`[site](/courses)` ' + signup)).toBe('`[site](/courses)` {{signup}}')
 })
 
 test('follow-ups from older clients restore action tags before asking the model', async () => {
@@ -244,6 +246,7 @@ test.each([
   model(['Try this.', example.slice(0, 3), example.slice(3), '\n{{editor}}'])
   const result = await readReply(await ask('Example?', [], 'examples'), vi.fn())
   expect(result).toBe('Try this.' + example + '\n[Hafa Code](https://code.shimizu-technology.com/)')
+  expect(restoreChatTags(result)).toBe('Try this.' + example + '\n{{editor}}')
 })
 
 test('bare @ in prose also works for a non-streaming client', async () => {
@@ -253,6 +256,20 @@ test('bare @ in prose also works for a non-streaming client', async () => {
   expect(response.status).toBe(200)
   expect(await response.json()).toEqual({ success: true, response: text })
 })
+
+test.each(['https://example.com', '`https://example.com`.', '"https://example.com".'])(
+  'keeps the printed Python string as inline code across stream chunks: %s', async output => {
+    const example = '```python\nurl = "https://example.com"\nprint(url)\n```\nThis prints:'
+    model([example, ' ' + output.slice(0, 6), output.slice(6), '\n{{editor}}'])
+    const update = vi.fn()
+    const answer = await readReply(await ask('How do I write a web address in a Python string?', [], 'printed'), update)
+    expect(answer).toBe(example + ' `https://example.com`' + (output.endsWith('.') ? '.' : '') +
+      '\n[Hafa Code](https://code.shimizu-technology.com/)')
+    for (const [part] of update.mock.calls) {
+      if (part.includes('This prints: `http')) expect(part).toContain('This prints: `https://example.com`')
+    }
+  },
+)
 
 test.each(['https://example.com', 'www.example.com', 'ana@example.com', '[bad](/courses)', '[bad](https://example.com)'])(
   'omits a typed destination without discarding the answer: %s', async link => {

@@ -8,10 +8,6 @@ import { CHAT_CLOSE_EVENT } from "@/components/chat-state";
 
 const ChatWindow = dynamic(() => import("./chat-window").then((module) => module.ChatWindow), { ssr: false });
 
-// Protect whole inquiry forms (including labels and consent), plus individual controls
-// elsewhere. The dock itself stays at the safe-area edge even when we lift the button.
-const controls = 'form[data-netlify], .d-prog, .d-clock, .d-read h2, a[href], button, input, label, select, textarea, summary, [role="button"], [contenteditable="true"], iframe, video[controls], [tabindex]:not([tabindex="-1"])';
-
 export function ChatButton() {
   const [isOpen, setIsOpen] = useState(false);
   const launcher = useRef<HTMLButtonElement>(null);
@@ -27,7 +23,7 @@ export function ChatButton() {
 
     const button = launcher.current!;
     const dock = button.parentElement!;
-    const root = document.getElementById("root");
+    const run = document.querySelector(".d-lesson .d-run");
     const viewport = window.visualViewport;
     const place = () => {
       const menuOpen = document.querySelector(".top-menu[open]");
@@ -39,26 +35,24 @@ export function ChatButton() {
         return;
       }
 
-      const compact = window.scrollY > 64;
+      const compact = window.scrollY > 0;
       button.toggleAttribute("data-compact", compact);
       const anchor = dock.getBoundingClientRect();
-      const { width, height } = button.getBoundingClientRect();
-      let bottom = anchor.top;
-      const gap = 8;
-      const obstacles = Array.from(root?.querySelectorAll(controls) ?? [])
-        // Closed details can report layout boxes for their clipped descendants.
-        .filter(el => el.matches("summary") || !el.closest("details:not([open])"))
-        .map(el => el.getBoundingClientRect())
-        .filter(rect => rect.width && rect.height && rect.right > anchor.right - width - gap && rect.left < anchor.right + gap)
-        .sort((a, b) => b.top - a.top);
-      for (const rect of obstacles) {
-        if (rect.top < bottom + gap && rect.bottom > bottom - height - gap) bottom = rect.top - gap;
-      }
-      // Don't chase controls up the page during scrolling. Let the visitor
-      // use the control, then return the launcher to its corner.
-      const fits = bottom >= height + gap && (!compact || bottom === anchor.top || restoreFocus.current || button === document.activeElement);
+      // On the phone hero the Run button is on the right. Leave its
+      // tap target clear on arrival, then stay at the dock while scrolling.
+      const lesson = !compact && run && window.innerWidth < 640;
+      button.toggleAttribute("data-lesson", !!lesson);
+      const lift = lesson ? Math.min(168, Math.max(0, anchor.top - run.getBoundingClientRect().top + 8)) : 0;
+      button.style.transform = `translateY(${-lift}px)`;
+
+      // The form includes consent and labels. Ordinary page links and
+      // disclosure rows scroll past without moving or hiding the launcher.
+      const box = button.getBoundingClientRect();
+      const fits = !Array.from(document.querySelectorAll("form[name]")).some(form => {
+        const rect = form.getBoundingClientRect();
+        return rect.right > box.left && rect.left < box.right && rect.bottom > box.top && rect.top < box.bottom;
+      });
       button.toggleAttribute("data-visible", fits);
-      button.style.transform = `translateY(${bottom - anchor.top}px)`;
       if (fits && restoreFocus.current) {
         restoreFocus.current = false;
         button.focus({ preventScroll: true });
@@ -101,7 +95,7 @@ export function ChatButton() {
           aria-expanded={isOpen}
         >
           <MessageCircle className="h-6 w-6" aria-hidden="true" />
-          <span>Ask a question</span>
+          <span>Ask<span> a question</span></span>
         </button>
       </div>
     </>

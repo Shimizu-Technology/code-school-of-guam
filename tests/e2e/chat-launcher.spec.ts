@@ -7,7 +7,7 @@ const paths = [...sitemap().map(entry => new URL(entry.url).pathname), '/policie
 const sizes = [[320, 568], [390, 844], [768, 1024], [844, 390], [568, 320], [1440, 900]]
 
 for (const path of paths) {
-  test(`floating chat clears page controls on ${path}`, async ({ page }, info) => {
+  test(`floating chat stays available on ${path}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-chrome', 'Viewport sweep in Chromium')
     test.setTimeout(120_000)
     const evidence = process.env.CHAT_EVIDENCE
@@ -29,8 +29,30 @@ for (const path of paths) {
       const shot = async (state: string) => {
         if (evidence) await page.screenshot({ path: `${evidence}/${name}-${state}.png`, scale: 'css' })
       }
-      await expect(button.getByText('Ask a question'), name).toBeVisible()
+      // On short pages the inquiry form can already occupy the corner.
+      if (await button.evaluate(el => {
+        const a = el.getBoundingClientRect()
+        return Array.from(document.querySelectorAll('form[name]')).some(form => {
+          const b = form.getBoundingClientRect()
+          return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+        })
+      })) {
+        await expect(button).toBeHidden()
+        await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+      }
+      await expect(button, name).toBeVisible()
       await expect(button).toHaveAccessibleName('Ask a question')
+      if (path === '/' && width === 390) {
+        const run = await page.locator('.d-lesson .d-run').boundingBox()
+        const box = await button.boundingBox()
+        expect(run!.y - box!.y - box!.height).toBeCloseTo(8)
+        const codeEnd = await page.locator('.d-prog p:last-child').evaluate(el => {
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          return range.getBoundingClientRect().right
+        })
+        expect(box!.x).toBeGreaterThan(codeEnd)
+      }
       await shot('start')
       await button.click()
       await expect(dialog).toBeVisible()
@@ -43,36 +65,54 @@ for (const path of paths) {
       await expect(button).toBeFocused()
       if (width !== 768) await expect(button).toHaveCSS('outline-style', 'solid')
 
-      const stats = await button.evaluate(launcher => {
+      const stats = await button.evaluate(async launcher => {
         launcher.blur()
-        const all = Array.from(document.querySelectorAll('body > [data-netlify-deploy-id], #root :is(form[name],a[href],button,label,input,select,textarea,summary,[role=button],[contenteditable=true],video[controls],iframe,[tabindex]:not([tabindex="-1"]))'))
-          .filter(el => el.matches('summary') || !el.closest('details:not([open])'))
-        const stops = new Set([0, document.documentElement.scrollHeight])
-        for (const el of all) {
-          const rect = el.getBoundingClientRect()
-          if (!rect.width || !rect.height) continue
-          // Put the control under the nominal bottom-right position.
-          stops.add(Math.max(0, Math.round(rect.top + scrollY - innerHeight + 40)))
-        }
-        let overlap = 0, visible = 0, blocked = ''
-        for (const top of stops) {
-          window.scrollTo({ top, behavior: 'instant' })
-          window.dispatchEvent(new Event('scroll'))
-          if (getComputedStyle(launcher).visibility !== 'visible') continue
-          visible++
+        const dock = launcher.parentElement!
+        const forms = Array.from(document.querySelectorAll('form[name]'))
+        const end = document.documentElement.scrollHeight - innerHeight
+        let visible = 0, excluded = 0, changes = 0, misplaced = 0, covered = 0
+        let previous: boolean | undefined
+        const overlap = (element: Element) => {
           const a = launcher.getBoundingClientRect()
-          for (const control of all) {
-            const b = control.getBoundingClientRect()
-            const x = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left))
-            const y = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
-            if (x * y > overlap) {
-              overlap = x * y
-              blocked = control.tagName + '.' + control.className + ' at ' + scrollY
-            }
-          }
+          const b = element.getBoundingClientRect()
+          return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
         }
-        return { stops: stops.size, visible, overlap, blocked }
+        for (let step = 0; step <= 40; step++) {
+          window.scrollTo({ top: end * step / 40, behavior: 'instant' })
+          await new Promise(requestAnimationFrame)
+          const shown = getComputedStyle(launcher).visibility === 'visible'
+          if (previous !== undefined && shown !== previous) changes++
+          previous = shown
+          if (forms.some(overlap)) {
+            excluded++
+            if (shown) covered++
+          } else if (shown) visible++
+          const box = launcher.getBoundingClientRect()
+          const corner = dock.getBoundingClientRect()
+          if (shown && scrollY > 0 && (box.bottom !== corner.top || box.right !== corner.right || box.width !== box.height)) misplaced++
+        }
+        const footerBlocked = Array.from(document.querySelectorAll('footer a')).some(overlap)
+        return { visible, eligible: 41 - excluded, changes, covered, misplaced, footerBlocked }
       })
+      console.log('launcher', JSON.stringify({ path, status: response?.status(), width, height, ...stats }))
+      expect.soft(stats.eligible, name).toBeGreaterThan(0)
+      expect.soft(stats.visible / stats.eligible, name).toBeGreaterThanOrEqual(0.9)
+      expect.soft(stats.changes, name).toBeLessThanOrEqual(2)
+      expect.soft(stats.covered, name).toBe(0)
+      expect.soft(stats.misplaced, name).toBe(0)
+      expect.soft(stats.footerBlocked, name).toBe(false)
+      if (path === '/courses/python-fundamentals' && width === 390) {
+        await page.evaluate(() => window.scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) / 2, behavior: 'instant' }))
+        await expect(button).toBeVisible()
+        await shot('mid')
+      }
+      if (path === '/') {
+        const input = page.locator('.d-lesson input')
+        await input.focus()
+        await expect(button).toBeHidden()
+        await input.blur()
+        await expect(button).toBeVisible()
+      }
       const field = page.locator('form input[type="email"]:visible, form textarea:visible').first()
       const keyboard = await field.count() > 0
       if (keyboard) {
@@ -90,9 +130,6 @@ for (const path of paths) {
           visualViewport!.dispatchEvent(new Event('resize'))
         })
       }
-      console.log('launcher', JSON.stringify({ path, status: response?.status(), width, height, keyboard, ...stats }))
-      expect.soft(stats.overlap, name + ' ' + stats.blocked).toBe(0)
-      expect.soft(stats.visible, name).toBeGreaterThan(0)
     }
   })
 }

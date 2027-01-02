@@ -1,3 +1,5 @@
+import { fromMarkdown } from 'mdast-util-from-markdown'
+import { visit } from 'unist-util-visit'
 import { COURSE_LAUNCH, COURSE_INTEREST_HREF, PYTHON_SIGNUP } from './course-launch'
 import { CSG_LEARN_URL, HAFA_CODE_URL } from './python-offer'
 import { PHONE, PHONE_HREF } from './facts'
@@ -24,14 +26,32 @@ export function isChatLink(href: string, source: string) {
   return Object.values(chatLinks).some(([label, url]) => href === url && source === `[${label}](${url})`)
 }
 
+// Inspect actual links so literal examples, including inline code and
+// fenced Python, survive the next turn intact.
+export function markdownLinks(answer: string) {
+  const links: { start: number, end: number, source: string, href: string }[] = []
+  if (!answer.includes('](')) return links
+  visit(fromMarkdown(answer), 'link', node => {
+    const start = node.position?.start.offset
+    const end = node.position?.end.offset
+    if (start === undefined || end === undefined) return
+    const source = answer.slice(start, end)
+    if (source.startsWith('[')) links.push({ start, end, source, href: node.url })
+  })
+  return links
+}
+
 // Older clients send rendered Markdown back with follow-ups. Only assistant
 // turns use this conversion. Visitor questions stay verbatim.
 export function restoreChatTags(answer: string) {
-  return answer.replace(/\[([^\]\n]*)\]\(([^)\s]+)\)/g, (_, label: string, href: string) => {
+  // Replace from the right to keep the original Markdown offsets valid.
+  for (const { start, end, source, href } of markdownLinks(answer).reverse()) {
     const match = Object.entries(chatLinks).find(([, [, url]]) =>
       href === url || (url.startsWith('/') && href === `https://codeschoolofguam.com${url}`))
-    return match ? `{{${match[0]}}}` : label
-  })
+    const replacement = match ? `{{${match[0]}}}` : source.slice(1, source.lastIndexOf(']'))
+    answer = answer.slice(0, start) + replacement + answer.slice(end)
+  }
+  return answer
 }
 
 // Remove a repeated lead-in only when followed by the same approved link.

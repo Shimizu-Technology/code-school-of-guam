@@ -172,6 +172,7 @@ test('only explicit canonical link markup reaches the browser, never automatic l
     '```python',
     'print("ana@example.com", "https://code.shimizu-technology.com/")',
     '```',
+    'This prints: `https://code.shimizu-technology.com/`.',
     '[Compare courses](/courses)',
   ].join('\n')
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
@@ -181,5 +182,6 @@ test('only explicit canonical link markup reaches the browser, never automatic l
   const log = screen.getByRole('log')
   await within(log).findByRole('link', { name: 'Compare courses' })
   expect(log.querySelector('code')?.textContent).toContain('ana@example.com')
+  expect(log.querySelector('p code')?.textContent).toBe('https://code.shimizu-technology.com/')
   expect(within(log).getAllByRole('link').map(a => a.textContent)).toEqual(['Compare courses'])
 })

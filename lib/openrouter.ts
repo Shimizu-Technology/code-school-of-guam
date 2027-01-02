@@ -9,7 +9,17 @@ type Usage = { cost?: number, prompt_tokens: number, completion_tokens: number }
 
 // Wait for a whole word before exposing it, so even a tag split over many
 // events is expanded atomically. Never publish partial URLs or addresses.
-function renderWord(word: string) {
+function renderWord(word: string, lastExample: string) {
+  // A printed string may repeat a URL from the Python example. Keep it
+  // literal, even when the model omits the Markdown code delimiters.
+  const output = lastExample && word.match(/^(\s*)[`'"]?(https?:\/\/[^\s`'"<>]+?)[`'"]?([.,!?]?)$/i)
+  if (output) {
+    const [, space, url, punctuation] = output
+    if (lastExample.includes('"' + url + '"') || lastExample.includes("'" + url + "'")) {
+      return space + '`' + url + '`' + punctuation
+    }
+  }
+
   // Omit typed destinations, not the surrounding answer. A standalone @
   // (including one in inline code) is useful prose in a Python lesson.
   if (/https?:|www\.|mailto:|tel:|[\p{L}\p{N}._%+-]@[\p{L}\p{N}-]|\]\(/iu.test(word)) return ''
@@ -31,6 +41,7 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
   let emitted = false
   let fence = ''
   let example = ''
+  let lastExample = ''
 
   // Prose streams word by word. A fenced example is a single unit, even if a
   // comment ends in punctuation or the opening fence spans several events.
@@ -59,11 +70,12 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
       }
       if (!startsLine || !token.startsWith(fence) || token !== marker) return ''
       fence = ''
+      lastExample = example
       rendered = example
       example = ''
     } else {
       try {
-        rendered = renderWord(word)
+        rendered = renderWord(word, lastExample)
       } catch {
         invalid = true
         return ''

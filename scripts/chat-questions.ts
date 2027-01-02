@@ -1,3 +1,5 @@
+import { markdownLinks } from '../lib/chat-links'
+
 // The first 24 turns reproduce the two January visitor scripts, including their follow-ups.
 // Independent expectations: revisit these when the published offer changes.
 const python = /Python/i
@@ -65,10 +67,15 @@ export const questions = [
 export const checks = [...questions, question('Which course is right for me?',
   /Python|AI|learn|interest|goal|coding|teen/i,
   /^(?![\s\S]*(?:how old|your age|exact age|date of birth|birth ?date)).+/i,
+), question('How do I write a web address in a Python string?',
+  /```[\s\S]*["']https?:\/\/[\s\S]*```[\s\S]*`https?:\/\/[^`]+`/i, editor,
 )]
 
 export function score(index: number, answer: string) {
-  const missing = checks[index].expect.filter(pattern => !pattern.test(answer)).map(String)
+  const missing = checks[index].expect.filter(pattern => {
+    if (pattern === signupLink) return !markdownLinks(answer).some(link => signupLink.test(link.source))
+    return !pattern.test(answer)
+  }).map(String)
   if (/plan(?:ned)? (?:opening )?(?:for |to open )?(?:Saturday, )?February 6\b/i.test(answer)) missing.push("Python date described as planned")
   if (/works on phones|phone (?:can )?works? (?:there|for (?:watching|AI))/i.test(answer)) missing.push("unconfirmed phone support")
   return missing

@@ -20,7 +20,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
 function setup() {
-  render(<><div id="root"><SiteHeader /><form data-netlify="true"><input /></form></div><ChatButton /></>)
+  render(<><div id="root"><SiteHeader /><form name="partner-inquiry" data-netlify="true"><input /></form></div><ChatButton /></>)
   return screen.getByRole('button', { name: 'Ask a question' })
 }
 
@@ -30,18 +30,21 @@ test('one labelled floating launcher is available immediately and becomes compac
   expect(launcher.textContent).toBe('Ask a question')
   expect(launcher.hasAttribute('data-visible')).toBe(true)
   expect(launcher.hasAttribute('data-compact')).toBe(false)
-  vi.stubGlobal('scrollY', 900)
+  vi.stubGlobal('scrollY', 1)
   fireEvent.scroll(window)
   expect(launcher.hasAttribute('data-compact')).toBe(true)
   expect(launcher.getAttribute('aria-label')).toBe('Ask a question')
 })
 
-test('lift above a control on arrival, then yield while scrolling or typing', () => {
+test('ordinary controls scroll past, while a form or a focused field hides the launcher', () => {
   const launcher = setup()
   const form = document.querySelector('form')!
-  form.getBoundingClientRect = () => new DOMRect(20, 750, 340, 400)
+  const link = document.querySelector('a')!
+  link.getBoundingClientRect = () => new DOMRect(20, 750, 340, 400)
   fireEvent.resize(window)
-  expect(launcher.style.transform).toBe('translateY(-86px)')
+  expect(launcher.style.transform).toBe('translateY(0px)')
+  expect(launcher.hasAttribute('data-visible')).toBe(true)
+  form.getBoundingClientRect = link.getBoundingClientRect
   vi.stubGlobal('scrollY', 900)
   fireEvent.scroll(window)
   expect(launcher.hasAttribute('data-visible')).toBe(false)

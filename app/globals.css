@@ -141,6 +141,9 @@ body:has(> [data-netlify-deploy-id]) { --chat-toolbar: 48px; }
   touch-action: manipulation;
 }
 .chat-launcher:not([data-visible]), .chat-launcher[aria-expanded="true"] { visibility: hidden; }
+/* Leave the last line of Python readable beside the label. */
+.chat-launcher[data-lesson] { padding-inline: .625rem; }
+.chat-launcher[data-lesson] span span { display: none; }
 .chat-launcher[data-compact] { width: 3rem; padding-inline: 0; }
 .chat-launcher[data-compact] span { display: none; }
 .chat-launcher:focus-visible { outline: 3px solid #0a1020; outline-offset: 3px; box-shadow: 0 0 0 6px white; }
