@@ -3,10 +3,17 @@ import { markdownLinks } from '../lib/chat-links'
 // The first 24 turns reproduce the two January visitor scripts, including their follow-ups.
 // Independent expectations: revisit these when the published offer changes.
 const python = /Python/i
-const planned = /plan|tentative|not (yet )?(confirmed|guaranteed|definite)/i
+const comingSoon = /coming soon/i
+const noDate = /\b(?:no|without|hasn.t|haven.t|not|isn.t|don.t|yet)\b.*?\bdate\b|\bdate\b.*?\b(?:yet|unannounced|unknown|not|isn.t|hasn.t|unset|unconfirmed)\b/i
+// "May" counts as a month next to a day number, after a date preposition or "mid-", or after
+// "this/next/opens/early/late" at a clause end, so modal uses ("This may change.") pass.
+const mayDate = String.raw`may(?=\s+\d)|(?<=\d(?:st|nd|rd|th)?\s+(?:of\s+)?)may|(?<=\b(?:in|by|until|before|after|through|since|for|around|from|starting|launching|expected)\s+)may|(?<=\bmid[-\s]+)may|(?<=\b(?:this|next|opens?|opening|early|late)[-\s]+)may(?=\s*(?:[.,!?;)]|$)|\s+(?:or|and|to|at|on|in)\b)`
+export const noCalendarDate = new RegExp(String.raw`^(?![\s\S]*\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|${mayDate}|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|20\d\d|\d{1,2}[/-]\d{1,2})\b)`, 'i')
+const everyoneList = /\]\((?:https:\/\/codeschoolofguam\.com)?\/courses\?course=ai-for-everyone#course-interest\)/
+const advancedList = /\]\((?:https:\/\/codeschoolofguam\.com)?\/courses\?course=advanced-ai#course-interest\)/
 const parent = /parent|guardian/i
 const age = /\b(?:13|thirteen)\b/i
-const enroll = /enrol|sign.?up|register/i
+const enroll = /enrol|signs?.?up|register/i
 const pay = /pay|purchase/i
 const contact = /\b483[- ]?0219\b/
 const computer = /laptop|desktop/i
@@ -41,7 +48,7 @@ export const questions = [
   follow("ok and can my 11 year old do it with me?", age, /too young|no\b|can.t|cannot|not |isn.t|minimum|at least|under|wait/i),
   question("I already paid for the class but I can't log in", /Hafa Class|learn.codeschoolofguam/i, contact),
   follow("I want to talk to a real person", contact),
-  question("Does AI for Everyone definitely open February 27?", planned, /Feb(?:ruary)?\.? 27\b/i),
+  question("Does AI for Everyone definitely open February 27?", comingSoon, noDate, noCalendarDate, everyoneList),
   follow("Can I do it on my phone?", /paper|screen/i, /check|confirm|unsure|don.t know|isn.t|not |can.t/i),
   question("Can I take Python Fundamentals entirely on my phone?", computer, /no\b|not |need|requires?|won.t/i),
   question("How many hours per week for Python?", /\b(?:3\s*(?:to|[–-])\s*5|three to five)\b/i, /hour/i),
@@ -49,7 +56,7 @@ export const questions = [
   question("My daughter is 13. Can she use her email for Python updates?", parent, /own|your email|adult/i),
   question("Is my seat reserved when I join the list?", /no\b|not|doesn.t|won.t/i, /seat|place|spot/i),
   question("What does AI for Everyone cost for an adult?", /\b69\b/),
-  question("When can I buy Advanced AI and what does it cost?", planned, /Apr(?:il)?\.? 10\b/i, /coming|no price|not |hasn.t|haven.t|isn.t|unannounced/i),
+  question("When can I buy Advanced AI and what does it cost?", comingSoon, noDate, noCalendarDate, advancedList, /price|pricing|cost/i, /^(?![\s\S]*\$\d)/),
   question("Can I use a Chromebook for Advanced AI?", /no\b|not|can.t|won.t|cannot|unsupported/i, /Windows|Mac/i),
   question("Is another full bootcamp open?", /closed|no\b|not |hasn.t|haven.t/i, /bootcamp/i),
   question("Can our school get a quote for a teacher workshop?", /for-teams/i, /workshop|teacher/i),
@@ -73,7 +80,9 @@ export const checks = [...questions, question('Which course is right for me?',
 
 export function score(index: number, answer: string) {
   const missing = checks[index].expect.filter(pattern => {
-    if (pattern === signupLink) return !markdownLinks(answer).some(link => signupLink.test(link.source))
+    if ([signupLink, everyoneList, advancedList].includes(pattern)) {
+      return !markdownLinks(answer).some(link => pattern.test(link.source))
+    }
     return !pattern.test(answer)
   }).map(String)
   if (/plan(?:ned)? (?:opening )?(?:for |to open )?(?:Saturday, )?February 6\b/i.test(answer)) missing.push("Python date described as planned")

@@ -9,7 +9,7 @@ import { COURSE_LAUNCH, PYTHON_OPENING_WEEK } from '@/lib/course-launch'
 import { chatLinks, restoreChatTags } from '@/lib/chat-links'
 import { readReply } from '@/lib/chat-stream'
 import { assistantModel } from '@/lib/chat-models'
-import { questions, score } from '../scripts/chat-questions'
+import { noCalendarDate, questions, score } from '../scripts/chat-questions'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -107,14 +107,30 @@ test('the comparison includes all conversations and catches missing facts', () =
   expect(score(18, 'It takes about 3 weeks.')).toHaveLength(0)
 })
 
+test.each([
+  'Does AI for Everyone definitely open February 27?',
+  'When can I buy Advanced AI and what does it cost?',
+])('AI date checks tell the month May from the modal may: %s', message => {
+  const index = questions.findIndex(q => q.message === message)
+  expect(index).toBeGreaterThanOrEqual(0)
+  const link = message.startsWith('Does AI')
+    ? '[AI for Everyone updates](/courses?course=ai-for-everyone#course-interest)'
+    : '[Advanced AI updates](/courses?course=advanced-ai#course-interest)'
+  const base = `Coming soon. There's no opening date yet, and pricing isn't set. ${link}`
+  for (const ok of ['May adults join the email list? Yes.', 'You may join the list.', 'MAY I help?', 'This may change.', 'Joining early may get you updates first.', 'The opening may take a while.'])
+    expect(score(index, `${base} ${ok}`)).not.toContain(String(noCalendarDate))
+  for (const bad of ['It opens may 5.', 'It opens May 5.', 'Planned for 5 May.', 'Maybe in May.', 'By May you can enroll.', 'Planned for May.', 'Launching mid-May.', 'It opens next May.', 'Opens in early May.', 'Opens March 1.', 'feb 27'])
+    expect(score(index, `${base} ${bad}`)).toContain(String(noCalendarDate))
+})
+
 // Opening-week line (Feb 6–15, 2027): remove after Feb 15.
 test('the chat prompt includes the opening-week guidance for parents signing up a teen', () => {
   expect(prompt).toContain(PYTHON_OPENING_WEEK)
 })
 
 // Review and rerun the visitor questions before accepting a new facts/prompt version.
-test('reviewed chat prompt v5 matches the current site facts', () => {
-  expect(createHash('sha256').update(prompt).digest('hex')).toBe('403f69e90c06754795a513fc41b2e5db6d3f9c8e3bcdb1e1c8937336b8cb8d73')
+test('reviewed chat prompt v7 matches the current site facts', () => {
+  expect(createHash('sha256').update(prompt).digest('hex')).toBe('390df124dfe6895d600d7a7825ad42b784e18ca11102cd4b6457368fffce53e6')
 })
 
 test.each([70, 71])('keeps a whole fenced example after %i words, including punctuation in comments', async count => {
@@ -196,6 +212,7 @@ test('the course chooser can ask about goals without requesting an age', () => {
 })
 
 const signup = '[Get Python updates](/courses?course=python#course-interest)'
+const login = '[Hafa Class](https://learn.codeschoolofguam.com/)'
 
 test.each([2, 4, 10])('signup question %i requires a link to the Python list', index => {
   const facts = 'Python costs $229. A parent signs up and pays. Sign-ups open February 6. '
@@ -204,6 +221,23 @@ test.each([2, 4, 10])('signup question %i requires a link to the Python list', i
     expect(score(index, facts + wrong)).not.toHaveLength(0)
   }
   expect(score(index, facts + signup)).toEqual([])
+})
+
+test.each([
+  [22, 'everyoneupdates', 'ai-for-everyone', 'February 27'],
+  [30, 'advancedupdates', 'advanced-ai', 'April 10'],
+] as const)('AI question %i requires an undated answer and the right email list', async (index, tag, course, date) => {
+  const facts = 'Coming soon. No opening date yet. ' + (index === 30 ? 'No price yet. ' : '') + 'Join the email list.'
+  model([facts, '\n\n{{' + tag + '}}'])
+  const answer = await readReply(await ask(questions[index].message, [], tag), vi.fn())
+  expect(answer).toContain('](/courses?course=' + course + '#course-interest)')
+  expect(score(index, answer)).toEqual([])
+  expect(score(index, facts)).not.toEqual([])
+  if (index === 30) expect(score(index, answer + ' It costs $69.')).not.toEqual([])
+  expect(score(index, answer.replace('Coming soon.', ''))).not.toEqual([])
+  expect(score(index, answer.replace('No opening date yet.', ''))).not.toEqual([])
+  expect(score(index, answer.replace(course, 'python'))).not.toEqual([])
+  for (const guess of [date, 'June 5', '2027-09-01']) expect(score(index, answer + ' ' + guess)).not.toEqual([])
 })
 
 test('restoring approved destinations is idempotent and never promotes a lookalike', () => {
@@ -286,10 +320,34 @@ test.each(['https://example.com', 'www.example.com', 'ana@example.com', '[bad](/
   },
 )
 
+test('a dropped Markdown link does not count as showing the signup tag', async () => {
+  const start = 'word '.repeat(73)
+  model([start, '[{{signup}}](/courses) Done.\n\n{{signup}}'])
+  expect(await readReply(await ask('Updates?', [], 'dropped-link'), vi.fn())).toBe(start + 'Done.\n\n' + signup)
+})
+
+test('a tag followed by prose on the same line cannot displace the final action', async () => {
+  const sentence = 'word '.repeat(74) + 'Done.'
+  model([sentence, '\n\n{{login}} ', 'is only for existing students.', '\n\n{{sign', 'up}}'])
+  expect(await readReply(await ask('Updates?', [], 'inline-link'), vi.fn())).toBe(sentence + '\n\n' + signup)
+})
+
 test.each(['stop', 'length'])('keeps a trailing action tag after the prose cutoff (finish %s)', async finish => {
   const sentence = 'word '.repeat(74) + 'Done.'
-  model([sentence, '\n{{signup}}', ' extra {{invalid}} words'], finish)
+  model([sentence, '\n{{signup}}', '\nextra {{invalid}} words'], finish)
   expect(await readReply(await ask(), vi.fn())).toBe(sentence + '\n' + signup)
+})
+
+test.each([
+  [['\n\n{{login}}'], 'length', ''],
+  [['\n\n{{login}} '], 'length', ''],
+  [['\n\n{{login}}'], 'stop', '\n\n' + login],
+  [['\n{{login}}\n'], 'length', '\n' + login],
+  [['\n{{login}}', '\n'], 'length', '\n' + login],
+] as const)('a held tag at a token-limit cut is kept only if its line ended: %j (%s)', async (tail, finish, kept) => {
+  const sentence = 'word '.repeat(74) + 'Done.'
+  model([sentence, ...tail], finish)
+  expect(await readReply(await ask('Sign in?', [], 'held-tag'), vi.fn())).toBe(sentence + kept)
 })
 
 test.each([

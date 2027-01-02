@@ -1,4 +1,4 @@
-import { BOOTCAMP_TUITION, COURSE_YEAR } from "@/lib/facts"
+import { advanced, AI_OPENINGS, BOOTCAMP_TUITION, everyone } from "@/lib/facts"
 import { PYTHON_OPENING_WEEK, PYTHON_SIGNUP } from "@/lib/course-launch"
 
 export interface FaqLink {
@@ -39,7 +39,7 @@ export const courseAnswers: FaqItem[] = [
   },
   {
     question: "Can I take a course from outside Guam?",
-    answer: `Yes, if you live in the United States or its territories, the Federated States of Micronesia, Palau or the Marshall Islands. The ${COURSE_YEAR} courses are self-paced online. All opening dates are in Guam time. Once a course opens, you can choose when to start.`,
+    answer: "Yes, if you live in the United States or its territories, the Federated States of Micronesia, Palau or the Marshall Islands. Our courses are self-paced online. All opening dates are in Guam time. Once a course opens, you can choose when to start.",
   },
   {
     question: "How long do I have access to course materials?",
@@ -63,6 +63,11 @@ export const faqGroups: FaqGroup[] = [
           ? `${PYTHON_SIGNUP.status} ${PYTHON_AGE_REQUIREMENT} ${PYTHON_SIGNUP.label}.`
           : `${PYTHON_SIGNUP.status} You can start at your own pace after it opens. ${PYTHON_AGE_REQUIREMENT} ${PYTHON_SIGNUP.label} by email.`,
         links: [{ label: PYTHON_SIGNUP.label, href: PYTHON_SIGNUP.href }],
+      },
+      {
+        question: "How can I get updates about the AI courses?",
+        answer: `${AI_OPENINGS} Join the email list to hear when sign-ups open.`,
+        links: [everyone, advanced].map(course => ({ label: course.title, href: course.interestHref })),
       },
       {
         question: "Do you offer workshops for schools or companies?",

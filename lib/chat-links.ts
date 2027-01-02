@@ -12,6 +12,8 @@ export const chatLinks = {
   advanced: ['Advanced AI', COURSE_LAUNCH['advanced-ai'].href],
   courses: ['Compare courses', '/courses'],
   updates: ['Get course updates', COURSE_INTEREST_HREF],
+  everyoneupdates: [COURSE_LAUNCH['ai-for-everyone'].updateLabel, COURSE_LAUNCH['ai-for-everyone'].interestHref],
+  advancedupdates: [COURSE_LAUNCH['advanced-ai'].updateLabel, COURSE_LAUNCH['advanced-ai'].interestHref],
   login: ['Hafa Class', CSG_LEARN_URL],
   editor: ['Hafa Code', HAFA_CODE_URL],
   teams: ['For Teams', '/for-teams'],

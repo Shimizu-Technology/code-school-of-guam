@@ -12,7 +12,7 @@ export default function FAQPage() {
         <div className="d-wrap i-lead">
           <p className="d-note"># questions</p>
           <h1>What people ask before they start</h1>
-          <p>Dates, prices and what you need are on each course’s page: <Link href={python.href}>{python.title}</Link>, <Link href={everyone.href}>{everyone.title}</Link> and <Link href={advanced.href}>{advanced.title}</Link>.</p>
+          <p>Compare what you’ll need for <Link href={python.href}>{python.title}</Link>, <Link href={everyone.href}>{everyone.title}</Link> and <Link href={advanced.href}>{advanced.title}</Link>.</p>
           <p>Something missing? Call <a href={PHONE_HREF}>{PHONE}</a> or write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
         </div>
       </section>
