@@ -9,7 +9,7 @@ import { COURSE_LAUNCH, PYTHON_OPENING_WEEK } from '@/lib/course-launch'
 import { chatLinks, restoreChatTags } from '@/lib/chat-links'
 import { readReply } from '@/lib/chat-stream'
 import { assistantModel } from '@/lib/chat-models'
-import { questions, score } from '../scripts/chat-questions'
+import { noCalendarDate, questions, score } from '../scripts/chat-questions'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -105,6 +105,22 @@ test('the comparison includes all conversations and catches missing facts', () =
   expect(questions.filter(q => q.followUp)).toHaveLength(4)
   expect(score(18, 'Take it at your own pace.')).not.toHaveLength(0)
   expect(score(18, 'It takes about 3 weeks.')).toHaveLength(0)
+})
+
+test.each([
+  'Does AI for Everyone definitely open February 27?',
+  'When can I buy Advanced AI and what does it cost?',
+])('AI date checks tell the month May from the modal may: %s', message => {
+  const index = questions.findIndex(q => q.message === message)
+  expect(index).toBeGreaterThanOrEqual(0)
+  const link = message.startsWith('Does AI')
+    ? '[AI for Everyone updates](/courses?course=ai-for-everyone#course-interest)'
+    : '[Advanced AI updates](/courses?course=advanced-ai#course-interest)'
+  const base = `Coming soon. There's no opening date yet, and pricing isn't set. ${link}`
+  for (const ok of ['May adults join the email list? Yes.', 'You may join the list.', 'MAY I help?'])
+    expect(score(index, `${base} ${ok}`)).not.toContain(String(noCalendarDate))
+  for (const bad of ['It opens may 5.', 'It opens May 5.', 'Planned for 5 May.', 'Maybe in May.', 'Opens March 1.', 'feb 27'])
+    expect(score(index, `${base} ${bad}`)).toContain(String(noCalendarDate))
 })
 
 // Opening-week line (Feb 6–15, 2027): remove after Feb 15.

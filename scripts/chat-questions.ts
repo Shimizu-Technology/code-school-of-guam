@@ -5,8 +5,9 @@ import { markdownLinks } from '../lib/chat-links'
 const python = /Python/i
 const comingSoon = /coming soon/i
 const noDate = /\b(?:no|without|hasn.t|haven.t|not|isn.t|don.t|yet)\b.*?\bdate\b|\bdate\b.*?\b(?:yet|unannounced|unknown|not|isn.t|hasn.t|unset|unconfirmed)\b/i
-// Case-sensitive so the modal "may" passes; a capitalized "May I/we/you…" passes too.
-const noCalendarDate = /^(?![\s\S]*\b(?:J[Aa][Nn](?:uary)?|F[Ee][Bb](?:ruary)?|M[Aa][Rr](?:ch)?|A[Pp][Rr](?:il)?|May(?!\s+(?:I|we|you|they|be|not|also|want|need|have|help)\b)|MAY|J[Uu][Nn]e?|J[Uu][Ll]y?|A[Uu][Gg](?:ust)?|S[Ee][Pp](?:t(?:ember)?)?|O[Cc][Tt](?:ober)?|N[Oo][Vv](?:ember)?|D[Ee][Cc](?:ember)?|20\d\d|\d{1,2}[/-]\d{1,2})\b)/
+// "May" counts as a month only next to a day number or after a date word, so the modal "may" passes.
+const mayDate = String.raw`may(?=\s+\d)|(?<=\d(?:st|nd|rd|th)?\s+(?:of\s+)?)may|(?<=\b(?:in|by|until|before|after|early|late|mid|through|from|of|this|next|opens?|opening)\s+)may(?!\s+(?:i|we|you|they|adults|teens|learners|parents|be|not|also|join|sign|want|need|have|help|apply|still)\b)`
+export const noCalendarDate = new RegExp(String.raw`^(?![\s\S]*\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|${mayDate}|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|20\d\d|\d{1,2}[/-]\d{1,2})\b)`, 'i')
 const everyoneList = /\]\((?:https:\/\/codeschoolofguam\.com)?\/courses\?course=ai-for-everyone#course-interest\)/
 const advancedList = /\]\((?:https:\/\/codeschoolofguam\.com)?\/courses\?course=advanced-ai#course-interest\)/
 const parent = /parent|guardian/i
