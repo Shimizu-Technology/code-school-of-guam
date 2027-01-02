@@ -43,7 +43,7 @@ export function ChatButton() {
       button.toggleAttribute("data-compact", compact);
       const anchor = dock.getBoundingClientRect();
       const { width, height } = button.getBoundingClientRect();
-      let bottom = anchor.bottom;
+      let bottom = anchor.top;
       const gap = 8;
       const obstacles = Array.from(root?.querySelectorAll(controls) ?? [])
         // Closed details can report layout boxes for their clipped descendants.
@@ -56,9 +56,9 @@ export function ChatButton() {
       }
       // Don't chase controls up the page during scrolling. Let the visitor
       // use the control, then return the launcher to its corner.
-      const fits = bottom >= height + gap && (!compact || bottom === anchor.bottom || restoreFocus.current || button === document.activeElement);
+      const fits = bottom >= height + gap && (!compact || bottom === anchor.top || restoreFocus.current || button === document.activeElement);
       button.toggleAttribute("data-visible", fits);
-      button.style.bottom = (anchor.bottom - bottom) + "px";
+      button.style.transform = `translateY(${bottom - anchor.top}px)`;
       if (fits && restoreFocus.current) {
         restoreFocus.current = false;
         button.focus({ preventScroll: true });
@@ -69,6 +69,7 @@ export function ChatButton() {
     const resize = new ResizeObserver(place);
     resize.observe(document.body);
     resize.observe(button);
+    resize.observe(dock);
     window.addEventListener("scroll", place, { passive: true, capture: true });
     window.addEventListener("resize", place);
     viewport?.addEventListener("resize", place);

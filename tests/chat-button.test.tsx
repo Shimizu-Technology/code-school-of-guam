@@ -41,7 +41,7 @@ test('lift above a control on arrival, then yield while scrolling or typing', ()
   const form = document.querySelector('form')!
   form.getBoundingClientRect = () => new DOMRect(20, 750, 340, 400)
   fireEvent.resize(window)
-  expect(launcher.style.bottom).toBe('86px')
+  expect(launcher.style.transform).toBe('translateY(-86px)')
   vi.stubGlobal('scrollY', 900)
   fireEvent.scroll(window)
   expect(launcher.hasAttribute('data-visible')).toBe(false)

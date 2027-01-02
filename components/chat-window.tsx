@@ -152,7 +152,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
         isExpanded
           ? "sm:left-auto sm:h-[600px] sm:w-[600px]"
           : "sm:left-auto sm:h-[500px] sm:w-[400px]"
-      } sm:max-h-[calc(100dvh-6rem)]`}
+      }`}
     >
       {/* Header */}
       <div className="csg-chat-header flex shrink-0 items-center justify-between bg-ruby-600 py-1.5 pl-4 pr-1.5 text-white">

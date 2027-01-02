@@ -45,7 +45,7 @@ for (const path of paths) {
 
       const stats = await button.evaluate(launcher => {
         launcher.blur()
-        const all = Array.from(document.querySelectorAll('#root :is(form[name],a[href],button,label,input,select,textarea,summary,[role=button],[contenteditable=true],video[controls],iframe,[tabindex]:not([tabindex="-1"]))'))
+        const all = Array.from(document.querySelectorAll('body > [data-netlify-deploy-id], #root :is(form[name],a[href],button,label,input,select,textarea,summary,[role=button],[contenteditable=true],video[controls],iframe,[tabindex]:not([tabindex="-1"]))'))
           .filter(el => el.matches('summary') || !el.closest('details:not([open])'))
         const stops = new Set([0, document.documentElement.scrollHeight])
         for (const el of all) {
