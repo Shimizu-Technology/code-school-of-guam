@@ -5,7 +5,7 @@ import { courseAnswers } from '@/data/faq'
 import { prompt } from '@/lib/chat-prompt'
 import { NextRequest } from 'next/server'
 import { POST } from '@/app/api/chat/route'
-import { COURSE_LAUNCH } from '@/lib/course-launch'
+import { COURSE_LAUNCH, PYTHON_OPENING_WEEK } from '@/lib/course-launch'
 import { chatLinks, restoreChatTags } from '@/lib/chat-links'
 import { readReply } from '@/lib/chat-stream'
 import { assistantModel } from '@/lib/chat-models'
@@ -107,9 +107,14 @@ test('the comparison includes all conversations and catches missing facts', () =
   expect(score(18, 'It takes about 3 weeks.')).toHaveLength(0)
 })
 
+// Opening-week line (Feb 6–15, 2027): remove after Feb 15.
+test('the chat prompt includes the opening-week guidance for parents signing up a teen', () => {
+  expect(prompt).toContain(PYTHON_OPENING_WEEK)
+})
+
 // Review and rerun the visitor questions before accepting a new facts/prompt version.
-test('reviewed chat prompt v4 matches the current site facts', () => {
-  expect(createHash('sha256').update(prompt).digest('hex')).toBe('775b81547b82c93ce34f4039d9a6e88c9d25ab3c7a79b114aacccfa4418df43b')
+test('reviewed chat prompt v5 matches the current site facts', () => {
+  expect(createHash('sha256').update(prompt).digest('hex')).toBe('403f69e90c06754795a513fc41b2e5db6d3f9c8e3bcdb1e1c8937336b8cb8d73')
 })
 
 test.each([70, 71])('keeps a whole fenced example after %i words, including punctuation in comments', async count => {

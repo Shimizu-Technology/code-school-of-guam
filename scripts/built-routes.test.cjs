@@ -14,6 +14,8 @@ const EXPECTED_ADVANCED_AI_REQUIREMENTS =
   "An Apple Silicon Mac (M1 or newer, macOS 14 or later), or a Windows laptop with at least 8 GB of memory that passes our 2-minute LM Studio check. Intel Macs, tablets and Chromebooks can't do this course. 16 GB of memory is recommended. You'll also need a free personal Google account (not a work account) and a free ChatGPT or Claude account."
 
 const PYTHON_AGE = 'Python Fundamentals is for anyone 13 or older. When enrollment opens, a parent or guardian must handle enrollment and payment for learners under 18.'
+// Opening-week line (Feb 6–15, 2027): remove after Feb 15.
+const PYTHON_OPENING_WEEK = 'Signing up a learner aged 13–17? A parent or guardian enrolls them with us directly. During opening week, Feb 6–15, this may take a few days.'
 const PREOPEN_STATUS = 'Sign-ups open Saturday, February 6. Get an email when they do.'
 const launch = ts.transpileModule(fs.readFileSync('lib/course-launch.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } })
 const config = {}
@@ -256,6 +258,7 @@ test('Python and the FAQ explain who can enroll and who signs up and pays', () =
     const summary = Array.from(doc.querySelectorAll('main summary')).find((item) => item.textContent === question)
     const answer = summary?.closest('details').querySelector('p')?.textContent ?? ''
     assert.ok(answer.includes(AGE_ON_SITE), route)
+    assert.ok(answer.includes(PYTHON_OPENING_WEEK), route)
     if (!checkout) assert.ok(answer.includes('join the interest list with their own email address'), route)
     if (route === '/faq') assert.ok(answer.startsWith(PYTHON_STATUS), route)
   }
@@ -444,6 +447,10 @@ test('the /courses page puts the three courses first, each with its date, price 
   assert.doesNotMatch(cta.className + ' ' + cta.parentElement.className, /(^|\s)hidden(\s|$)/)
   assert.ok(doc.getElementById('course-interest').textContent.includes(PYTHON_ENROLLMENT))
   const intro = doc.getElementById('course-interest')
+  assert.ok(intro.textContent.includes(PYTHON_OPENING_WEEK))
+  // Opening-week line (Feb 6–15, 2027): remove after Feb 15.
+  const compareHead = doc.querySelector('.i-compare').previousElementSibling
+  assert.equal(compareHead.textContent.includes(PYTHON_OPENING_WEEK), Boolean(checkout), 'open sign-up links in the comparison need the opening-week line above them')
   assert.ok(intro.textContent.includes('Joining the list doesn’t hold a seat.'))
   assert.equal(intro.querySelector('.d-btn')?.getAttribute('href') ?? null, checkout)
   const helper = doc.querySelector('fieldset legend + p#signup-age')
@@ -605,6 +612,7 @@ test('Home’s course tiles lead with the name, and identify Python before its s
   assert.equal(tiles.length, 3)
   const text = section.textContent
   assert.ok(text.includes(PYTHON_ENROLLMENT))
+  assert.ok(text.includes(PYTHON_OPENING_WEEK))
   assert.ok(text.indexOf(PYTHON_ENROLLMENT) < text.indexOf(tiles[0].textContent))
   for (const tile of tiles) {
     const parts = [...tile.querySelectorAll('h3, .c-when, .c-in, .c-look')].map((el) => el.classList[0] ?? el.localName)
@@ -623,7 +631,10 @@ test('Python puts its status, price and signup button between the headline and t
   assert.equal(price.textContent, '$229 one time · One written review of the finished project')
   assert.equal(button.textContent, PYTHON_LABEL)
   assert.equal(button.getAttribute('href'), PYTHON_HREF)
-  const order = [hero.querySelector('h1'), status, price, button, hero.querySelector('form.t-report')]
+  const note = hero.querySelector('.i-enroll + p')
+  assert.equal(note.textContent, PYTHON_OPENING_WEEK)
+  assert.ok(doc.querySelector('#interest p').textContent.includes(PYTHON_OPENING_WEEK))
+  const order = [hero.querySelector('h1'), status, price, button, note, hero.querySelector('form.t-report')]
   for (const [i, node] of order.entries()) {
     if (i) assert.ok(order[i - 1].compareDocumentPosition(node) & node.DOCUMENT_POSITION_FOLLOWING)
   }
