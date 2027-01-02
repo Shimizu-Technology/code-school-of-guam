@@ -524,7 +524,6 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
         <div className="d-first">
           <div className="d-lead">
             {children}
-            <p>Python and AI courses made on Guam.</p>
           </div>
           <form className="d-lesson" data-ph-mask="" ref={form} onFocus={comeBack} onSubmit={(e) => { e.preventDefault(); press() }}>
             <div className="d-prog" role="group" aria-label="A Python program, four lines" data-busy={line ? "" : undefined}>

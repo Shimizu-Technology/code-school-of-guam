@@ -56,4 +56,5 @@ export function Join({ hour, title, children, href = COURSE_INTEREST_HREF, label
   )
 }
 /** General interest list reminder. */
-export const LIST_NOTE = "Enrollment isn’t open yet. Join the list and we’ll email you dates and enrollment updates. It doesn’t hold a seat."
+export const LIST_NOTE = "Join the list and we’ll email you dates and enrollment updates. It doesn’t hold a seat."
+export const AI_LIST_NOTE = `Enrollment isn’t open yet. ${LIST_NOTE}`

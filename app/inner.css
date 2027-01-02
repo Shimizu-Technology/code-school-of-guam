@@ -109,7 +109,7 @@ main p a ~ a:is([href^="tel:"], [href^="mailto:"]) { padding-block: 2px 21px; }
 
 /* forms sit on their own sheet */
 .i-form { display: grid; gap: 28px; }
-.i-form p + p { margin-top: 12px; }
+.i-form p + p, .i-form .d-btn, .i-form .d-btn + p { margin-top: 12px; }
 .i-card { min-width: 0; margin-inline: calc(var(--pad) * -1 + 8px); padding: 24px 16px 20px; border-radius: 14px; background: #fffdf8; }
 
 /* Python: change a number, run it, read what it prints */
@@ -150,6 +150,10 @@ main p a ~ a:is([href^="tel:"], [href^="mailto:"]) { padding-block: 2px 21px; }
 .t-printed .t-say { margin-top: 8px; min-height: 3em; }
 .t-printed .d-link { margin-top: 6px; }
 .i-py .i-stars i { opacity: .4; }
+.i-enroll { margin-top: 14px; }
+.i-py .i-signup { color: var(--text); font-size: 18px; }
+.i-py .i-offer { color: var(--lit); font-weight: 500; }
+.i-py .i-try { margin-top: 32px; max-width: 40em; }
 
 /* AI for Everyone: the notice, and an AI's version with one line wrong */
 .t-notice { margin-top: 22px; display: grid; gap: 22px; }
@@ -369,7 +373,12 @@ html:has(.i-sheet[open]) { overflow: hidden; }
   .t-report .t-rest { display: block; }
   .t-report .t-more { display: none; }
   .t-report .t-paper { --big: min(9vw, 118px); font-size: 22px; line-height: 36px; }
-  .i-py .i-lead { max-width: 820px; }
+  .i-py { padding-top: 40px; }
+  .i-py .i-lead { max-width: 840px; }
+  .i-enroll { display: flex; align-items: center; gap: 36px; margin-top: 20px; }
+  .i-py .i-signup { font-size: 20px; }
+  .i-enroll .d-btn { margin-top: 0; }
+  .i-py .i-try, .i-py .t-report { margin-top: 24px; }
 
   .t-notice { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; margin-top: 44px; }
   .t-from blockquote { font-size: 23px; line-height: 35px; margin-top: 12px; }

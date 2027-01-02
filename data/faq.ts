@@ -1,5 +1,5 @@
 import { BOOTCAMP_TUITION, COURSE_YEAR } from "@/lib/facts"
-import { PYTHON_STATUS, PYTHON_UPDATES_HREF, PYTHON_UPDATES_LABEL } from "@/lib/python-offer"
+import { PYTHON_SIGNUP } from "@/lib/course-launch"
 
 export interface FaqLink {
   label: string
@@ -20,7 +20,9 @@ export interface FaqGroup {
   items: FaqItem[]
 }
 
-const PYTHON_AGE_REQUIREMENT = "Python Fundamentals is for anyone 13 or older. When enrollment opens, a parent or guardian must handle enrollment and payment for learners under 18. For updates, ask them to join the interest list with their own email address."
+const PYTHON_AGE_REQUIREMENT = PYTHON_SIGNUP.open
+  ? "Python Fundamentals is for anyone 13 or older. A parent or guardian must handle enrollment and payment for learners under 18."
+  : "Python Fundamentals is for anyone 13 or older. When enrollment opens, a parent or guardian must handle enrollment and payment for learners under 18. For updates, ask them to join the interest list with their own email address."
 
 /** Answers that belong to a course. They are on the course pages (fromFaq), not on /faq. */
 export const courseAnswers: FaqItem[] = [
@@ -54,8 +56,10 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         question: "Can I enroll in Python Fundamentals now?",
-        answer: `${PYTHON_STATUS} You can start at your own pace after it opens. ${PYTHON_AGE_REQUIREMENT} ${PYTHON_UPDATES_LABEL} by email.`,
-        links: [{ label: PYTHON_UPDATES_LABEL, href: PYTHON_UPDATES_HREF }],
+        answer: PYTHON_SIGNUP.open
+          ? `${PYTHON_SIGNUP.status} ${PYTHON_AGE_REQUIREMENT} ${PYTHON_SIGNUP.label}.`
+          : `${PYTHON_SIGNUP.status} You can start at your own pace after it opens. ${PYTHON_AGE_REQUIREMENT} ${PYTHON_SIGNUP.label} by email.`,
+        links: [{ label: PYTHON_SIGNUP.label, href: PYTHON_SIGNUP.href }],
       },
       {
         question: "Do you offer workshops for schools or companies?",

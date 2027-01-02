@@ -35,6 +35,8 @@ export default function HomePage() {
         <script dangerouslySetInnerHTML={{ __html: MOVED }} />
         <Lesson day={skyIsOpeningNight ? `${pythonOpens.month} ${pythonOpens.day}, ${pythonOpens.year}` : null}>
           <h1>Where Guam learns to&nbsp;code.</h1>
+          <p>Python and AI courses made on Guam.</p>
+          <Link className="d-btn" href="/courses">See courses</Link>
         </Lesson>
 
         <section className="d-day" id="teaching">
@@ -61,7 +63,7 @@ export default function HomePage() {
                 <p>This short version adds up three costs and says what’s left of $120. Go over, and it says by how much.</p>
               </div>
               <p className="d-links">
-                <Link href={python.interestHref} className="d-btn">{python.updateLabel}</Link>
+                <Link href={python.signup.href} className="d-btn">{python.signup.label}</Link>
                 <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" className="d-link">Open it in Hafa Code</a>
               </p>
               <details className="d-code-box">

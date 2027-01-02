@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { courseAnswers, faqGroups } from '../data/faq'
-import { COURSE_LAUNCH } from '../lib/course-launch'
+import { COURSE_LAUNCH, pythonSignup } from '../lib/course-launch'
 import { ADVANCED_COMPUTER, ADVANCED_NEEDS } from '../lib/facts'
 
 test('the short computer line says the same computers as the full Advanced AI requirement', () => {
@@ -27,4 +27,22 @@ test('/faq stays short, and never repeats what a course page answers', () => {
   for (const { answer } of questions) expect(answer).not.toContain(COURSE_LAUNCH['advanced-ai'].requirements)
   expect(questions.find(({ question }) => question === 'What did the March 2026 bootcamp cost?')!.answer).toMatch(/^\$7,500\./)
   expect(questions.some(({ answer }) => answer.includes('missed live sessions'))).toBe(true)
+})
+
+test('Python offers email updates until a checkout URL is supplied', () => {
+  expect(pythonSignup(null)).toEqual({
+    open: false,
+    status: 'Sign-ups open Saturday, February 6. Get an email when they do.',
+    enrollment: 'Python Fundamentals sign-ups open Saturday, February 6. Get an email when they do.',
+    label: 'Get Python updates',
+    href: '/courses?course=python#course-interest',
+  })
+  const checkout = 'https://checkout.example.invalid/python'
+  expect(pythonSignup(checkout)).toEqual({
+    open: true,
+    status: 'Sign-ups are open. Start at your own pace.',
+    enrollment: 'Python Fundamentals sign-ups are open. Start at your own pace.',
+    label: 'Sign up for Python',
+    href: checkout,
+  })
 })

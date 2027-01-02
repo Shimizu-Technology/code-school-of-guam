@@ -75,7 +75,7 @@ const MODE_CONFIG: Record<
 
 /** What to do about a field that was left out, said right under it. */
 const FILL_IN: Record<string, string> = {
-  audience_role: "Choose who you’re looking for.",
+  audience_role: "Choose who this is for.",
   name: "Enter your name.",
   email: "Enter an email address, like name@example.com.",
   update_consent: "Tick this box so we can email you.",
@@ -329,7 +329,7 @@ export function UnifiedInquiryForm({
 
             <fieldset aria-describedby="signup-age">
               <legend className="text-base font-medium text-slate-900">
-                Who are you looking for? <span className="text-ruby-700">*</span>
+                Who is this for? <span className="text-ruby-700">*</span>
               </legend>
               <p id="signup-age" className="mt-2 text-sm leading-5 text-slate-600">
                 If you&apos;re under 18, a parent or guardian must join the interest list for you using their own email address. Python Fundamentals is for anyone 13 or older.

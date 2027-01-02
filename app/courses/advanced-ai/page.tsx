@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { QuotesTry } from "@/components/courses/quotes-try"
 import { fromFaq } from "@/components/site/faq-answer"
-import { Facts, Join, LIST_NOTE, openingFact, Questions } from "@/components/site/parts"
+import { Facts, Join, AI_LIST_NOTE, openingFact, Questions } from "@/components/site/parts"
 import { courseDescription } from "@/lib/course-launch"
 import { ADVANCED_CHECK, ADVANCED_NEEDS, advanced as course, advancedOpens, HOW_IT_RUNS } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
@@ -89,7 +89,7 @@ export default function AdvancedAiPage() {
         </div>
       </section>
 
-      <Join hour={19} title="Get a note when Advanced AI opens" href={course.interestHref} label={course.updateLabel}>{LIST_NOTE}</Join>
+      <Join hour={19} title="Get a note when Advanced AI opens" href={course.interestHref} label={course.updateLabel}>{AI_LIST_NOTE}</Join>
     </div>
   )
 }

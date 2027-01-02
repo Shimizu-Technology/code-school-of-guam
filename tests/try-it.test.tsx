@@ -263,7 +263,7 @@ test('Home gives Python a firm date and keeps both AI dates planned', () => {
     const { month, day } = parseOpening(course)
     const card = screen.getByRole('heading', { name: course.title }).closest('article')!
     const price = 'price' in course ? course.price : 'Price coming'
-    expect(card.querySelector('.c-when')!.textContent).toBe(`${key === 'python' ? 'Opens' : 'Planned for'} ${month.slice(0, 3)} ${day}\u00a0· ${price}`)
+    expect(card.querySelector('.c-when')!.textContent).toBe(`${key === 'python' ? (COURSE_LAUNCH.python.signup.open ? 'Opened' : 'Opens') : 'Planned for'} ${month.slice(0, 3)} ${day}\u00a0· ${price}`)
     expect(Array.from(card.querySelectorAll('a')).at(-1)!.getAttribute('href')).toBe(course.href)
   }
   expect(screen.getByRole('link', { name: 'Check yours' }).getAttribute('href')).toBe('/courses/advanced-ai#labs')
