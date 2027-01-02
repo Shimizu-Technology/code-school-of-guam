@@ -83,6 +83,10 @@ test('answers wrap long words, scroll code and tables, and only link to approved
 
   const links = Array.from(log.querySelectorAll('a'))
   expect(links.map((link) => link.getAttribute('href'))).toEqual(['/courses/python-fundamentals', 'tel:+16714830219'])
+  expect(links[0].target).toBe('_blank')
+  expect(links[1].hasAttribute('target')).toBe(false)
+  expect(links[1].hasAttribute('rel')).toBe(false)
+  for (const label of ['You', 'Assistant']) expect(within(log).getByRole('img', { name: label })).toBeTruthy()
   for (const link of links) {
     expect(link.className).toContain('break-words')
     expect(link.className).not.toContain('break-all')
@@ -95,6 +99,7 @@ test('chat controls are touch sized and the message field does not trigger iOS f
   render(<ChatWindow onClose={vi.fn()} />)
   const input = screen.getByRole('textbox', { name: 'Message the Code School assistant' })
   expect(input.className).toContain('text-base')
+  for (const button of screen.getAllByRole('button')) expect(button.getAttribute('type')).toBe('button')
   expect(input.className).not.toMatch(/\btext-sm\b/)
   for (const name of ['Close chat', 'Expand chat', 'Send message']) {
     const control = screen.getByRole('button', { name })
@@ -128,4 +133,13 @@ test('sends, times out and retries without AbortSignal.any, cancelling silently 
   await act(async () => { unmount() })
   expect(fetchMock.mock.calls[2][1].signal!.aborted).toBe(true)
   expect(vi.getTimerCount()).toBe(0)
+})
+
+test('the signup link supplies its own label', async () => {
+  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
+  vi.stubGlobal('fetch', vi.fn(async () => reply('Get Python updates here: [Get Python updates](/courses?course=python#course-interest)')))
+  render(<ChatWindow onClose={vi.fn()} />)
+  fireEvent.click(screen.getByText('Can my teen join?'))
+  const link = await within(screen.getByRole('log')).findByRole('link')
+  expect(link.parentElement!.textContent).toBe('Get Python updates')
 })

@@ -21,3 +21,14 @@ export const chatLinks = {
 export function isChatLink(href: string | undefined) {
   return Object.values(chatLinks).some(([, url]) => href === url)
 }
+
+// Remove a repeated lead-in only when followed by the same approved link.
+// Preserve introductions on other topics and any text inside code examples.
+export function dedupeLinkLabels(markdown: string) {
+  if (!markdown.includes('](') || markdown.includes('```') || markdown.includes('~~~')) return markdown
+  for (const [label, href] of Object.values(chatLinks)) {
+    const link = `[${label}](${href})`
+    markdown = markdown.replaceAll(`${label} here: ${link}`, link).replaceAll(`${label}: ${link}`, link)
+  }
+  return markdown
+}

@@ -213,9 +213,13 @@ npm run chat:check -- run "$RESULTS" haiku "$KEY_FILE"
 npm run chat:check -- report "$RESULTS/<run>-haiku.jsonl"
 ```
 
-Use `all` for the three-way comparison, or a comma-separated selection. Each run uses
+Use `npm run chat:check -- spot "$RESULTS" haiku "$KEY_FILE"` for a separately authorized
+two-question check of the course chooser and signup link. It shares the $2 cap and ledger
+with the comparison, with a separate limit of two calls. Report those results separately.
+
+Use `all` for the three-way comparison, or a comma-separated selection. Each full run uses
 40 calls per model, at most two at a time, with no retries. Use the same results directory
-and one process throughout. The ledger caps a comparison at 200 calls and $2, including
+and one process throughout. The ledger caps the full comparisons at 200 calls and total spend at $2, including
 a $0.50 reserve for the legacy baseline and $0.005 per unreported call. The separate
 `scripts/chat-before.ts` captured that public baseline once. Do not replay it without separate approval.
 No model calls run in CI.

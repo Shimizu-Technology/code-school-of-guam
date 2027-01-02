@@ -7,7 +7,7 @@ import remarkGfm from "remark-gfm";
 
 import { PHONE, PHONE_HREF } from "@/lib/facts";
 import { readReply } from "@/lib/chat-stream";
-import { isChatLink } from "@/lib/chat-links";
+import { dedupeLinkLabels, isChatLink } from "@/lib/chat-links";
 
 const starters = ["Which course is right for me?", "Can my teen join?", "How long does Python take?", "What’s a for loop?"];
 
@@ -157,7 +157,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
       <div className="csg-chat-header flex shrink-0 items-center justify-between bg-ruby-600 py-1.5 pl-4 pr-1.5 text-white">
         <div className="flex items-center gap-2.5">
           <div className="hidden h-8 w-8 items-center justify-center rounded-full bg-white/20 min-[360px]:flex">
-            <Bot className="h-4 w-4" />
+            <Bot className="h-4 w-4" aria-hidden="true" />
           </div>
           <h3 id="csg-chat-title" className="text-sm font-semibold leading-tight">CSG Assistant</h3>
         </div>
@@ -166,6 +166,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
             <Phone className="h-4 w-4" aria-hidden="true" /> Call Leon
           </a>
           <button
+            type="button"
             onClick={() => setIsExpanded(!isExpanded)}
             className="csg-press hidden h-11 w-11 items-center justify-center rounded-full hover:bg-ruby-700 active:bg-ruby-800 sm:flex"
             aria-label={isExpanded ? "Shrink chat" : "Expand chat"}
@@ -177,6 +178,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
             )}
           </button>
           <button
+            type="button"
             onClick={onClose}
             className="csg-press flex h-11 w-11 items-center justify-center rounded-full hover:bg-ruby-700 active:bg-ruby-800"
             aria-label="Close chat"
@@ -192,7 +194,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
             <p className="mb-4 text-base font-semibold">What would you like to know?</p>
             <div className="grid gap-2">
               {starters.map(question => (
-                <button key={question} onClick={() => sendMessage(question)} className="min-h-11 rounded-xl border border-[#d9d0bd] bg-[#f8f4eb] px-3 py-2 text-left text-sm font-medium hover:border-ruby-600 hover:text-ruby-700">
+                <button type="button" key={question} onClick={() => sendMessage(question)} className="min-h-11 rounded-xl border border-[#d9d0bd] bg-[#f8f4eb] px-3 py-2 text-left text-sm font-medium hover:border-ruby-600 hover:text-ruby-700">
                   {question}
                 </button>
               ))}
@@ -202,17 +204,17 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
         {turns.map((turn, index) => (
           <div key={index} className="space-y-3 text-sm leading-relaxed [overflow-wrap:anywhere] last:min-h-full">
             <div className="flex flex-row-reverse gap-2">
-              <User className="mt-2 h-5 w-5 shrink-0" aria-label="You" />
+              <User className="mt-2 h-5 w-5 shrink-0" role="img" aria-label="You" />
               <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-md bg-[#0a1020] px-3.5 py-2.5 text-white">{turn.question}</p>
             </div>
             <div ref={index === turns.length - 1 ? answerRef : null} className="flex items-start gap-2">
-              <Bot className="mt-2 h-5 w-5 shrink-0 text-ruby-600" aria-label="Assistant" />
+              <Bot className="mt-2 h-5 w-5 shrink-0 text-ruby-600" role="img" aria-label="Assistant" />
               <div className="min-w-0 [overflow-wrap:anywhere] rounded-2xl rounded-tl-md border border-[#e6dfcf] bg-[#f8f4eb] px-3.5 py-2.5">
                 {turn.error ? (
                   <div role="alert">
                     <p>{turn.error}</p>
                     <div className="flex flex-wrap gap-x-3 font-semibold text-ruby-700">
-                      {index === turns.length - 1 && <button onClick={() => sendMessage(turn.question, true)} className="min-h-11 underline">Try again</button>}
+                      {index === turns.length - 1 && <button type="button" onClick={() => sendMessage(turn.question, true)} className="min-h-11 underline">Try again</button>}
                       <a href={PHONE_HREF} className="flex min-h-11 items-center underline">Call Leon</a>
                     </div>
                   </div>
@@ -228,8 +230,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
                         a: ({ href, children }) => !href ? children : (
                           <a
                             href={href}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            {...(href.startsWith("tel:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                             className="text-ruby-600 underline underline-offset-2 hover:text-ruby-700 break-words"
                           >
                             {children}
@@ -283,7 +284,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
                         ),
                       }}
                     >
-                      {turn.answer}
+                      {dedupeLinkLabels(turn.answer)}
                     </ReactMarkdown>
                   </div>
                 )}
@@ -306,9 +307,10 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
             aria-label="Message the Code School assistant"
             maxLength={2000}
             autoComplete="off"
-            className="min-w-0 flex-1 rounded-xl border border-[#8c8570] bg-[#fffdf8] px-3.5 py-2 text-base placeholder:text-[#6b675d] focus:border-ruby-500 focus:outline-none focus:ring-1 focus:ring-ruby-500 disabled:bg-[#f1ebdd] disabled:cursor-not-allowed"
+            className="min-w-0 flex-1 rounded-xl border border-[#8c8570] bg-[#fffdf8] px-3.5 py-2 text-base placeholder:text-[#6b675d] focus:border-ruby-500 focus:outline-none focus:ring-1 focus:ring-ruby-500"
           />
           <button
+            type="button"
             onClick={() => sendMessage(input)}
             disabled={!input.trim() || isLoading}
             className="csg-press flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ruby-600 text-white hover:bg-ruby-700 active:bg-ruby-800 disabled:bg-[#b9b4a4] disabled:cursor-not-allowed"

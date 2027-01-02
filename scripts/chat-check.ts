@@ -6,7 +6,7 @@ import { models } from '../lib/chat-models'
 import { prompt } from '../lib/chat-prompt'
 import { openChat, type ChatMessage } from '../lib/openrouter'
 import { median, medianFirstMs } from './chat-metrics'
-import { copyIssues, questions, score } from './chat-questions'
+import { checks, copyIssues, questions, score } from './chat-questions'
 
 type Candidate = keyof typeof models
 type Row = {
@@ -23,7 +23,7 @@ function report(path: string) {
   let passed = 0
   let copyFailures = 0
   for (const { index, message, answer, status } of data) {
-    if (message !== questions[index].message) throw Error('Question mismatch')
+    if (message !== checks[index].message) throw Error('Question mismatch')
     const misses = score(index, answer)
     if (copyIssues(answer).length) copyFailures++
     if (status === 200 && answer && !misses.length) passed++
@@ -34,7 +34,7 @@ function report(path: string) {
   const cost = reported.reduce((sum, c) => sum + c, 0)
   const times = data.map(row => row.ms)
   console.log(path, {
-    passed, copyFailures, attempts: data.length, medianMs: median(times), slowestMs: Math.max(...times),
+    passed, copyFailures, attempts: data.length, medianMs: median(times), slowestMs: times.length ? Math.max(...times) : null,
     medianFirstMs: medianFirstMs(data),
     billedTurns: reported.length, cost: reported.length ? cost : null,
     per1000: reported.length ? 1000 * cost / reported.length : null,
@@ -47,7 +47,7 @@ function getKey(path?: string) {
   return keyLine?.split('=').slice(1).join('=').trim().replace(/^["']|["']$/g, '')
 }
 
-async function price(name: Candidate) {
+async function price(name: Candidate, turns: number) {
   const { id, host } = models[name]
   const response = await fetch(`https://openrouter.ai/api/v1/models/${id}/endpoints`)
   const endpoints = (await response.json()).data.endpoints
@@ -55,7 +55,7 @@ async function price(name: Candidate) {
   const input = Number(pricing?.prompt), output = Number(pricing?.completion)
   if (!(input > 0 && input <= 0.0000002 && output > 0 && output <= 0.000001)) throw Error('Review pricing first')
   console.log(id, host, 'USD/M tokens', input * 1e6, output * 1e6,
-    'estimated USD for 40 turns at 2200 in / 180 out', 40 * (2200 * input + 180 * output))
+    `estimated USD for ${turns} turns at 3000 in / 180 out`, turns * (3000 * input + 180 * output))
 }
 
 async function main() {
@@ -63,20 +63,24 @@ async function main() {
   if (command === 'report') return report(directory)
   const names = (selection === 'all' ? Object.keys(models) : selection.split(',')) as Candidate[]
   if (new Set(names).size !== names.length || !names.every(name => Object.hasOwn(models, name)) || questions.length !== 40) throw Error('Select all, haiku, luna or flash')
-  for (const name of names) await price(name)
+  const spot = command === 'spot'
+  if (spot && names.length !== 1) throw Error('Choose one model for the spot check')
+  const indices = spot ? [questions.length, 2] : [...questions.keys()]
+  for (const name of names) await price(name, indices.length)
   if (command === 'estimate') return
-  if (command !== 'run' || !directory) throw Error('Use report, estimate or run')
+  if ((!spot && command !== 'run') || !directory) throw Error('Use report, estimate, spot or run')
   const key = getKey(keyPath)
   if (!key) throw Error('Missing key')
   mkdirSync(directory, { recursive: true, mode: 0o700 })
   const ledger = join(directory, 'spend.jsonl')
-  const entries = existsSync(ledger) ? readFileSync(ledger, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : []
-  let calls = entries.filter(e => e.call).length
+  const entries = existsSync(ledger) ? readFileSync(ledger, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line)) : []
+  let calls = entries.filter(e => e.call && Boolean(e.spot) === spot).length
+  const callLimit = spot ? 2 : 200
   // Reserve $0.50 for the legacy public baseline (no billing data). Debit
   // $0.005 before every call, refund only after OpenRouter reports usage.
   let spent = 0.50 + entries.reduce((sum, entry) => sum + entry.debit, 0)
   function debit(amount: number, call: boolean) {
-    appendFileSync(ledger, JSON.stringify({ debit: amount, call }) + '\n', { mode: 0o600 })
+    appendFileSync(ledger, JSON.stringify({ debit: amount, call, spot }) + '\n', { mode: 0o600 })
     spent += amount
   }
   const stamp = Date.now()
@@ -84,9 +88,10 @@ async function main() {
     const output = join(directory, `${stamp}-${name}.jsonl`)
     writeFileSync(output, '', { flag: 'wx', mode: 0o600 })
     let history: ChatMessage[] = []
-    for (const [index, { message, followUp }] of questions.entries()) {
+    for (const index of indices) {
+      const { message, followUp } = checks[index]
       if (!followUp) history = []
-      if (calls >= 200 || spent + 0.005 > 2 || Buffer.byteLength(prompt + JSON.stringify(history) + message) > 14000) {
+      if (calls >= callLimit || spent + 0.005 > 2 || Buffer.byteLength(prompt + JSON.stringify(history) + message) > 14000) {
         throw Error('Budget or input limit')
       }
       calls++
@@ -108,7 +113,7 @@ async function main() {
       const cost = row.usage?.cost
       if (typeof cost === 'number' && cost >= 0) debit(cost - 0.005, false)
       console.log(name, index + 1, row.status, row.ms, cost ?? 'reserved')
-      if (row.status === 401 || row.status === 402 || row.status === 429 || (row.status !== 200 && !index)) break
+      if (row.status === 401 || row.status === 402 || row.status === 429 || (row.status !== 200 && index === indices[0])) break
     }
     report(output)
   }

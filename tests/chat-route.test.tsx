@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, expect, test, vi } from 'vitest'
 import { createHash } from 'node:crypto'
+import { courseAnswers } from '@/data/faq'
 import { prompt } from '@/lib/chat-prompt'
 import { NextRequest } from 'next/server'
 import { POST } from '@/app/api/chat/route'
@@ -14,9 +15,9 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-function ask(message = 'How long?', history: unknown = [], agent = 'test') {
+function ask(message = 'How long?', history: unknown = [], agent = 'test', accept = 'application/x-ndjson') {
   return POST(new NextRequest('https://example.test/api/chat', {
-    method: 'POST', headers: { accept: 'application/x-ndjson', 'user-agent': agent },
+    method: 'POST', headers: { accept, 'user-agent': agent },
     body: JSON.stringify({ message, history }),
   }))
 }
@@ -54,6 +55,7 @@ test('one restricted model call, reviewed facts and bounded, untrusted history',
     expect(facts).toContain(course.opening)
     if ('pace' in course) expect(facts).toContain(course.pace)
   }
+  for (const item of courseAnswers) expect(facts).toContain(`${item.question}\n${item.answer}`)
   expect(facts).toContain(COURSE_LAUNCH.python.requirements)
   expect(facts).not.toMatch(/@gmail|override/)
 })
@@ -98,8 +100,8 @@ test('the comparison includes all conversations and catches missing facts', () =
 })
 
 // Review and rerun the visitor questions before accepting a new facts/prompt version.
-test('reviewed chat prompt v1 matches the current site facts', () => {
-  expect(createHash('sha256').update(prompt).digest('hex')).toBe('3e7f794690bb963f8c0b671acb43e37211ed02eb58453607000692b4c323b990')
+test('reviewed chat prompt v2 matches the current site facts', () => {
+  expect(createHash('sha256').update(prompt).digest('hex')).toBe('e377ff7ac59ff34d4b45edde60f6e9c7c1fb668c2548b2047f0f5a85a4204c0b')
 })
 
 test.each([70, 71])('keeps a whole fenced example after %i words, including punctuation in comments', async count => {
@@ -161,4 +163,21 @@ test.each([
 ] as const)('requires complete numbers on question index %d', (index, wrong, right) => {
   expect(score(index, wrong)).not.toHaveLength(0)
   expect(score(index, right)).toHaveLength(0)
+})
+
+test('JSON clients receive the assembled response or a generic 502', async () => {
+  model(['Try ', '{{editor}}.'])
+  const response = await ask('Where?', [], 'json', 'application/json')
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({ success: true, response: 'Try [Hafa Code](https://code.shimizu-technology.com/).' })
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  model(['incomplete answer'], 'length')
+  const failure = await ask('Where?', [], 'json', 'application/json')
+  expect(failure.status).toBe(502)
+  expect(await failure.json()).toEqual({ error: 'Assistant unavailable' })
+})
+
+test('the course chooser can ask about goals without requesting an age', () => {
+  expect(score(40, 'What do you want to learn?')).toEqual([])
+  expect(score(40, 'How old are you, and what do you want to learn?')).not.toEqual([])
 })

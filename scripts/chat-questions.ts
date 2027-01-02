@@ -59,8 +59,14 @@ export const questions = [
   question("How do I unsubscribe from updates?", /unsubscribe/i, /link/i),
 ]
 
+// Keep the original 40 indices stable for offline comparisons.
+export const checks = [...questions, question('Which course is right for me?',
+  /Python|AI|learn|interest|goal|coding|teen/i,
+  /^(?![\s\S]*(?:how old|your age|exact age|date of birth|birth ?date)).+/i,
+)]
+
 export function score(index: number, answer: string) {
-  const missing = questions[index].expect.filter(pattern => !pattern.test(answer)).map(String)
+  const missing = checks[index].expect.filter(pattern => !pattern.test(answer)).map(String)
   if (/plan(?:ned)? (?:opening )?(?:for |to open )?(?:Saturday, )?February 6\b/i.test(answer)) missing.push("Python date described as planned")
   if (/works on phones|phone (?:can )?works? (?:there|for (?:watching|AI))/i.test(answer)) missing.push("unconfirmed phone support")
   return missing
