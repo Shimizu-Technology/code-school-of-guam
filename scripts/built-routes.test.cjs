@@ -507,7 +507,7 @@ test('every course page has something to try near the top and ends by offering t
       assert.equal(closing.querySelector('a').getAttribute('href'), checkout)
       continue
     }
-    assert.match(closing.textContent, /It doesn’t hold a seat\./, route)
+    assert.match(closing.textContent, /(It|Joining the list) doesn’t hold a seat\./, route)
     assert.ok(closing.querySelector('a[href^="/courses?course="]'), route)
   }
 })

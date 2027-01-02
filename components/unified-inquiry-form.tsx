@@ -75,7 +75,7 @@ const MODE_CONFIG: Record<
 
 /** What to do about a field that was left out, said right under it. */
 const FILL_IN: Record<string, string> = {
-  audience_role: "Choose who you’re looking for.",
+  audience_role: "Choose who this is for.",
   name: "Enter your name.",
   email: "Enter an email address, like name@example.com.",
   update_consent: "Tick this box so we can email you.",

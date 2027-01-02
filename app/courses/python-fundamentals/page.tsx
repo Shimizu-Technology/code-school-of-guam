@@ -86,7 +86,7 @@ export default function PythonFundamentalsPage() {
       </section>
 
       <Join hour={7} title={signup.open ? course.title : "Get a note when Python opens"} href={signup.href} label={signup.label}>
-        {signup.status}{!signup.open && " It doesn’t hold a seat."}
+        {signup.status}{!signup.open && " Joining the list doesn’t hold a seat."}
       </Join>
     </div>
   )

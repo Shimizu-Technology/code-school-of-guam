@@ -191,7 +191,7 @@ test('Join stays active, says what is missing under each field, and goes to the 
   expect(form.noValidate).toBe(true)
   fireEvent.click(join)
   expect([says('audience_role'), screen.getByRole('alert').textContent, says('email'), says('update_consent')]).toEqual([
-    'Choose who you’re looking for.', 'Please choose at least one course.', 'Enter an email address, like name@example.com.', 'Tick this box so we can email you.',
+    'Choose who this is for.', 'Please choose at least one course.', 'Enter an email address, like name@example.com.', 'Tick this box so we can email you.',
   ])
   expect(document.activeElement).toBe(screen.getByLabelText('Myself (18 or older)'))
   expect(email.getAttribute('aria-describedby')).toBe('email-missing')
