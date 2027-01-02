@@ -43,18 +43,24 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
   let fence = ''
   let example = ''
   let lastExample = ''
+  let closed = false
+  const shown = new Set<string>()
 
   // Prose streams word by word. A fenced example is a single unit, even if a
   // comment ends in punctuation or the opening fence spans several events.
   function consume(word: string) {
     if (invalid || !word.trim()) return ''
     if (limited) {
-      // Past the prose cutoff, keep only a valid action tag such as a
-      // trailing {{signup}}; drop everything else.
-      const tag = word.trim().match(/^\{\{([a-z]+)\}\}$/)?.[1]
-      if (fence || !tag || !Object.hasOwn(chatLinks, tag)) return ''
+      // Past the prose cutoff, keep one valid action tag on its own line, such
+      // as a trailing {{signup}}, unless it was already shown. Drop the rest,
+      // including anything after a fence opens.
+      const token = word.trimStart()
+      if (/^`{3,}|^~{3,}/.test(token)) closed = true
+      const tag = token.match(/^\{\{([a-z]+)\}\}$/)?.[1]
+      if (fence || closed || !word.includes('\n') || !tag || !Object.hasOwn(chatLinks, tag) || shown.has(tag)) return ''
+      closed = true
       const [label, href] = chatLinks[tag as keyof typeof chatLinks]
-      return word.replace(word.trim(), `[${label}](${href})`)
+      return word.slice(0, word.length - token.length) + `[${label}](${href})`
     }
     let rendered: string
     const token = word.trimStart()
@@ -85,6 +91,7 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
     } else {
       try {
         rendered = renderWord(word, lastExample)
+        for (const [, tag] of word.matchAll(/\{\{([a-z]+)\}\}/g)) shown.add(tag)
       } catch {
         invalid = true
         return ''

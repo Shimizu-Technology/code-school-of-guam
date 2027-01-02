@@ -287,6 +287,19 @@ test.each(['stop', 'length'])('keeps a trailing action tag after the prose cutof
   expect(await readReply(await ask(), vi.fn())).toBe(sentence + '\n' + signup)
 })
 
+test.each([
+  ['Done. You can use {{login}} or call {{contact}} for help.\n\n{{signup}}', '\n\n' + signup],
+  ['Done.\n```python\n# try {{editor}}\nprint(1)\n```\n{{signup}}', ''],
+  ['Done.\n{{signup}} {{signup}}\n{{signup}}\n{{courses}}', '\n' + signup],
+  ['{{signup}} Done.\n{{signup}}', ''],
+])('after the cutoff, keeps at most one new action tag on its own line: %s', async (tail, kept) => {
+  const start = 'word '.repeat(74)
+  model([start + tail])
+  const answer = await readReply(await ask(), vi.fn())
+  const head = tail.startsWith('{{signup}}') ? start + signup + ' Done.' : start + 'Done.'
+  expect(answer).toBe(head + kept)
+})
+
 test.each(['ana@example.com', '`ana@example.com`.', '"ana@example.com".'])(
   'keeps a printed address from the Python example as inline code: %s', async output => {
     const example = '```python\nemail = "ana@example.com"\nprint(email)\n```\nThis prints:'
