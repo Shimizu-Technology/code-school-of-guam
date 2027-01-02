@@ -6,7 +6,7 @@ import { Facts, Join, openingFact, priceFact, Questions, Stars } from "@/compone
 import { courseDescription } from "@/lib/course-launch"
 import { HOW_IT_RUNS, python as course, pythonOpens } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
-import { LESSON_FORMAT_SUMMARY, PYTHON_AI_VOICE_DISCLOSURE, PYTHON_STATUS } from "@/lib/python-offer"
+import { LESSON_FORMAT_SUMMARY, PYTHON_STATUS } from "@/lib/python-offer"
 import { STAGES } from "@/lib/python-stages"
 
 export const metadata: Metadata = {
@@ -67,26 +67,13 @@ export default function PythonFundamentalsPage() {
         </div>
       </section>
 
-      <section className="d-day d-sage i-band">
-        <div className="d-wrap i-two">
-          <div>
-            <h2>Then one of us reads your code</h2>
-            <p>Turn in your finished expense report in Hafa Class (formerly CSG Learn), where the lessons live. You get one written review from Leon and the CSG team.</p>
-          </div>
-          <div>
-            <h3>How this course is made</h3>
-            <p>{PYTHON_AI_VOICE_DISCLOSURE} The short course intro is in Leon’s real voice.</p>
-          </div>
-        </div>
-      </section>
-
       <section className="d-day i-band">
         <div className="d-wrap i-asks">
           <h2>Before you join</h2>
           <Questions items={[
             { q: "How long is each lesson?", a: <p>{LESSON_FORMAT_SUMMARY}</p> },
             { q: "Do I need a Mac, or a fast computer?", a: <p>You don’t need a Mac. You write and run Python in your browser, in <a href="https://code.shimizu-technology.com/" target="_blank" rel="noopener noreferrer">Hafa Code</a>. Setting up Python on your own computer and using GitHub are optional.</p> },
-            { q: "When do I turn in my project?", a: <p>Any time during your support window. We’ll share access, support and refund terms in writing before enrollment opens.</p> },
+            { q: "When do I turn in my project?", a: <p>Any time during your support window. You turn it in on Hafa Class (formerly CSG Learn), where the lessons live. We’ll share access, support and refund terms in writing before enrollment opens.</p> },
             fromFaq("Can I take a course from outside Guam?"),
             fromFaq("Is there an age requirement?"),
           ]} />

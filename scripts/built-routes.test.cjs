@@ -76,7 +76,6 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
     ['/courses/ai-for-everyone', 'ai-for-everyone', 'February 27, 2027', '$69'],
     ['/courses/advanced-ai', 'advanced-ai', 'April 10, 2027', 'Details coming'],
   ]
-  const aiDisclosure = 'Leon writes and checks every lesson. The lessons are narrated with an AI voice so he can make more of them and keep them current. Your questions and reviews always come from Leon and the CSG team.'
 
   for (const [route, html] of pages) {
     const doc = new JSDOM(html).window.document
@@ -186,13 +185,8 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
       assert.equal(doc.querySelector('main section a[href="/programs"]')?.closest('section') === doc.querySelector('main section'), false, route)
     }
 
-    // AI-voice disclosure appears ONLY on the Python Fundamentals course page.
-    if (route === '/courses/python-fundamentals') {
-      assert.ok(mainText.includes('How this course is made'), 'Python page missing "How this course is made" heading')
-      assert.ok(mainText.includes(aiDisclosure), 'Python page missing exact AI-voice disclosure')
-    } else {
-      assert.doesNotMatch(mainText, /narrated with an AI voice|AI narrator/i, `${route}: AI-voice copy must appear only on Python Fundamentals`)
-    }
+    // Leon removed the review and "How this course is made" sections from the Python page (Jan 2, 2027).
+    assert.doesNotMatch(mainText, /Then one of us reads your code|How this course is made|narrated with an AI voice|AI narrator/i, `${route}: removed Python page sections must stay out`)
   }
 
   const doc = new JSDOM(pages.get('/')).window.document

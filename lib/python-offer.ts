@@ -14,9 +14,6 @@ export const HAFA_CODE_URL = "https://code.shimizu-technology.com/"
 export const UOG_PROOF_SENTENCE =
   'In July 2025, Leon led two introductory AI workshops ("Intro to AI for Staff Productivity", July 9–10, 2025) for University of Guam staff.'
 
-export const PYTHON_AI_VOICE_DISCLOSURE =
-  "Leon writes and checks every lesson. The lessons are narrated with an AI voice so he can make more of them and keep them current. Your questions and reviews always come from Leon and the CSG team."
-
 export const LESSON_FORMAT_SUMMARY =
   "Recorded lessons come in 6–8 minute parts, 12 minutes at most, with word captions and adjustable playback speed."
 
