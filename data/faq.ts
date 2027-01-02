@@ -1,5 +1,5 @@
 import { BOOTCAMP_TUITION, COURSE_YEAR } from "@/lib/facts"
-import { PYTHON_SIGNUP } from "@/lib/course-launch"
+import { PYTHON_OPENING_WEEK, PYTHON_SIGNUP } from "@/lib/course-launch"
 
 export interface FaqLink {
   label: string
@@ -20,9 +20,11 @@ export interface FaqGroup {
   items: FaqItem[]
 }
 
-const PYTHON_AGE_REQUIREMENT = PYTHON_SIGNUP.open
+const pythonAge = PYTHON_SIGNUP.open
   ? "Python Fundamentals is for anyone 13 or older. A parent or guardian must handle enrollment and payment for learners under 18."
   : "Python Fundamentals is for anyone 13 or older. When enrollment opens, a parent or guardian must handle enrollment and payment for learners under 18. For updates, ask them to join the interest list with their own email address."
+
+const PYTHON_AGE_REQUIREMENT = `${pythonAge} ${PYTHON_OPENING_WEEK}`
 
 /** Answers that belong to a course. They are on the course pages (fromFaq), not on /faq. */
 export const courseAnswers: FaqItem[] = [

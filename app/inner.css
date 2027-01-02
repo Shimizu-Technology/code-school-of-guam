@@ -435,6 +435,12 @@ html:has(.i-sheet[open]) { overflow: hidden; }
   .i-lost ul { display: flex; gap: 28px; }
   .i-game > .d-wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
 }
+/* Opening-week line (Feb 6–15, 2027): remove after Feb 15. */
+@media (min-width: 1200px) {
+  .i-py .i-lead { max-width: none; display: grid; grid-template-columns: 840px 1fr; column-gap: 36px; }
+  .i-py .i-lead > * { grid-column: 1; }
+  .i-py .i-lead .i-guardian { grid-column: 2; grid-row: 3 / span 2; margin-top: 20px; }
+}
 @media (min-width: 64rem) {
   html { scroll-padding-top: 0; }
   .top { position: relative; }

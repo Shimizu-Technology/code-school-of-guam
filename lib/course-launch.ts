@@ -39,6 +39,9 @@ export function pythonSignup(checkoutUrl: typeof PYTHON_CHECKOUT_URL) {
 
 export const PYTHON_SIGNUP = pythonSignup(PYTHON_CHECKOUT_URL)
 
+// Opening-week line (Feb 6–15, 2027): remove after Feb 15.
+export const PYTHON_OPENING_WEEK = "Signing up a learner aged 13–17? A parent or guardian enrolls them with us directly. During opening week, Feb 6–15, this may take a few days."
+
 export const COURSE_LAUNCH = {
   python: {
     title: "Python Fundamentals",
