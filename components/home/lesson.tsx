@@ -570,7 +570,7 @@ export function Lesson({ children, day }: { children: React.ReactNode; day: stri
               ))}
             </div>
           </fieldset>
-          <p className="d-where">{day ? `This is Guam’s northern sky on the night of ${day}, the day we plan to open Python Fundamentals.` : "These are the real stars of Guam’s northern sky, turning around Polaris."}</p>
+          <p className="d-where">{day ? `This is Guam’s northern sky on the night of ${day}, the day Python Fundamentals opens.` : "These are the real stars of Guam’s northern sky, turning around Polaris."}</p>
         </div>
       </div>
     </section>

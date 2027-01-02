@@ -3,6 +3,12 @@ export const COURSE_INTEREST_HREF = "/courses#course-interest"
 export const COURSE_LAUNCH_WINDOW = "February to April 2027"
 export const COURSE_LAUNCH_WINDOW_SHORT = "February–April 2027"
 
+function opening(openingDate: string, status: "confirmed" | "planned") {
+  const openingLabel = status === "confirmed" ? "Opens" : "Planned opening"
+  const openingPrefix = status === "confirmed" ? "Opens" : "Planned for"
+  return { openingDate, openingLabel, openingPrefix, opening: `${openingLabel} ${openingDate}` }
+}
+
 export const COURSE_LAUNCH = {
   python: {
     title: "Python Fundamentals",
@@ -10,12 +16,12 @@ export const COURSE_LAUNCH = {
     href: "/courses/python-fundamentals",
     interestHref: "/courses?course=python#course-interest",
     updateLabel: "Get Python updates",
-    openingDate: "Saturday, February 6, 2027",
-    opening: "Planned opening Saturday, February 6, 2027",
+    ...opening("Saturday, February 6, 2027", "confirmed"),
     price: "$229",
     offer: "$229 one time · One written review of the finished project",
-    audience: "For adults new to programming",
+    audience: "For anyone 13 or older who’s new to programming",
     partsSummary: "13 short captioned videos plus a short intro from Leon",
+    pace: "About 3 weeks at 3 to 5 hours a week",
     summary:
       'Start each part with a real-world use, write Python in your browser, and build and test an expense report. In the closing part, "Ask an AI, then check it", ask a free AI chatbot for a change, check it, fix it, and explain it.',
     format: "Self-paced · 13 short captioned videos plus a short intro from Leon",
@@ -27,8 +33,7 @@ export const COURSE_LAUNCH = {
     href: "/courses/ai-for-everyone",
     interestHref: "/courses?course=ai-for-everyone#course-interest",
     updateLabel: "Get AI for Everyone updates",
-    openingDate: "Saturday, February 27, 2027",
-    opening: "Planned opening Saturday, February 27, 2027",
+    ...opening("Saturday, February 27, 2027", "planned"),
     price: "$69",
     offer: "$69 per adult · One written reply to a finished check card",
     audience: "For adults new to AI, including older adults",
@@ -44,8 +49,7 @@ export const COURSE_LAUNCH = {
     href: "/courses/advanced-ai",
     interestHref: "/courses?course=advanced-ai#course-interest",
     updateLabel: "Get Advanced AI updates",
-    openingDate: "Saturday, April 10, 2027",
-    opening: "Planned opening Saturday, April 10, 2027",
+    ...opening("Saturday, April 10, 2027", "planned"),
     offer: "Details coming",
     audience: "For working adults who already use chat AI; no coding needed",
     summary:
@@ -58,7 +62,7 @@ export const COURSE_LAUNCH = {
   },
 } as const
 
-type Course = (typeof COURSE_LAUNCH)[keyof typeof COURSE_LAUNCH]
+export type Course = (typeof COURSE_LAUNCH)[keyof typeof COURSE_LAUNCH]
 
 export function courseDescription(course: Course) {
   const prefix = "subtitle" in course ? `${course.displayTitle}. ` : ""

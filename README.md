@@ -95,7 +95,7 @@ Netlify builds and GitHub Quality use Node.js 24. The application runtime remain
 
 Schibsted Grotesk and Geist Mono come through `next/font`, so visitors load them from this site. The look lives in `app/site.css` (shared pieces and Home) and `app/inner.css` (header, footer and the other pages).
 
-The Python on the site is real: MicroPython in a web worker (`public/python`, licenses beside it), loaded only when someone uses a program. `scripts/make_sky.py` works out Home's stars for the night Python Fundamentals opens, and `scripts/make_night.py` draws the star trails behind the other pages. `node scripts/make-share-cards.mjs <running site>` draws the share cards in `public/images/share`; they never carry a date or a price. If the Python date moves in `lib/course-launch.ts`, Home stops calling the sky "that night's" by itself; run `make_sky.py` for the new date and update `SKY_NIGHT` in `lib/facts.ts` to bring the line back.
+The Python on the site is real: MicroPython in a web worker (`public/python`, licenses beside it), loaded only when someone uses a program. `scripts/make_sky.py` works out Home's stars for the night Python Fundamentals opens, and `scripts/make_night.py` draws the star trails behind the other pages. `node scripts/make-share-cards.mjs <running site>` draws the share cards in `public/images/share`; only the Python card shows its confirmed opening date. The cards omit prices and tentative dates. If the Python date moves in `lib/course-launch.ts`, Home stops calling the sky "that night's" by itself; run `make_sky.py` for the new date and update `SKY_NIGHT` in `lib/facts.ts` to bring the line back.
 
 Every course date and price is written once, in `lib/course-launch.ts`. A route test fails if one is typed anywhere else.
 

@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { COURSE_INTEREST_HREF } from "@/lib/python-offer"
+import { COURSE_INTEREST_HREF, PYTHON_ENROLLMENT } from "@/lib/python-offer"
 import { ADVANCED_NEEDS, COURSE_YEAR, COURSES } from "@/lib/facts"
 import { LOOKS } from "./looks"
 
@@ -9,8 +9,8 @@ export function Courses() {
     <div className="d-courses" id="courses">
       <div className="d-wrap">
         <p className="d-note"># courses</p>
-        <h2>Three online courses, planned for {COURSE_YEAR}</h2>
-        <p className="c-open">Enrollment isn’t open yet.</p>
+        <h2>Three online courses for {COURSE_YEAR}</h2>
+        <p className="c-open">{PYTHON_ENROLLMENT}</p>
       </div>
       <div className="d-lineup d-wrap">
         {COURSES.map(({ id, name, line, when, href, see }) => {

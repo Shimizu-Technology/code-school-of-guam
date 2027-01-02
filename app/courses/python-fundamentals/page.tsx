@@ -2,11 +2,11 @@ import type { Metadata } from "next"
 import { ReportTry } from "@/components/courses/report-try"
 import { Py } from "@/components/home/editor"
 import { fromFaq } from "@/components/site/faq-answer"
-import { Facts, Join, LIST_NOTE, openingFact, priceFact, Questions, Stars } from "@/components/site/parts"
+import { Facts, Join, openingFact, priceFact, Questions, Stars } from "@/components/site/parts"
 import { courseDescription } from "@/lib/course-launch"
 import { HOW_IT_RUNS, python as course, pythonOpens } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
-import { LESSON_FORMAT_SUMMARY, PYTHON_AI_VOICE_DISCLOSURE } from "@/lib/python-offer"
+import { LESSON_FORMAT_SUMMARY, PYTHON_STATUS } from "@/lib/python-offer"
 import { STAGES } from "@/lib/python-stages"
 
 export const metadata: Metadata = {
@@ -41,7 +41,7 @@ export default function PythonFundamentalsPage() {
           <Facts facts={[
             openingFact(pythonOpens),
             priceFact(course),
-            { label: "How it runs", big: HOW_IT_RUNS, small: course.partsSummary },
+            { label: "How it runs", big: HOW_IT_RUNS, small: `${course.partsSummary}. ${course.pace}.` },
             { label: "What you need", big: "A web browser", small: "Nothing to install, and no coding experience" },
           ]} />
         </div>
@@ -65,35 +65,20 @@ export default function PythonFundamentalsPage() {
             ))}
           </ol>
         </div>
-      </section>
 
-      <section className="d-day d-sage i-band">
-        <div className="d-wrap i-two">
-          <div>
-            <h2>Then one of us reads your code</h2>
-            <p>Turn in your finished expense report in Hafa Class (formerly CSG Learn), where the lessons live. You get one written review from Leon and the CSG team.</p>
-          </div>
-          <div>
-            <h3>How this course is made</h3>
-            <p>{PYTHON_AI_VOICE_DISCLOSURE} The short course intro is in Leon’s real voice.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="d-day i-band">
-        <div className="d-wrap i-asks">
+        <div className="d-wrap i-asks i-gap">
           <h2>Before you join</h2>
           <Questions items={[
             { q: "How long is each lesson?", a: <p>{LESSON_FORMAT_SUMMARY}</p> },
             { q: "Do I need a Mac, or a fast computer?", a: <p>You don’t need a Mac. You write and run Python in your browser, in <a href="https://code.shimizu-technology.com/" target="_blank" rel="noopener noreferrer">Hafa Code</a>. Setting up Python on your own computer and using GitHub are optional.</p> },
-            { q: "When do I turn in my project?", a: <p>Any time during your support window. We’ll share access, support and refund terms in writing before enrollment opens.</p> },
+            { q: "When do I turn in my project?", a: <p>Any time during your support window. You turn it in on Hafa Class (formerly CSG Learn), where the lessons live. We’ll share access, support and refund terms in writing before enrollment opens.</p> },
             fromFaq("Can I take a course from outside Guam?"),
             fromFaq("Is there an age requirement?"),
           ]} />
         </div>
       </section>
 
-      <Join hour={7} title={<>Get a note when Python opens</>} href={course.interestHref} label={course.updateLabel}>{LIST_NOTE}</Join>
+      <Join hour={7} title={<>Get a note when Python opens</>} href={course.interestHref} label={course.updateLabel}>{PYTHON_STATUS} Join the list for updates. It doesn’t hold a seat.</Join>
     </div>
   )
 }
