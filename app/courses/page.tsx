@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Stars } from "@/components/site/parts"
 import { UnifiedInquiryForm } from "@/components/unified-inquiry-form"
-import { ADVANCED_NEEDS, advanced, advancedOpens, everyone, everyoneOpens, HOW_IT_RUNS, python, pythonOpens } from "@/lib/facts"
+import { ADVANCED_NEEDS, AI_OPENINGS, advanced, advancedOpens, everyone, everyoneOpens, HOW_IT_RUNS, python, pythonOpens } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
 import { PYTHON_OPENING_WEEK } from "@/lib/course-launch"
 import { COURSE_DESCRIPTION, PYTHON_ENROLLMENT } from "@/lib/python-offer"
@@ -40,7 +40,7 @@ export default function CoursesPage() {
               <Link href={course.href}>
                 <span className="d-wrap">
                   <b>{who}</b>
-                  <span>{course.title}<small>{opens.prefix} {opens.month} {opens.day} · {"price" in course ? course.price : "Price coming"}</small></span>
+                  <span>{course.title}<small>{opens.hero} · {"price" in course ? course.price : "Price coming"}</small></span>
                   <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </span>
               </Link>
@@ -65,7 +65,7 @@ export default function CoursesPage() {
                   <h3><Link href={course.href}>{course.title}</Link></h3>
                   <p className="i-finish">{finish}</p>
                   <dl>
-                    <div><dt>{opens.label}</dt><dd><b>{opens.month} {opens.day}, {opens.year}</b></dd></div>
+                    <div><dt>{opens.label}</dt><dd><b>{opens.big}</b></dd></div>
                     <div><dt>Price</dt><dd><b>{price}</b>{includes ? <span>{includes}</span> : null}</dd></div>
                     <div><dt>Format</dt><dd>{format}</dd></div>
                     <div><dt>You need</dt><dd>{need}{id === "advanced" ? <>. <Link href={`${course.href}#computer`}>Check yours</Link></> : null}</dd></div>
@@ -82,7 +82,7 @@ export default function CoursesPage() {
         <div className="d-wrap i-form">
           <div>
             <h2>Get course updates</h2>
-            <p>Pick any that interest you. We’ll email you dates and enrollment updates for those courses.</p>
+            <p>{AI_OPENINGS} Pick any that interest you. We’ll email you dates and enrollment updates for those courses.</p>
             <p>{PYTHON_ENROLLMENT}</p>
             {python.signup.open && <Link className="d-btn" href={python.signup.href}>{python.signup.label}</Link>}
             <p>Joining the list doesn’t hold a seat.</p>

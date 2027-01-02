@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { QuotesTry } from "@/components/courses/quotes-try"
 import { fromFaq } from "@/components/site/faq-answer"
-import { Facts, Join, AI_LIST_NOTE, openingFact, Questions } from "@/components/site/parts"
+import { Facts, Join, AI_LIST_NOTE, Questions } from "@/components/site/parts"
 import { courseDescription } from "@/lib/course-launch"
 import { ADVANCED_CHECK, ADVANCED_NEEDS, advanced as course, advancedOpens, HOW_IT_RUNS } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
@@ -41,7 +41,7 @@ export default function AdvancedAiPage() {
       <section className="d-day i-band">
         <div className="d-wrap">
           <Facts facts={[
-            openingFact(advancedOpens),
+            advancedOpens,
             { label: "Price", big: course.offer, small: "The price and enrollment details aren’t posted yet.", get: course },
             { label: "How it runs", big: HOW_IT_RUNS, small: "Start at your own pace after it opens." },
             { label: "What you need", big: ADVANCED_NEEDS.big, small: <a href="#computer">See if yours will work</a> },

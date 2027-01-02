@@ -113,8 +113,8 @@ test('the chat prompt includes the opening-week guidance for parents signing up 
 })
 
 // Review and rerun the visitor questions before accepting a new facts/prompt version.
-test('reviewed chat prompt v5 matches the current site facts', () => {
-  expect(createHash('sha256').update(prompt).digest('hex')).toBe('403f69e90c06754795a513fc41b2e5db6d3f9c8e3bcdb1e1c8937336b8cb8d73')
+test('reviewed chat prompt v6 matches the current site facts', () => {
+  expect(createHash('sha256').update(prompt).digest('hex')).toBe('5b5f342fea38ec73dd86ecea3b3cc86462cb7ecb50606ecb0e9374d6cae153cb')
 })
 
 test.each([70, 71])('keeps a whole fenced example after %i words, including punctuation in comments', async count => {
@@ -204,6 +204,23 @@ test.each([2, 4, 10])('signup question %i requires a link to the Python list', i
     expect(score(index, facts + wrong)).not.toHaveLength(0)
   }
   expect(score(index, facts + signup)).toEqual([])
+})
+
+test.each([
+  [22, 'everyoneupdates', 'ai-for-everyone', 'February 27'],
+  [30, 'advancedupdates', 'advanced-ai', 'April 10'],
+] as const)('AI question %i requires an undated answer and the right email list', async (index, tag, course, date) => {
+  const facts = 'Coming soon. No opening date yet. ' + (index === 30 ? 'No price yet. ' : '') + 'Join the email list.'
+  model([facts, '\n\n{{' + tag + '}}'])
+  const answer = await readReply(await ask(questions[index].message, [], tag), vi.fn())
+  expect(answer).toContain('](/courses?course=' + course + '#course-interest)')
+  expect(score(index, answer)).toEqual([])
+  expect(score(index, facts)).not.toEqual([])
+  if (index === 30) expect(score(index, answer + ' It costs $69.')).not.toEqual([])
+  expect(score(index, answer.replace('Coming soon.', ''))).not.toEqual([])
+  expect(score(index, answer.replace('No opening date yet.', ''))).not.toEqual([])
+  expect(score(index, answer.replace(course, 'python'))).not.toEqual([])
+  for (const guess of [date, 'June 5', '2027-09-01']) expect(score(index, answer + ' ' + guess)).not.toEqual([])
 })
 
 test('restoring approved destinations is idempotent and never promotes a lookalike', () => {

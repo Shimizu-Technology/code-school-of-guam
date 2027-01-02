@@ -81,11 +81,44 @@ for (const [route, html] of pages) {
   })
 }
 
+test('AI openings are undated throughout the built site, including share text and structured data', () => {
+  const date = /(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d|\b20\d\d\b|\b\d{1,2}[/-]\d{1,2}\b/i
+  for (const [route, html] of pages) {
+    const doc = new JSDOM(html).window.document
+    assert.doesNotMatch(html.replaceAll('<!-- -->', ''), /Feb(?:ruary)?\.?\s+27|Apr(?:il)?\.?\s+10|2027-(?:02-27|04-10)|planned opening|February(?: to |–)April/i, route)
+    const school = [...doc.querySelectorAll('script[type="application/ld+json"]')]
+      .map(el => JSON.parse(el.textContent)).find(item => item.hasOfferCatalog)
+    for (const course of school.hasOfferCatalog.itemListElement.slice(1)) {
+      assert.match(course.description, /Coming soon/, route)
+      assert.doesNotMatch(course.description, date, route)
+    }
+
+    // The practice notices contain sample due dates unrelated to enrollment.
+    doc.querySelectorAll('.c-look, .t-notice').forEach(el => el.remove())
+    const aiPage = ['/courses/ai-for-everyone', '/courses/advanced-ai'].includes(route)
+    if (aiPage) {
+      assert.doesNotMatch(doc.querySelector('main').textContent, date, route)
+      for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+        const description = doc.querySelector(selector).content
+        assert.match(description, /Coming soon/, route)
+        assert.doesNotMatch(description, date, route)
+      }
+    }
+    for (const el of doc.querySelectorAll('[data-course="everyone"], [data-course="advanced"]')) {
+      assert.match(el.textContent, /Coming soon/, route)
+      assert.doesNotMatch(el.textContent, date, route)
+    }
+    if (['/about', '/courses', '/faq'].includes(route)) {
+      assert.match(doc.querySelector('main').textContent, /Coming soon — AI for Everyone and Advanced AI\./, route)
+    }
+  }
+})
+
 test('published routes enforce offer accuracy and keep AI-voice copy off the pages', () => {
   const offers = [
     ['/courses/python-fundamentals', 'python', 'February 6, 2027', '$229'],
-    ['/courses/ai-for-everyone', 'ai-for-everyone', 'February 27, 2027', '$69'],
-    ['/courses/advanced-ai', 'advanced-ai', 'April 10, 2027', 'Details coming'],
+    ['/courses/ai-for-everyone', 'ai-for-everyone', 'Coming soon', '$69'],
+    ['/courses/advanced-ai', 'advanced-ai', 'Coming soon', 'Details coming'],
   ]
 
   for (const [route, html] of pages) {
@@ -114,24 +147,24 @@ test('published routes enforce offer accuracy and keep AI-voice copy off the pag
       assert.doesNotMatch(publicCopy, /\$7,500/, route)
     }
 
-    for (const [courseRoute, selection, date, offer] of offers) {
+    for (const [courseRoute, selection, when, offer] of offers) {
       if (route !== courseRoute && route !== '/' && route !== '/courses') continue
       if (route === '/') {
-        // Home gives each course one short line: date, then price.
+        // Home gives each course one short line: status, then price.
         const card = doc.querySelector(`main a[href="${courseRoute}"]`)?.closest('article')
-        const [month, day] = date.split(',')[0].split(' ')
-        assert.equal(card?.querySelector('.c-when')?.textContent, `${selection === 'python' ? PYTHON_OPENING : 'Planned for'} ${month.slice(0, 3)} ${day}\u00a0· ${offer === 'Details coming' ? 'Price coming' : offer}`)
+        const short = selection === 'python' ? `${PYTHON_OPENING} Feb 6` : when
+        assert.equal(card?.querySelector('.c-when')?.textContent, `${short}\u00a0· ${offer === 'Details coming' ? 'Price coming' : offer}`)
         continue
       }
       if (route === '/courses/python-fundamentals') continue // Its date and offer lead the demo, tested below.
-      assert.ok(mainText.includes(date), `${route}: missing ${date}`)
-      const label = selection === 'python' ? PYTHON_OPENING : 'Planned opening'
+      assert.ok(mainText.includes(when), `${route}: missing ${when}`)
+      const label = selection === 'python' ? PYTHON_OPENING : 'Opening'
       const facts = route === '/courses' ? doc.querySelector(`article a[href="${courseRoute}"]`).closest('article') : doc.querySelector('.i-facts')
       assert.equal(facts.querySelector('dt').textContent, label, courseRoute)
-      assert.equal(facts.querySelector('dd b').textContent, date, courseRoute)
+      assert.equal(facts.querySelector('dd b').textContent, when, courseRoute)
       if (route === '/courses') {
-        const prefix = selection === 'python' ? PYTHON_OPENING : 'Planned for'
-        assert.ok(doc.querySelector(`.i-doors a[href="${courseRoute}"] small`).textContent.startsWith(`${prefix} ${date.split(',')[0]} ·`), courseRoute)
+        const hero = selection === 'python' ? `${PYTHON_OPENING} February 6` : when
+        assert.ok(doc.querySelector(`.i-doors a[href="${courseRoute}"] small`).textContent.startsWith(`${hero} ·`), courseRoute)
       }
       assert.ok(mainText.includes(offer), `${route}: missing ${offer}`)
       const href = selection === 'python' ? PYTHON_HREF : `/courses?course=${selection}#course-interest`
@@ -140,7 +173,7 @@ test('published routes enforce offer accuracy and keep AI-voice copy off the pag
       if (route === courseRoute) {
         assert.ok(doc.getElementById('interest'), `${route}: legacy interest anchor`)
         assert.equal(doc.querySelector('form[name="focused-courses-interest"]'), null)
-        assert.ok(doc.querySelector('meta[property="og:description"]').content.includes(date))
+        assert.ok(doc.querySelector('meta[property="og:description"]').content.includes(when))
       }
     }
     if (route === '/courses/python-fundamentals') {
@@ -234,12 +267,12 @@ test('published routes enforce offer accuracy and keep AI-voice copy off the pag
 
   assert.equal(catalog[1].url, 'https://codeschoolofguam.com/courses/ai-for-everyone')
   assert.ok(catalog[1].description.includes('AI for Everyone: "Everyday AI, Checked"'), 'JSON-LD AI for Everyone missing subtitle')
-  assert.ok(catalog[1].description.includes('Planned opening Saturday, February 27, 2027 (Guam time)'), 'JSON-LD AI for Everyone missing planned date')
+  assert.ok(catalog[1].description.includes('Coming soon.'), 'JSON-LD AI for Everyone missing opening status')
   assert.ok(catalog[1].description.includes('$69 per adult'), 'JSON-LD AI for Everyone missing $69 price')
   assert.ok(catalog[1].description.includes('One written reply to a finished check card'), 'JSON-LD AI for Everyone missing review terms')
 
   assert.equal(catalog[2].url, 'https://codeschoolofguam.com/courses/advanced-ai')
-  assert.ok(catalog[2].description.includes('Planned opening Saturday, April 10, 2027 (Guam time)'), 'JSON-LD Advanced AI missing planned date')
+  assert.ok(catalog[2].description.includes('Coming soon.'), 'JSON-LD Advanced AI missing opening status')
   assert.ok(catalog[2].description.includes('Details coming'), 'JSON-LD Advanced AI missing Details coming')
   assert.ok(catalog[2].description.includes(EXPECTED_ADVANCED_AI_PROMISE), 'JSON-LD Advanced AI missing verbatim promise')
   assert.doesNotMatch(catalog[2].description, /\$\d/, 'JSON-LD Advanced AI must not include a price')
@@ -280,9 +313,13 @@ test('/faq emits FAQPage structured data and /flappy-bird has clean single-chrom
   const scripts = Array.from(faqDoc.querySelectorAll('script[type="application/ld+json"]')).map((el) => JSON.parse(el.textContent))
   const faqSchema = scripts.find((entry) => entry['@type'] === 'FAQPage')
   assert.ok(faqSchema, 'missing FAQPage JSON-LD on /faq')
-  assert.ok(Array.isArray(faqSchema.mainEntity) && faqSchema.mainEntity.length === 12)
+  assert.ok(Array.isArray(faqSchema.mainEntity) && faqSchema.mainEntity.length === 13)
 
   const faqByQuestion = new Map(faqSchema.mainEntity.map((item) => [item.name, item.acceptedAnswer.text]))
+  assert.match(faqByQuestion.get('How can I get updates about the AI courses?'), /Coming soon/)
+  for (const course of ['ai-for-everyone', 'advanced-ai']) {
+    assert.ok(faqDoc.querySelector(`details a[href="/courses?course=${course}#course-interest"]`))
+  }
   const enrollment = faqByQuestion.get('Can I enroll in Python Fundamentals now?')
   assert.ok(enrollment.startsWith(PYTHON_STATUS))
   assert.ok(enrollment.includes(AGE_ON_SITE))
@@ -293,8 +330,8 @@ test('/faq emits FAQPage structured data and /flappy-bird has clean single-chrom
   const main = (route) => new JSDOM(pages.get(route)).window.document.querySelector('main').textContent.replace(/\s+/g, ' ')
   for (const [route, facts] of [
     ['/courses/python-fundamentals', [PYTHON_STATUS, '$229 one time', 'One written review of the finished project', '13 short captioned videos plus a short intro from Leon', 'You don’t need a Mac.', 'Is there an age requirement?']],
-    ['/courses/ai-for-everyone', ['February 27, 2027', '$69 per adult', 'One written reply to a finished check card', 'Eight short captioned parts with Leon on camera', 'two parts a week for four weeks', 'Ask us about versions for teachers and senior centers', 'Can my child take it?']],
-    ['/courses/advanced-ai', ['April 10, 2027', 'Details coming', EXPECTED_ADVANCED_AI_PROMISE, EXPECTED_ADVANCED_AI_REQUIREMENTS, 'comparing a folder of vendor quotes']],
+    ['/courses/ai-for-everyone', ['Coming soon', '$69 per adult', 'One written reply to a finished check card', 'Eight short captioned parts with Leon on camera', 'two parts a week for four weeks', 'Ask us about versions for teachers and senior centers', 'Can my child take it?']],
+    ['/courses/advanced-ai', ['Coming soon', 'Details coming', EXPECTED_ADVANCED_AI_PROMISE, EXPECTED_ADVANCED_AI_REQUIREMENTS, 'comparing a folder of vendor quotes']],
   ]) for (const fact of facts) assert.ok(main(route).includes(fact), `${route} is missing: ${fact}`)
 
   const flappyDoc = new JSDOM(pages.get('/flappy-bird')).window.document
@@ -437,7 +474,7 @@ test('Advanced AI says how it runs in the same words on /courses and on its own 
   assert.deepEqual(facts('/courses/advanced-ai').find(([label]) => label === 'How it runs'), ['How it runs', 'Online, self-paced'])
 })
 
-test('the /courses page puts the three courses first, each with its date, price and a way onto the list', () => {
+test('the /courses page puts the three courses first, each with its opening status, price and a way onto the list', () => {
   const doc = new JSDOM(pages.get('/courses')).window.document
   const hero = doc.querySelector('main section')
   assert.deepEqual(Array.from(hero.querySelectorAll('a')).map((a) => a.getAttribute('href')), ['/courses/python-fundamentals', '/courses/ai-for-everyone', '/courses/advanced-ai'])
@@ -588,7 +625,7 @@ test('no page downloads Python or an editor until someone uses it', () => {
 test('every date and price on the site is written in one place: lib/course-launch.ts', () => {
   const launch = fs.readFileSync(path.join('lib', 'course-launch.ts'), 'utf8')
   const dates = [...new Set([...launch.matchAll(/(January|February|March|April|May|June) (\d{1,2}), (20\d\d)/g)].map((match) => match[0]))]
-  assert.equal(dates.length, 3)
+  assert.deepEqual(dates, ['February 6, 2027'])
   const typed = new RegExp([
     ...dates.flatMap((date) => { const [month, day] = date.split(/[ ,]+/); return [`${month} ${day}\\b`, `\\b${month.slice(0, 3)} ${day}\\b`] }),
     ...[...launch.matchAll(/\$(\d+)/g)].map((match) => `\\$${match[1]}\\b`),
@@ -724,12 +761,10 @@ test('assistant knowledge source and fallback enforce literal course facts, full
     '13 short captioned videos plus a short intro from Leon',
     'Ask an AI, then check it',
     'AI for Everyone: "Everyday AI, Checked"',
-    'Planned opening: Saturday, February 27, 2027 (Guam time)',
     '$69',
     'one written reply to a finished check card',
     'eight short captioned parts with Leon on camera',
     'two parts a week for four weeks',
-    'Planned opening: Saturday, April 10, 2027 (Guam time)',
     EXPECTED_ADVANCED_AI_PROMISE,
     'comparing a folder of vendor quotes',
     EXPECTED_ADVANCED_AI_REQUIREMENTS,
@@ -750,6 +785,11 @@ test('assistant knowledge source and fallback enforce literal course facts, full
   ]
 
   for (const [label, text] of [['ACTIVE_KNOWLEDGE_FALLBACK', fallback], ['current-offers-2027.md', knowledgeDoc]]) {
+    for (const title of ['AI for Everyone', 'Advanced AI']) {
+      const offer = text.split('\n').find(line => line.includes(title) && line.includes('Updates:'))
+      assert.match(offer, /Coming soon\. No opening date yet\. Join the email list for updates\./, label)
+      assert.doesNotMatch(offer, /2027|planned opening/i, label)
+    }
     assert.doesNotMatch(text, /Public enrollment is closed|real-world use/i)
     for (const literal of requiredLiterals) {
       assert.ok(text.includes(literal), `${label}: missing literal "${literal}"`)

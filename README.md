@@ -76,7 +76,7 @@ To deploy:
 - Responsive design
 - AI chatbot for admissions and program questions
 - Flappy Bird game demo
-- Shared Netlify interest form for the 2027 courses and a separate future bootcamp list
+- Shared Netlify interest form for the three self-paced courses and a separate future bootcamp list
 - Programs people can change and run on Home and each course page
 
 ## Contributing
@@ -97,7 +97,7 @@ Schibsted Grotesk and Geist Mono come through `next/font`, so visitors load them
 
 The Python on the site is real: MicroPython in a web worker (`public/python`, licenses beside it), loaded only when someone uses a program. `scripts/make_sky.py` works out Home's stars for the night Python Fundamentals opens, and `scripts/make_night.py` draws the star trails behind the other pages. `node scripts/make-share-cards.mjs <running site>` draws the share cards in `public/images/share`; only the Python card shows its confirmed opening date. The cards omit prices and tentative dates. If the Python date moves in `lib/course-launch.ts`, Home stops calling the sky "that night's" by itself; run `make_sky.py` for the new date and update `SKY_NIGHT` in `lib/facts.ts` to bring the line back.
 
-Every course date and price is written once, in `lib/course-launch.ts`. A route test fails if one is typed anywhere else.
+Python Fundamentals opens February 6, 2027 (Guam time). AI for Everyone and Advanced AI are coming soon. Visitors can select either or both on the shared interest list. Course dates and prices come from `lib/course-launch.ts`. Replace `null` in a course’s `upcoming(null)` with its confirmed opening date when it’s announced.
 
 ## Course interest list operations
 
@@ -194,7 +194,7 @@ The widget requests newline-delimited JSON from `/api/chat`. A successful stream
 conversation. Only the last five complete exchanges are sent with a follow-up.
 
 The approved course data, selected FAQ answers and school policies in `lib/chat-prompt.ts` are the
-entire context. The old versioned Pinecone bundle is independent and unchanged. Keep the model
+entire context. The legacy Pinecone bundle is separate from the website assistant. Keep the model
 and named host together in `lib/chat-models.ts` so the privacy notice stays accurate. Check
 [endpoint retention](https://openrouter.ai/api/v1/endpoints/zdr) and
 [provider policies](https://openrouter.ai/docs/guides/routing/provider-selection) before switching.

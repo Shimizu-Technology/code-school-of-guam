@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { NoticeTry } from "@/components/courses/notice-try"
 import { fromFaq } from "@/components/site/faq-answer"
-import { Facts, Join, AI_LIST_NOTE, openingFact, priceFact, Questions } from "@/components/site/parts"
+import { Facts, Join, AI_LIST_NOTE, priceFact, Questions } from "@/components/site/parts"
 import { courseDescription } from "@/lib/course-launch"
 import { everyone as course, everyoneOpens, HOW_IT_RUNS } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
@@ -44,7 +44,7 @@ export default function AiForEveryonePage() {
       <section className="d-day i-band">
         <div className="d-wrap">
           <Facts facts={[
-            openingFact(everyoneOpens),
+            everyoneOpens,
             priceFact(course),
             { label: "How it runs", big: HOW_IT_RUNS, small: `${course.partsSummary}. Suggested pace: ${course.pace}.` },
             { label: "What you need", big: "No experience", small: "Follow along on screen. You can do the checks on paper." },

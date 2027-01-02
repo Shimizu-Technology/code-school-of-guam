@@ -1,13 +1,20 @@
 import { COURSE_LAUNCH, type Course } from "@/lib/course-launch"
 
-export type Opening = ReturnType<typeof parseOpening>
-
-/** "Weekday, Month Day, Year" → parts. Every date on the site comes from lib/course-launch.ts, through here. */
-export function parseOpening(course: Course) {
+/** "Weekday, Month Day, Year" → date parts and the labels used on each page. */
+function parseOpening(course: Extract<Course, { openingDate: string }>) {
   const [weekday, monthDay, year] = course.openingDate.split(", ")
   const [month, day] = monthDay.split(" ")
-  const opened = "signup" in course && course.signup.open
-  return { label: opened ? "Opened" : course.openingLabel, prefix: opened ? "Opened" : course.openingPrefix, weekday, month, day: Number(day), year: Number(year), date: new Date(`${month} ${day}, ${year} 00:00:00`) }
+  const label = course.openingLabel
+  return {
+    month, day: Number(day), year: Number(year), date: new Date(`${monthDay}, ${year} 00:00:00`),
+    label, big: `${monthDay}, ${year}`, small: `${weekday}, Guam time. Start any time after that.`,
+    short: `${label} ${month.slice(0, 3)} ${day}`, hero: `${label} ${monthDay}`,
+  }
+}
+
+function courseOpening(course: Course) {
+  if (course.openingDate !== null) return parseOpening(course)
+  return { label: "Opening", big: course.opening, short: course.opening, hero: course.opening }
 }
 
 export const python = COURSE_LAUNCH.python
@@ -18,10 +25,13 @@ export const advanced = COURSE_LAUNCH["advanced-ai"]
 export const PYTHON_PARTS = Number.parseInt(python.partsSummary, 10)
 
 export const pythonOpens = parseOpening(python)
-export const everyoneOpens = parseOpening(everyone)
-export const advancedOpens = parseOpening(advanced)
-/** The year these courses open, for "our 2027 courses" and the like. */
-export const COURSE_YEAR = pythonOpens.year
+export const everyoneOpens = courseOpening(everyone)
+export const advancedOpens = courseOpening(advanced)
+export const AI_OPENINGS = everyone.openingDate === null && advanced.openingDate === null
+  ? `${everyone.opening} — ${everyone.title} and ${advanced.title}.`
+  : [everyone, advanced].map(course => course.openingDate
+    ? `${course.title} opens ${course.openingDate} (Guam time).`
+    : `${course.title} is ${course.opening.toLowerCase()}.`).join(" ")
 
 /** The night the stars in public/python were worked out for (scripts/make_sky.py). Never shown. If the Python opening
  * moves, Home stops calling it that night's sky until the script is run again and this date is changed with it. */
@@ -45,21 +55,19 @@ export const APPS = [
   { id: "shared-shores", name: "Shared Shores GU", who: "For people who’d rather rent than buy", say: "Rent things by the day, like a jet ski or a surfboard.", ...CSG2, start: 3627 },
 ] as const
 
-const shortOpening = (o: Opening) => `${o.prefix} ${o.month.slice(0, 3)} ${o.day}`
-
 /** Home says only this much. Videos, format, what the price includes and the full computer list are on each course's page. */
 export const COURSES = [
-  { id: "python", name: python.title, line: "Never coded? Finish with an expense report you built, tested and can explain.", when: `${shortOpening(pythonOpens)}\u00a0· ${python.price}`, href: python.href, see: "See what you’ll build" },
-  { id: "everyone", name: everyone.title, line: "New to AI? Learn to use it on messages and bills, and to check what it says.", when: `${shortOpening(everyoneOpens)}\u00a0· ${everyone.price}`, href: everyone.href, see: "See what you’ll practice" },
+  { id: "python", name: python.title, line: "Never coded? Finish with an expense report you built, tested and can explain.", when: `${pythonOpens.short}\u00a0· ${python.price}`, href: python.href, see: "See what you’ll build" },
+  { id: "everyone", name: everyone.title, line: "New to AI? Learn to use it on messages and bills, and to check what it says.", when: `${everyoneOpens.short}\u00a0· ${everyone.price}`, href: everyone.href, see: "See what you’ll practice" },
   // the approved promise is "one task you can hand to AI safely"
-  { id: "advanced", name: advanced.title, line: "Already use AI at work? Leave with one task you can hand to it safely.", when: `${shortOpening(advancedOpens)}\u00a0· Price coming`, href: advanced.href, see: "See how it works" },
+  { id: "advanced", name: advanced.title, line: "Already use AI at work? Leave with one task you can hand to it safely.", when: `${advancedOpens.short}\u00a0· Price coming`, href: advanced.href, see: "See how it works" },
 ] as const
 /** Shortened from advanced.requirements, and the only place it is. tests/facts.test.tsx fails if the full requirement changes and this doesn't. */
 export const ADVANCED_COMPUTER = "a Windows laptop or an M1 or newer Mac"
 /** The link goes to "What you need" on the course page, which has all of it. */
 export const ADVANCED_NEEDS = { say: `Needs ${ADVANCED_COMPUTER}.`, big: `A${ADVANCED_COMPUTER.slice(1)}`, check: "Check yours", href: `${advanced.href}#labs` }
 
-/** Every course page says this. data/faq.ts: "The 2027 courses are self-paced online." */
+/** Every course page says this. data/faq.ts: "Our courses are self-paced online." */
 export const HOW_IT_RUNS = "Online, self-paced"
 
 /** What the 2-minute LM Studio check looks for, read from the full requirement. The processor half is LM Studio's own (AVX2 or ARM). */

@@ -1,5 +1,4 @@
 import Link from "next/link"
-import type { Opening } from "@/lib/facts"
 import { COURSE_INTEREST_HREF } from "@/lib/python-offer"
 
 /** The stars from Home's lesson, drawn once (scripts/make_night.py). `hour` turns them, so each page is a different hour of one night. */
@@ -20,11 +19,6 @@ export function Facts({ facts }: { facts: Fact[] }) {
   )
 }
 
-export const openingFact = (opens: Opening): Fact => ({
-  label: opens.label,
-  big: `${opens.month} ${opens.day}, ${opens.year}`,
-  small: `${opens.weekday}, Guam time. Start any time after that.`,
-})
 /** "$229 one time · One written review of the finished project" → the price, then what it includes */
 export const priceFact = (course: Listed & { offer: string }): Fact => {
   const [big, small] = course.offer.split(" · ")

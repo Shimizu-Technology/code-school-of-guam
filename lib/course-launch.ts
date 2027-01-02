@@ -1,12 +1,13 @@
 export const COURSE_INTEREST_HREF = "/courses#course-interest"
 
-export const COURSE_LAUNCH_WINDOW = "February to April 2027"
-export const COURSE_LAUNCH_WINDOW_SHORT = "February–April 2027"
+function opening(openingDate: string, opened = false) {
+  const openingLabel = opened ? "Opened" : "Opens"
+  return { openingDate, openingLabel, opening: `${openingLabel} ${openingDate}` }
+}
 
-function opening(openingDate: string, status: "opened" | "confirmed" | "planned") {
-  const openingLabel = status === "opened" ? "Opened" : status === "confirmed" ? "Opens" : "Planned opening"
-  const openingPrefix = status === "opened" ? "Opened" : status === "confirmed" ? "Opens" : "Planned for"
-  return { openingDate, openingLabel, openingPrefix, opening: `${openingLabel} ${openingDate}` }
+// Replace null with "Weekday, Month Day, Year" when a date is confirmed.
+function upcoming(openingDate: string | null) {
+  return openingDate === null ? { openingDate, opening: "Coming soon" } : opening(openingDate)
 }
 
 const pythonPrice = "$229"
@@ -47,7 +48,7 @@ export const COURSE_LAUNCH = {
     title: "Python Fundamentals",
     displayTitle: "Python Fundamentals",
     href: "/courses/python-fundamentals",
-    ...opening(pythonOpeningDate, PYTHON_SIGNUP.open ? "opened" : "confirmed"),
+    ...opening(pythonOpeningDate, PYTHON_SIGNUP.open),
     signup: PYTHON_SIGNUP,
     price: pythonPrice,
     offer: `${pythonPrice} one time · One written review of the finished project`,
@@ -66,7 +67,7 @@ export const COURSE_LAUNCH = {
     href: "/courses/ai-for-everyone",
     interestHref: "/courses?course=ai-for-everyone#course-interest",
     updateLabel: "Get AI for Everyone updates",
-    ...opening("Saturday, February 27, 2027", "planned"),
+    ...upcoming(null),
     price: everyonePrice,
     offer: `${everyonePrice} per adult · One written reply to a finished check card`,
     audience: "For adults new to AI, including older adults",
@@ -82,7 +83,7 @@ export const COURSE_LAUNCH = {
     href: "/courses/advanced-ai",
     interestHref: "/courses?course=advanced-ai#course-interest",
     updateLabel: "Get Advanced AI updates",
-    ...opening("Saturday, April 10, 2027", "planned"),
+    ...upcoming(null),
     offer: "Details coming",
     audience: "For working adults who already use chat AI; no coding needed",
     summary:
@@ -91,7 +92,7 @@ export const COURSE_LAUNCH = {
       "For example, you write a short spec and checklist for comparing a folder of vendor quotes. The AI pulls each vendor's price, delivery window, and missing terms into one table, a second AI reviews that table against your checklist, and you verify the flagged numbers against the original quotes.",
     requirements:
       "An Apple Silicon Mac (M1 or newer, macOS 14 or later), or a Windows laptop with at least 8 GB of memory that passes our 2-minute LM Studio check. Intel Macs, tablets and Chromebooks can't do this course. 16 GB of memory is recommended. You'll also need a free personal Google account (not a work account) and a free ChatGPT or Claude account.",
-    format: "Planned self-paced course",
+    format: "Self-paced course",
   },
 } as const
 
@@ -102,5 +103,6 @@ export function courseDescription(course: Course) {
     return `${course.title} (${course.openingDate.slice(-4)}, Guam time). ${course.signup.status} ${course.offer}. ${course.summary}`
   }
   const prefix = "subtitle" in course ? `${course.displayTitle}. ` : ""
-  return `${prefix}${course.summary} ${course.opening} (Guam time). ${course.offer}.`
+  const when = course.openingDate ? `${course.opening} (Guam time)` : course.opening
+  return `${prefix}${when}. ${course.summary} ${course.offer}.`
 }

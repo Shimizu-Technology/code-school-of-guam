@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import { courseAnswers, type FaqItem } from "@/data/faq"
 
 /** An answer from data/faq.ts, with its links put into the sentence. */
@@ -9,8 +9,8 @@ export function FaqAnswer({ item }: { item: FaqItem }) {
       if (typeof node !== "string" || !node.includes(label)) return [node]
       const away = href.startsWith("https://")
       return node.split(label).flatMap<ReactNode>((part, i, all) => [
-        <Fragment key={`${n}-${i}`}>{part}</Fragment>,
-        ...(i < all.length - 1 ? [<a key={`${n}-${i}-a`} href={href} target={away ? "_blank" : undefined} rel={away ? "noopener noreferrer" : undefined}>{label}</a>] : []),
+        part,
+        ...(i < all.length - 1 ? [<a key={`${href}-${n}-${i}`} href={href} target={away ? "_blank" : undefined} rel={away ? "noopener noreferrer" : undefined}>{label}</a>] : []),
       ])
     })
   }

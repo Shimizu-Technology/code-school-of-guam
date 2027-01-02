@@ -13,16 +13,19 @@ test('the short computer line says the same computers as the full Advanced AI re
   expect(ADVANCED_NEEDS.big.toLowerCase()).toBe(ADVANCED_COMPUTER.toLowerCase())
 })
 
-test('the answer about taking a course from outside Guam gets its year from the course dates', () => {
+test('only Python has an opening date, and the shared FAQ makes no date promise', () => {
   const { answer } = courseAnswers.find(({ question }) => question === 'Can I take a course from outside Guam?')!
-  const years = new Set(Object.values(COURSE_LAUNCH).map(({ openingDate }) => openingDate.slice(-4)))
-  expect(years.size).toBe(1)
-  expect(answer).toBe(`Yes, if you live in the United States or its territories, the Federated States of Micronesia, Palau or the Marshall Islands. The ${[...years][0]} courses are self-paced online. All opening dates are in Guam time. Once a course opens, you can choose when to start.`)
+  expect(answer).toContain('Our courses are self-paced online.')
+  expect(answer).not.toMatch(/20\d\d/)
+  expect(COURSE_LAUNCH.python.openingDate).toBe('Saturday, February 6, 2027')
+  for (const key of ['ai-for-everyone', 'advanced-ai'] as const) {
+    expect(COURSE_LAUNCH[key]).toMatchObject({ openingDate: null, opening: 'Coming soon' })
+  }
 })
 
 test('/faq stays short, and never repeats what a course page answers', () => {
   const questions = faqGroups.flatMap(({ items }) => items)
-  expect(questions).toHaveLength(12)
+  expect(questions).toHaveLength(13)
   for (const { question } of courseAnswers) expect(questions.some((item) => item.question === question), question).toBe(false)
   for (const { answer } of questions) expect(answer).not.toContain(COURSE_LAUNCH['advanced-ai'].requirements)
   expect(questions.find(({ question }) => question === 'What did the March 2026 bootcamp cost?')!.answer).toMatch(/^\$7,500\./)
