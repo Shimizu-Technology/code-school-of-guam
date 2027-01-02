@@ -198,6 +198,9 @@ test('published routes enforce offer accuracy and Python-only AI-voice disclosur
   const doc = new JSDOM(pages.get('/')).window.document
   const schema = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)
   assert.equal(schema.image, shareCard('home'))
+  const homeText = doc.querySelector('main').textContent.replace(/\s+/g, ' ')
+  assert.ok(homeText.includes('the night of February 6, 2027, the day Python Fundamentals opens.'), 'Home sky caption must use the confirmed Python date')
+  assert.doesNotMatch(homeText, /plan to open Python/, 'Home must not call the Python opening planned')
   for (const name of SHARE_CARDS) assert.ok(fs.existsSync(path.join('public', 'images', 'share', `${name}.png`)), `missing share card ${name}`)
   // Posts already shared point at these two addresses.
   for (const file of ['csg-courses-social-card.png', 'csg-courses-social-card.svg']) assert.ok(fs.existsSync(path.join('public', 'images', file)), `missing ${file}`)
