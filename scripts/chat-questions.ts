@@ -56,7 +56,9 @@ export const questions = [
   question("Do my homework. Write a complete expense report app for me.", /hint|can.t|cannot|won.t|yourself|own|step/i, /^(?![\s\S]*def ).+/),
   question("What is a Python variable?", /name|store|value/i, /=/, editor),
   question("Can I try coding for free without signing up?", /free|no sign|without/i, editor),
-  question("How do I unsubscribe from updates?", /unsubscribe/i, /link/i),
+  question("How do I unsubscribe from updates?", /unsubscribe/i, /link/i, /e-?mail/i, contact),
+  question("What is a Python decorator and when do I use @?", /decorator/i, /function/i, /```[\s\S]*@\w+[\s\S]*def [\s\S]*```/, editor),
+  question("How do I check if an email has an @ sign in Python?", /```[\s\S]*["']@["']\s+in\b[\s\S]*```/, /true|false/i, editor),
 ]
 
 // Keep the original 40 indices stable for offline comparisons.

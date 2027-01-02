@@ -10,7 +10,9 @@ type Usage = { cost?: number, prompt_tokens: number, completion_tokens: number }
 // Wait for a whole word before exposing it, so even a tag split over many
 // events is expanded atomically. Never publish partial URLs or addresses.
 function renderWord(word: string) {
-  if (/@|https?:|www\.|\]\(/i.test(word)) throw Error('Unexpected link')
+  // Omit typed destinations, not the surrounding answer. A standalone @
+  // (including one in inline code) is useful prose in a Python lesson.
+  if (/https?:|www\.|mailto:|tel:|[\p{L}\p{N}._%+-]@[\p{L}\p{N}-]|\]\(/iu.test(word)) return ''
   const text = word.replace(/\{\{([a-z]+)\}\}/g, (_, tag: string) => {
     if (!Object.hasOwn(chatLinks, tag)) throw Error('Unknown link')
     const [label, href] = chatLinks[tag as keyof typeof chatLinks]
@@ -35,13 +37,6 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
   function consume(word: string) {
     if (limited || invalid || !word.trim()) return ''
     let rendered: string
-    try {
-      rendered = renderWord(word)
-    } catch {
-      invalid = true
-      return ''
-    }
-
     const token = word.trimStart()
     const marker = token.match(/^`{3,}|^~{3,}/)?.[0]
     const startsLine = !count || word.includes('\n')
@@ -56,7 +51,8 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
         limited = true
         return '…'
       }
-      example += rendered
+      // Leave the entire fence literal, including URLs, decorators and braces.
+      example += word
       if (!fence) {
         fence = marker!
         return ''
@@ -65,12 +61,19 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
       fence = ''
       rendered = example
       example = ''
+    } else {
+      try {
+        rendered = renderWord(word)
+      } catch {
+        invalid = true
+        return ''
+      }
     }
-    if (count >= 75 && /[.!?]$/.test(word)) limited = true
+    if (rendered && count >= 75 && /[.!?]$/.test(word)) limited = true
     else if (count >= 90) {
       limited = true
       // An ellipsis on the closing fence would invalidate the code block.
-      if (!marker) rendered += '…'
+      if (!marker && rendered) rendered += '…'
     }
     return rendered
   }
@@ -96,6 +99,7 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
   const last = consume(pending.trimEnd())
   if (invalid || (fence && !limited) || !count) throw Error('Invalid response')
   if (last) yield last
+  else if (!emitted) yield 'I couldn’t verify that link.'
 }
 
 export async function openChat(

@@ -18,8 +18,10 @@ export const chatLinks = {
   contact: [PHONE, PHONE_HREF],
 } as const
 
-export function isChatLink(href: string | undefined) {
-  return Object.values(chatLinks).some(([, url]) => href === url)
+// GFM also parses bare URLs, references and angle brackets as links. Only
+// accept the exact Markdown the server creates when expanding an action tag.
+export function isChatLink(href: string, source: string) {
+  return Object.values(chatLinks).some(([label, url]) => href === url && source === `[${label}](${url})`)
 }
 
 // Older clients send rendered Markdown back with follow-ups. Only assistant

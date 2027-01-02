@@ -56,7 +56,7 @@ test('answers wrap long words, scroll code and tables, and only link to approved
     '| Python Fundamentals pilot | Invited |',
     '| March 2026 bootcamp | Closed |',
     '',
-    'See [the course](/courses/python-fundamentals) or [call](tel:+16714830219). [untrusted](https://example.org/) ![image](https://example.org/img)',
+    'See [Python Fundamentals](/courses/python-fundamentals) or [(671) 483-0219](tel:+16714830219). [untrusted](https://example.org/) ![image](https://example.org/img)',
   ].join('\n')
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
   vi.stubGlobal('fetch', vi.fn(async () => reply(answer)))
@@ -160,4 +160,26 @@ test('the widget displays approved links but sends action tags with the next que
   expect(JSON.parse(request.mock.calls[1][1].body).history[1]).toEqual({
     role: 'assistant', content: 'Try {{editor}}. {{signup}}',
   })
+})
+
+test('only explicit canonical link markup reaches the browser, never automatic links or references', async () => {
+  const text = [
+    'https://code.shimizu-technology.com/ <https://code.shimizu-technology.com/> ana@example.com',
+    '[typed](/courses) [reference][id]',
+    '',
+    '[id]: /courses',
+    '',
+    '```python',
+    'print("ana@example.com", "https://code.shimizu-technology.com/")',
+    '```',
+    '[Compare courses](/courses)',
+  ].join('\n')
+  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
+  vi.stubGlobal('fetch', vi.fn(async () => reply(text)))
+  render(<ChatWindow onClose={vi.fn()} />)
+  fireEvent.click(screen.getByText('Which course is right for me?'))
+  const log = screen.getByRole('log')
+  await within(log).findByRole('link', { name: 'Compare courses' })
+  expect(log.querySelector('code')?.textContent).toContain('ana@example.com')
+  expect(within(log).getAllByRole('link').map(a => a.textContent)).toEqual(['Compare courses'])
 })

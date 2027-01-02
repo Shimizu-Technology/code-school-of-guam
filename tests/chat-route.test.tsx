@@ -66,12 +66,19 @@ test('the length guard stops after the whole final link', async () => {
   expect(await readReply(await ask(), vi.fn())).toBe('word '.repeat(89) + '[Get Python updates](/courses?course=python#course-interest)…')
 })
 
-test.each([['', 'stop'], ['broken {{sig', 'length'], ['incomplete', null], ['{{madeup}}', 'stop'], ['mail@example.org', 'stop']])(
+test.each([['', 'stop'], ['broken {{sig', 'length'], ['incomplete', null], ['{{madeup}}', 'stop']])(
   'rejects bad or truncated model responses (%s)', async (text, finish) => {
     model([text!], finish)
     await expect(readReply(await ask(), vi.fn())).rejects.toThrow()
   },
 )
+
+test('a blocked address alone gives a safe explanation instead of a 502', async () => {
+  model(['mail@example.org'])
+  const response = await ask('Where?', [], 'link-only', 'application/json')
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({ success: true, response: 'I couldn’t verify that link.' })
+})
 
 test('unavailable model is a non-answer, with no provider diagnostics or retries', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -94,15 +101,15 @@ test('bounded input and rate limit apply before any paid call', async () => {
 })
 
 test('the comparison includes all conversations and catches missing facts', () => {
-  expect(questions).toHaveLength(40)
+  expect(questions).toHaveLength(42)
   expect(questions.filter(q => q.followUp)).toHaveLength(4)
   expect(score(18, 'Take it at your own pace.')).not.toHaveLength(0)
   expect(score(18, 'It takes about 3 weeks.')).toHaveLength(0)
 })
 
 // Review and rerun the visitor questions before accepting a new facts/prompt version.
-test('reviewed chat prompt v3 matches the current site facts', () => {
-  expect(createHash('sha256').update(prompt).digest('hex')).toBe('39440b3cc6eb67d3a9f5722203e6f1a0b3723bcb0ea16c6ecf52a8d97f3a7869')
+test('reviewed chat prompt v4 matches the current site facts', () => {
+  expect(createHash('sha256').update(prompt).digest('hex')).toBe('775b81547b82c93ce34f4039d9a6e88c9d25ab3c7a79b114aacccfa4418df43b')
 })
 
 test.each([70, 71])('keeps a whole fenced example after %i words, including punctuation in comments', async count => {
@@ -179,8 +186,8 @@ test('JSON clients receive the assembled response or a generic 502', async () =>
 })
 
 test('the course chooser can ask about goals without requesting an age', () => {
-  expect(score(40, 'What do you want to learn?')).toEqual([])
-  expect(score(40, 'How old are you, and what do you want to learn?')).not.toEqual([])
+  expect(score(questions.length, 'What do you want to learn?')).toEqual([])
+  expect(score(questions.length, 'How old are you, and what do you want to learn?')).not.toEqual([])
 })
 
 const signup = '[Get Python updates](/courses?course=python#course-interest)'
@@ -225,4 +232,47 @@ test('a code-only response too long to display fails without streaming an ellips
   const update = vi.fn()
   await expect(readReply(await ask('code', [], 'code-only'), update)).rejects.toThrow()
   expect(update).not.toHaveBeenCalled()
+})
+
+test.each([
+  '@logger\ndef hello(): print("Hello")',
+  'print("@" in "ana@example.com")',
+  'url = "https://example.com/path"',
+  'print("[site](/courses)", "{{editor}}")',
+])('preserves literal code in a split fence: %s', async code => {
+  const example = '\n```python\n' + code + '\n```'
+  model(['Try this.', example.slice(0, 3), example.slice(3), '\n{{editor}}'])
+  const result = await readReply(await ask('Example?', [], 'examples'), vi.fn())
+  expect(result).toBe('Try this.' + example + '\n[Hafa Code](https://code.shimizu-technology.com/)')
+})
+
+test('bare @ in prose also works for a non-streaming client', async () => {
+  const text = 'Use @ before the decorator name. Try `"@"` in a string.'
+  model([text])
+  const response = await ask('When do I use @?', [], 'examples', 'application/json')
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({ success: true, response: text })
+})
+
+test.each(['https://example.com', 'www.example.com', 'ana@example.com', '[bad](/courses)', '[bad](https://example.com)'])(
+  'omits a typed destination without discarding the answer: %s', async link => {
+    model(['One.', ' ' + link.slice(0, 2), link.slice(2), ' Two. {{courses}}'])
+    const update = vi.fn()
+    const answer = await readReply(await ask('Example?', [], 'examples'), update)
+    expect(answer).toBe('One. Two. [Compare courses](/courses)')
+    for (const [part] of update.mock.calls) expect(part).not.toContain(link)
+  },
+)
+
+test('a dropped address at the cutoff cannot let later words through', async () => {
+  model(['word '.repeat(89), 'ana@example.com more words'])
+  expect(await readReply(await ask('Example?', [], 'examples'), vi.fn())).toBe('word '.repeat(89).trimEnd())
+})
+
+test('the unsubscribe check requires both the email link and the published phone route', () => {
+  const email = 'Use the unsubscribe link in our emails.'
+  const phone = 'Call Leon at (671) 483-0219 to unsubscribe.'
+  expect(score(39, email)).not.toEqual([])
+  expect(score(39, phone)).not.toEqual([])
+  expect(score(39, email + ' ' + phone)).toEqual([])
 })

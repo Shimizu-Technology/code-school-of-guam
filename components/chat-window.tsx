@@ -104,7 +104,8 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
     const history = previous.filter(turn => !turn.error).slice(-5).flatMap(turn => [
       { role: "user", content: turn.question }, { role: "assistant", content: restoreChatTags(turn.answer) },
     ]);
-    const show = (answer: string, error?: string) => setTurns([...previous, { question, answer, error }]);
+    const show = (answer: string, error?: string) =>
+      setTurns([...previous, { question, answer: dedupeLinkLabels(answer), error }]);
     if (!retry) setInput("");
     // A starter or retry disappears on submit. Keep focus inside the dialog.
     if (document.activeElement !== inputRef.current) dialogRef.current?.focus({ preventScroll: true });
@@ -225,7 +226,11 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
                     <ReactMarkdown
                       remarkPlugins={[remarkGfm]}
                       disallowedElements={["img"]}
-                      urlTransform={(url) => isChatLink(url) ? url : ""}
+                      urlTransform={(url, _key, { position }) => {
+                        if (!position) return "";
+                        const source = turn.answer.slice(position.start.offset, position.end.offset);
+                        return isChatLink(url, source) ? url : "";
+                      }}
                       components={{
                         a: ({ href, children }) => !href ? children : (
                           <a
@@ -284,7 +289,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
                         ),
                       }}
                     >
-                      {dedupeLinkLabels(turn.answer)}
+                      {turn.answer}
                     </ReactMarkdown>
                   </div>
                 )}

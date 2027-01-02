@@ -202,7 +202,7 @@ Verify OpenRouter prompt logging and sharing are off before rollout. Requests pi
 require zero data retention and deny data collection. A rejected route must fail closed.
 
 Before a prompt or facts change, review the expected facts in `scripts/chat-questions.ts`.
-It includes the 24 January visitor turns and 16 additional cases. With approval for paid
+It includes the 24 January visitor turns and 18 additional cases. With approval for paid
 calls, use a private directory outside the checkout and an authorized key file containing
 an `OPENROUTER_API_KEY=` line. Alternatively omit the path and provide that variable to
 the command only. Never put a key on the command line.
@@ -219,11 +219,14 @@ with the comparison, with a separate limit of two calls.
 For an authorized signup regression check, use
 `npm run chat:check -- signup "$RESULTS" haiku "$KEY_FILE"`. It runs four turns in one
 conversation (Q3, Q11, Q5, Q3) under the same budget. Each response must include
-the Python signup link. Report these checks separately from the 40-question run.
+the Python signup link. For an authorized regression pass, `affected` runs the two
+Python examples, two phone questions and unsubscribe. `verify` runs the full 42 once.
+Both take the same arguments as `spot` and have separate call counts in the same
+ledger. Report targeted checks separately from the full set.
 
 Use `all` for the three-way comparison, or a comma-separated selection. Each full run uses
-40 calls per model, at most two at a time, with no retries. Use the same results directory
-and one process throughout. The ledger caps the full comparisons at 200 calls and total spend at $2, including
+42 calls per model, at most two at a time, with no retries. Use the same results directory
+and one process throughout. The ledger caps `run` comparisons at 200 calls and total spend at $2, including
 a $0.50 reserve for the legacy baseline and $0.005 per unreported call. The separate
 `scripts/chat-before.ts` captured that public baseline once. Do not replay it without separate approval.
 No model calls run in CI.
