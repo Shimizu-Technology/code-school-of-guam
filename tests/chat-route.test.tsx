@@ -286,9 +286,21 @@ test.each(['https://example.com', 'www.example.com', 'ana@example.com', '[bad](/
   },
 )
 
+test('a dropped Markdown link does not count as showing the signup tag', async () => {
+  const start = 'word '.repeat(73)
+  model([start, '[{{signup}}](/courses) Done.\n\n{{signup}}'])
+  expect(await readReply(await ask('Updates?', [], 'dropped-link'), vi.fn())).toBe(start + 'Done.\n\n' + signup)
+})
+
+test('a tag followed by prose on the same line cannot displace the final action', async () => {
+  const sentence = 'word '.repeat(74) + 'Done.'
+  model([sentence, '\n\n{{login}} ', 'is only for existing students.', '\n\n{{sign', 'up}}'])
+  expect(await readReply(await ask('Updates?', [], 'inline-link'), vi.fn())).toBe(sentence + '\n\n' + signup)
+})
+
 test.each(['stop', 'length'])('keeps a trailing action tag after the prose cutoff (finish %s)', async finish => {
   const sentence = 'word '.repeat(74) + 'Done.'
-  model([sentence, '\n{{signup}}', ' extra {{invalid}} words'], finish)
+  model([sentence, '\n{{signup}}', '\nextra {{invalid}} words'], finish)
   expect(await readReply(await ask(), vi.fn())).toBe(sentence + '\n' + signup)
 })
 

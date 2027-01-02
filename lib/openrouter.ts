@@ -44,6 +44,7 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
   let example = ''
   let lastExample = ''
   let closed = false
+  let candidate = ''
   const shown = new Set<string>()
 
   // Prose streams word by word. A fenced example is a single unit, even if a
@@ -54,13 +55,21 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
       // Past the prose cutoff, keep one valid action tag on its own line, such
       // as a trailing {{signup}}, unless it was already shown. Drop the rest,
       // including anything after a fence opens.
+      // Whitespace belongs to the next word, which tells us how the line ended.
+      if (candidate) {
+        const link = candidate
+        candidate = ''
+        if (word.includes('\n')) {
+          closed = true
+          return link
+        }
+      }
       const token = word.trimStart()
       if (/^`{3,}|^~{3,}/.test(token)) closed = true
       const tag = token.match(/^\{\{([a-z]+)\}\}$/)?.[1]
       if (fence || closed || !word.includes('\n') || !tag || !Object.hasOwn(chatLinks, tag) || shown.has(tag)) return ''
-      closed = true
-      const [label, href] = chatLinks[tag as keyof typeof chatLinks]
-      return word.slice(0, word.length - token.length) + `[${label}](${href})`
+      candidate = renderWord(word, lastExample)
+      return ''
     }
     let rendered: string
     const token = word.trimStart()
@@ -91,7 +100,9 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
     } else {
       try {
         rendered = renderWord(word, lastExample)
-        for (const [, tag] of word.matchAll(/\{\{([a-z]+)\}\}/g)) shown.add(tag)
+        if (rendered) {
+          for (const [, tag] of word.matchAll(/\{\{([a-z]+)\}\}/g)) shown.add(tag)
+        }
       } catch {
         invalid = true
         return ''
@@ -127,6 +138,7 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
   const last = consume(pending.trimEnd())
   if (invalid || (fence && !limited) || !count) throw Error('Invalid response')
   if (last) yield last
+  else if (candidate) yield candidate
   else if (!emitted) yield 'I couldn’t verify that link.'
 }
 
