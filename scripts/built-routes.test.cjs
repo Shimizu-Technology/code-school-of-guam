@@ -70,7 +70,7 @@ for (const [route, html] of pages) {
   })
 }
 
-test('published routes enforce offer accuracy and Python-only AI-voice disclosure', () => {
+test('published routes enforce offer accuracy and keep AI-voice copy off the pages', () => {
   const offers = [
     ['/courses/python-fundamentals', 'python', 'February 6, 2027', '$229'],
     ['/courses/ai-for-everyone', 'ai-for-everyone', 'February 27, 2027', '$69'],

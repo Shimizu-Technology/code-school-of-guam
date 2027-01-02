@@ -65,10 +65,8 @@ export default function PythonFundamentalsPage() {
             ))}
           </ol>
         </div>
-      </section>
 
-      <section className="d-day i-band">
-        <div className="d-wrap i-asks">
+        <div className="d-wrap i-asks i-gap">
           <h2>Before you join</h2>
           <Questions items={[
             { q: "How long is each lesson?", a: <p>{LESSON_FORMAT_SUMMARY}</p> },
