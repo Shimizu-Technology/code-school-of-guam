@@ -5,7 +5,8 @@ import { markdownLinks } from '../lib/chat-links'
 const python = /Python/i
 const comingSoon = /coming soon/i
 const noDate = /\b(?:no|without|hasn.t|haven.t|not|isn.t|don.t|yet)\b.*?\bdate\b|\bdate\b.*?\b(?:yet|unannounced|unknown|not|isn.t|hasn.t|unset|unconfirmed)\b/i
-const noCalendarDate = /^(?![\s\S]*\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?|20\d\d|\d{1,2}[/-]\d{1,2})\b)/i
+// Case-sensitive so the modal "may" passes; a capitalized "May I/we/you…" passes too.
+const noCalendarDate = /^(?![\s\S]*\b(?:J[Aa][Nn](?:uary)?|F[Ee][Bb](?:ruary)?|M[Aa][Rr](?:ch)?|A[Pp][Rr](?:il)?|May(?!\s+(?:I|we|you|they|be|not|also|want|need|have|help)\b)|MAY|J[Uu][Nn]e?|J[Uu][Ll]y?|A[Uu][Gg](?:ust)?|S[Ee][Pp](?:t(?:ember)?)?|O[Cc][Tt](?:ober)?|N[Oo][Vv](?:ember)?|D[Ee][Cc](?:ember)?|20\d\d|\d{1,2}[/-]\d{1,2})\b)/
 const everyoneList = /\]\((?:https:\/\/codeschoolofguam\.com)?\/courses\?course=ai-for-everyone#course-interest\)/
 const advancedList = /\]\((?:https:\/\/codeschoolofguam\.com)?\/courses\?course=advanced-ai#course-interest\)/
 const parent = /parent|guardian/i

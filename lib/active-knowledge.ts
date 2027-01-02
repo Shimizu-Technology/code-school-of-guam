@@ -5,7 +5,7 @@ export const ACTIVE_KNOWLEDGE_VERSION = '2027-course-launch-v11';
 // SHA-256 of each listed filename, NUL, file bytes, NUL in list order.
 // Recompute and change this with every reviewed source update. The upload script
 // refuses a mismatched bundle; different revisions cannot publish one manifest.
-export const ACTIVE_KNOWLEDGE_SOURCE_SHA256 = 'e1f959355f044861b40ff47d352f40b405bbc715a67b255b9acbc66e473a81f6';
+export const ACTIVE_KNOWLEDGE_SOURCE_SHA256 = 'c50be8cd05e3fda1b6b84e2516d75d4973a3ff45aa91b5485bae20d655bffe39';
 export const ACTIVE_KNOWLEDGE_MANIFEST_ID = `${ACTIVE_KNOWLEDGE_VERSION}::${ACTIVE_KNOWLEDGE_SOURCE_SHA256}::manifest`;
 
 export const ACTIVE_KNOWLEDGE_FILES = [

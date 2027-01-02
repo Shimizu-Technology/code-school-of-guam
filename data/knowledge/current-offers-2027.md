@@ -33,4 +33,4 @@ The March 2026 full bootcamp began March 2 and is closed to new students. Enroll
 
 ## Policy and pricing questions
 
-The Python opening date is confirmed. Both AI opening dates are planned. Point to the bootcamp archive for historical March 2026 bootcamp tuition. Do not use the March 2026 bootcamp policies as terms for a current course. Direct a prospective learner to codeschoolofguam@gmail.com for the written terms of a specific course or cohort. CSG presents access, meetings, rescheduling, and refund terms in writing before taking payment.
+The Python opening date is confirmed. Neither AI course has an opening date yet; both are coming soon. Point to the bootcamp archive for historical March 2026 bootcamp tuition. Do not use the March 2026 bootcamp policies as terms for a current course. Direct a prospective learner to codeschoolofguam@gmail.com for the written terms of a specific course or cohort. CSG presents access, meetings, rescheduling, and refund terms in writing before taking payment.
