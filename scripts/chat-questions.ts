@@ -5,8 +5,9 @@ import { markdownLinks } from '../lib/chat-links'
 const python = /Python/i
 const comingSoon = /coming soon/i
 const noDate = /\b(?:no|without|hasn.t|haven.t|not|isn.t|don.t|yet)\b.*?\bdate\b|\bdate\b.*?\b(?:yet|unannounced|unknown|not|isn.t|hasn.t|unset|unconfirmed)\b/i
-// "May" counts as a month only next to a day number or after a date word, so the modal "may" passes.
-const mayDate = String.raw`may(?=\s+\d)|(?<=\d(?:st|nd|rd|th)?\s+(?:of\s+)?)may|(?<=\b(?:in|by|until|before|after|early|late|mid|through|from|of|this|next|opens?|opening)\s+)may(?!\s+(?:i|we|you|they|adults|teens|learners|parents|be|not|also|join|sign|want|need|have|help|apply|still)\b)`
+// "May" counts as a month next to a day number, after a date preposition or "mid-", or after
+// "this/next/opens/early/late" at a clause end, so modal uses ("This may change.") pass.
+const mayDate = String.raw`may(?=\s+\d)|(?<=\d(?:st|nd|rd|th)?\s+(?:of\s+)?)may|(?<=\b(?:in|by|until|before|after|through|since|for|around|from|starting|launching|expected)\s+)may|(?<=\bmid[-\s]+)may|(?<=\b(?:this|next|opens?|opening|early|late)[-\s]+)may(?=\s*(?:[.,!?;)]|$)|\s+(?:or|and|to|at|on|in)\b)`
 export const noCalendarDate = new RegExp(String.raw`^(?![\s\S]*\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|${mayDate}|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|20\d\d|\d{1,2}[/-]\d{1,2})\b)`, 'i')
 const everyoneList = /\]\((?:https:\/\/codeschoolofguam\.com)?\/courses\?course=ai-for-everyone#course-interest\)/
 const advancedList = /\]\((?:https:\/\/codeschoolofguam\.com)?\/courses\?course=advanced-ai#course-interest\)/

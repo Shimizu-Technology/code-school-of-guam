@@ -117,9 +117,9 @@ test.each([
     ? '[AI for Everyone updates](/courses?course=ai-for-everyone#course-interest)'
     : '[Advanced AI updates](/courses?course=advanced-ai#course-interest)'
   const base = `Coming soon. There's no opening date yet, and pricing isn't set. ${link}`
-  for (const ok of ['May adults join the email list? Yes.', 'You may join the list.', 'MAY I help?'])
+  for (const ok of ['May adults join the email list? Yes.', 'You may join the list.', 'MAY I help?', 'This may change.', 'Joining early may get you updates first.', 'The opening may take a while.'])
     expect(score(index, `${base} ${ok}`)).not.toContain(String(noCalendarDate))
-  for (const bad of ['It opens may 5.', 'It opens May 5.', 'Planned for 5 May.', 'Maybe in May.', 'Opens March 1.', 'feb 27'])
+  for (const bad of ['It opens may 5.', 'It opens May 5.', 'Planned for 5 May.', 'Maybe in May.', 'By May you can enroll.', 'Planned for May.', 'Launching mid-May.', 'It opens next May.', 'Opens in early May.', 'Opens March 1.', 'feb 27'])
     expect(score(index, `${base} ${bad}`)).toContain(String(noCalendarDate))
 })
 
