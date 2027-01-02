@@ -143,3 +143,21 @@ test('the signup link supplies its own label', async () => {
   const link = await within(screen.getByRole('log')).findByRole('link')
   expect(link.parentElement!.textContent).toBe('Get Python updates')
 })
+
+test('the widget displays approved links but sends action tags with the next question', async () => {
+  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
+  const request = vi.fn()
+    .mockResolvedValueOnce(reply('Try [Hafa Code](https://code.shimizu-technology.com/). [Get Python updates](/courses?course=python#course-interest)'))
+    .mockResolvedValueOnce(reply('Done.'))
+  vi.stubGlobal('fetch', request)
+  render(<ChatWindow onClose={vi.fn()} />)
+  fireEvent.click(screen.getByText('Which course is right for me?'))
+  await screen.findByRole('link', { name: 'Get Python updates' })
+  const input = screen.getByRole('textbox')
+  fireEvent.change(input, { target: { value: 'How much is Python and how do I sign up?' } })
+  fireEvent.keyDown(input, { key: 'Enter' })
+  await screen.findByText('Done.')
+  expect(JSON.parse(request.mock.calls[1][1].body).history[1]).toEqual({
+    role: 'assistant', content: 'Try {{editor}}. {{signup}}',
+  })
+})

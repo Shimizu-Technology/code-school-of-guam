@@ -215,7 +215,11 @@ npm run chat:check -- report "$RESULTS/<run>-haiku.jsonl"
 
 Use `npm run chat:check -- spot "$RESULTS" haiku "$KEY_FILE"` for a separately authorized
 two-question check of the course chooser and signup link. It shares the $2 cap and ledger
-with the comparison, with a separate limit of two calls. Report those results separately.
+with the comparison, with a separate limit of two calls.
+For an authorized signup regression check, use
+`npm run chat:check -- signup "$RESULTS" haiku "$KEY_FILE"`. It runs four turns in one
+conversation (Q3, Q11, Q5, Q3) under the same budget. Each response must include
+the Python signup link. Report these checks separately from the 40-question run.
 
 Use `all` for the three-way comparison, or a comma-separated selection. Each full run uses
 40 calls per model, at most two at a time, with no retries. Use the same results directory

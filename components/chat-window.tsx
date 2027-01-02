@@ -7,7 +7,7 @@ import remarkGfm from "remark-gfm";
 
 import { PHONE, PHONE_HREF } from "@/lib/facts";
 import { readReply } from "@/lib/chat-stream";
-import { dedupeLinkLabels, isChatLink } from "@/lib/chat-links";
+import { dedupeLinkLabels, isChatLink, restoreChatTags } from "@/lib/chat-links";
 
 const starters = ["Which course is right for me?", "Can my teen join?", "How long does Python take?", "What’s a for loop?"];
 
@@ -102,7 +102,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
     requestRef.current = controller;
     const previous = retry ? turns.slice(0, -1) : turns;
     const history = previous.filter(turn => !turn.error).slice(-5).flatMap(turn => [
-      { role: "user", content: turn.question }, { role: "assistant", content: turn.answer },
+      { role: "user", content: turn.question }, { role: "assistant", content: restoreChatTags(turn.answer) },
     ]);
     const show = (answer: string, error?: string) => setTurns([...previous, { question, answer, error }]);
     if (!retry) setInput("");
@@ -219,7 +219,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
                     </div>
                   </div>
                 ) : !turn.answer ? (
-                  <span className="flex items-center gap-2"><Loader2 className="h-4 w-4 motion-safe:animate-spin" />Thinking…</span>
+                  <span className="flex items-center gap-2"><Loader2 aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" />Thinking…</span>
                 ) : (
                   <div className="chat-markdown text-sm leading-relaxed">
                     <ReactMarkdown

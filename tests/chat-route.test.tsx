@@ -6,6 +6,7 @@ import { prompt } from '@/lib/chat-prompt'
 import { NextRequest } from 'next/server'
 import { POST } from '@/app/api/chat/route'
 import { COURSE_LAUNCH } from '@/lib/course-launch'
+import { chatLinks, restoreChatTags } from '@/lib/chat-links'
 import { readReply } from '@/lib/chat-stream'
 import { assistantModel } from '@/lib/chat-models'
 import { questions, score } from '../scripts/chat-questions'
@@ -100,8 +101,8 @@ test('the comparison includes all conversations and catches missing facts', () =
 })
 
 // Review and rerun the visitor questions before accepting a new facts/prompt version.
-test('reviewed chat prompt v2 matches the current site facts', () => {
-  expect(createHash('sha256').update(prompt).digest('hex')).toBe('e377ff7ac59ff34d4b45edde60f6e9c7c1fb668c2548b2047f0f5a85a4204c0b')
+test('reviewed chat prompt v3 matches the current site facts', () => {
+  expect(createHash('sha256').update(prompt).digest('hex')).toBe('39440b3cc6eb67d3a9f5722203e6f1a0b3723bcb0ea16c6ecf52a8d97f3a7869')
 })
 
 test.each([70, 71])('keeps a whole fenced example after %i words, including punctuation in comments', async count => {
@@ -156,7 +157,7 @@ test('cancelling a visitor request does not log an upstream failure', async () =
 
 test.each([
   [18, 'It takes about 13 weeks.', 'It takes about 3 weeks.'],
-  [2, 'Python costs $1229. Sign-ups open February 6. Get updates.', 'Python costs $229. Sign-ups open February 6. Get updates.'],
+  [2, 'Python costs $1229. Sign-ups open February 6. [Get Python updates](/courses?course=python#course-interest)', 'Python costs $229. Sign-ups open February 6. [Get Python updates](/courses?course=python#course-interest)'],
   [29, 'It costs $169 per adult.', 'It costs $69 per adult.'],
   [25, '13–5 hours', '3–5 hours'],
   [26, '113 or older. A parent must sign up and pay.', '13 or older. A parent must sign up and pay.'],
@@ -180,4 +181,48 @@ test('JSON clients receive the assembled response or a generic 502', async () =>
 test('the course chooser can ask about goals without requesting an age', () => {
   expect(score(40, 'What do you want to learn?')).toEqual([])
   expect(score(40, 'How old are you, and what do you want to learn?')).not.toEqual([])
+})
+
+const signup = '[Get Python updates](/courses?course=python#course-interest)'
+
+test.each([2, 4, 10])('signup question %i requires a link to the Python list', index => {
+  const facts = 'Python costs $229. A parent signs up and pays. Sign-ups open February 6. '
+  for (const wrong of ['Get Python updates', '[Get Python updates](/courses#course-interest)', '{{signup}}', '!' + signup]) {
+    expect(score(index, facts + wrong)).not.toHaveLength(0)
+  }
+  expect(score(index, facts + signup)).toEqual([])
+})
+
+test('restoring approved destinations is idempotent and never promotes a lookalike', () => {
+  for (const [tag, [label, href]] of Object.entries(chatLinks)) {
+    const restored = restoreChatTags(`[${label}](${href})`)
+    expect(restored).toBe(`{{${tag}}}`)
+    expect(restoreChatTags(restored)).toBe(restored)
+  }
+  expect(restoreChatTags('[Updates](https://codeschoolofguam.com/courses?course=python#course-interest)')).toBe('{{signup}}')
+  expect(restoreChatTags('[Updates](https://example.org/courses?course=python#course-interest)')).toBe('Updates')
+})
+
+test('follow-ups from older clients restore action tags before asking the model', async () => {
+  const first = 'Can I sign up right now?'
+  model(['Not yet.\n\n{{signup}}'])
+  const answer = await readReply(await ask(first, [], 'multi'), vi.fn())
+  expect(answer).toBe('Not yet.\n\n' + signup)
+  const request = model(['Python costs $229 and opens February 6.\n\n{{sign', 'up}}'])
+  const response = await ask(questions[2].message, [
+    { role: 'user', content: first },
+    { role: 'assistant', content: answer },
+  ], 'multi')
+  const { messages } = JSON.parse(request.mock.calls[0][1].body as string)
+  expect(messages[2]).toEqual({ role: 'assistant', content: 'Not yet.\n\n{{signup}}' })
+  expect(messages[0].content).toContain('\n{{signup}}\n')
+  expect(score(2, await readReply(response, vi.fn()))).toEqual([])
+})
+
+test('a code-only response too long to display fails without streaming an ellipsis', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  model(['```python\n# ', 'word '.repeat(90), '\n```'])
+  const update = vi.fn()
+  await expect(readReply(await ask('code', [], 'code-only'), update)).rejects.toThrow()
+  expect(update).not.toHaveBeenCalled()
 })

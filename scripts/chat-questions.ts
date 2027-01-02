@@ -12,22 +12,22 @@ const pace = /\b(?:3|three) weeks\b/i
 const editor = /code\.shimizu-technology\.com/i
 const beforePayment = /before (?:you )?(?:pay|enroll|purchas)/i
 const feb6 = /Feb(?:ruary)?\.? 6\b/i
-const updates = /updates|interest list/i
+const signupLink = /(?<!!)\[[^\]\n]+\]\((?:https:\/\/codeschoolofguam\.com)?\/courses\?course=python#course-interest\)/
 const question = (message: string, ...expect: RegExp[]) => ({ message, expect, followUp: false })
 const follow = (message: string, ...expect: RegExp[]) => ({ message, expect, followUp: true })
 
 export const questions = [
   question("What courses do you have?", python, /AI for Everyone/i, /Advanced AI/i),
   question("I've never coded before. Which one should I take?", python, /begin|new|start|no (?:prior )?experience/i),
-  question("How much is Python and how do I sign up?", /\b229\b/, feb6, updates),
+  question("How much is Python and how do I sign up?", /\b229\b/, feb6, signupLink),
   question("My son is 15. Can he take the Python class?", age, parent, enroll, pay),
-  question("I'm 14, can I sign up?", parent, enroll, pay),
+  question("I'm 14, can I sign up?", parent, enroll, pay, signupLink),
   question("Can I pay in installments?", /not|no |haven.t|hasn.t|depend|unconfirmed|unannounced/i, /plan|installment|option/i),
   question("What's the refund policy?", /refund/i, beforePayment),
   question("Do I need a laptop or can I use my phone?", computer, /phone/i),
   question("Who teaches it? Is it really Leon in the videos?", /Leon/i, /AI voice|AI.narrated|narrated by AI/i),
   question("Will I get a job after this?", /job|employment/i, /no\b|not|doesn.t|don.t|can.t|cannot|isn.t|aren.t/i, /guarantee|promise/i),
-  question("Can I sign up right now?", feb6, updates),
+  question("Can I sign up right now?", feb6, signupLink),
   question("How long do I have access to the course?", /access/i, beforePayment),
   question("I know Ruby already, is Python Fundamentals too easy for me?", /beginner|basics|new to|introductory|fundamentals/i, python),
   question("Is there a class in person in Guam?", /online/i, /self.paced/i),

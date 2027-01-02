@@ -22,6 +22,16 @@ export function isChatLink(href: string | undefined) {
   return Object.values(chatLinks).some(([, url]) => href === url)
 }
 
+// Older clients send rendered Markdown back with follow-ups. Only assistant
+// turns use this conversion. Visitor questions stay verbatim.
+export function restoreChatTags(answer: string) {
+  return answer.replace(/\[([^\]\n]*)\]\(([^)\s]+)\)/g, (_, label: string, href: string) => {
+    const match = Object.entries(chatLinks).find(([, [, url]]) =>
+      href === url || (url.startsWith('/') && href === `https://codeschoolofguam.com${url}`))
+    return match ? `{{${match[0]}}}` : label
+  })
+}
+
 // Remove a repeated lead-in only when followed by the same approved link.
 // Preserve introductions on other topics and any text inside code examples.
 export function dedupeLinkLabels(markdown: string) {

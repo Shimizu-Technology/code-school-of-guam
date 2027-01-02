@@ -64,23 +64,26 @@ async function main() {
   const names = (selection === 'all' ? Object.keys(models) : selection.split(',')) as Candidate[]
   if (new Set(names).size !== names.length || !names.every(name => Object.hasOwn(models, name)) || questions.length !== 40) throw Error('Select all, haiku, luna or flash')
   const spot = command === 'spot'
-  if (spot && names.length !== 1) throw Error('Choose one model for the spot check')
-  const indices = spot ? [questions.length, 2] : [...questions.keys()]
+  const signup = command === 'signup'
+  if ((spot || signup) && names.length !== 1) throw Error('Choose one model for the spot check')
+  // Repeat Q3 on turn four, with links from prior answers in the history.
+  const indices = signup ? [2, 10, 4, 2] : spot ? [questions.length, 2] : [...questions.keys()]
   for (const name of names) await price(name, indices.length)
   if (command === 'estimate') return
-  if ((!spot && command !== 'run') || !directory) throw Error('Use report, estimate, spot or run')
+  if ((!spot && !signup && command !== 'run') || !directory) throw Error('Use report, estimate, spot, signup or run')
   const key = getKey(keyPath)
   if (!key) throw Error('Missing key')
   mkdirSync(directory, { recursive: true, mode: 0o700 })
   const ledger = join(directory, 'spend.jsonl')
   const entries = existsSync(ledger) ? readFileSync(ledger, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line)) : []
-  let calls = entries.filter(e => e.call && Boolean(e.spot) === spot).length
-  const callLimit = spot ? 2 : 200
+  // Older ledgers recorded only the spot flag.
+  let calls = entries.filter(e => e.call && (e.mode ?? (e.spot ? 'spot' : 'run')) === command).length
+  const callLimit = command === 'run' ? 200 : indices.length
   // Reserve $0.50 for the legacy public baseline (no billing data). Debit
   // $0.005 before every call, refund only after OpenRouter reports usage.
   let spent = 0.50 + entries.reduce((sum, entry) => sum + entry.debit, 0)
   function debit(amount: number, call: boolean) {
-    appendFileSync(ledger, JSON.stringify({ debit: amount, call, spot }) + '\n', { mode: 0o600 })
+    appendFileSync(ledger, JSON.stringify({ debit: amount, call, mode: command }) + '\n', { mode: 0o600 })
     spent += amount
   }
   const stamp = Date.now()
@@ -90,7 +93,7 @@ async function main() {
     let history: ChatMessage[] = []
     for (const index of indices) {
       const { message, followUp } = checks[index]
-      if (!followUp) history = []
+      if (!followUp && !signup) history = []
       if (calls >= callLimit || spent + 0.005 > 2 || Buffer.byteLength(prompt + JSON.stringify(history) + message) > 14000) {
         throw Error('Budget or input limit')
       }
@@ -113,6 +116,7 @@ async function main() {
       const cost = row.usage?.cost
       if (typeof cost === 'number' && cost >= 0) debit(cost - 0.005, false)
       console.log(name, index + 1, row.status, row.ms, cost ?? 'reserved')
+      if (signup && row.status !== 200) break
       if (row.status === 401 || row.status === 402 || row.status === 429 || (row.status !== 200 && index === indices[0])) break
     }
     report(output)

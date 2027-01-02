@@ -6,5 +6,5 @@ export const models = {
   flash: { id: 'deepseek/deepseek-v4.1-flash-1214', host: 'deepinfra/fp8', company: 'DeepInfra' },
 } as const
 
-// Tied on the visitor questions, with the shortest median time to first word and worst-case wait among the finalists.
+// Most expected facts and the shortest median time to first word and worst-case wait among the finalists.
 export const assistantModel = models.haiku

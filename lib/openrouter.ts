@@ -1,7 +1,7 @@
 import OpenAI from 'openai'
 import { assistantModel, models } from './chat-models'
 import { prompt } from './chat-prompt'
-import { chatLinks } from './chat-links'
+import { chatLinks, restoreChatTags } from './chat-links'
 
 export type ChatMessage = { role: 'user' | 'assistant', content: string }
 type Model = (typeof models)[keyof typeof models]
@@ -26,6 +26,7 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
   let count = 0
   let limited = false
   let invalid = false
+  let emitted = false
   let fence = ''
   let example = ''
 
@@ -47,6 +48,11 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
     count++
     if (fence || (startsLine && marker)) {
       if (count > 90) {
+        // Dropping the example is only safe if there is still an answer.
+        if (!emitted) {
+          invalid = true
+          return ''
+        }
         limited = true
         return '…'
       }
@@ -80,7 +86,10 @@ async function* words(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompleti
     pending = parts.pop() ?? ''
     for (const word of parts) {
       const text = consume(word)
-      if (text) yield text
+      if (text) {
+        emitted = true
+        yield text
+      }
     }
   }
   if (finish !== 'stop' && !(limited && finish === 'length')) throw Error('Incomplete response')
@@ -101,7 +110,13 @@ export async function openChat(
   const request = {
     model: model.id,
     provider: { only: [model.host], allow_fallbacks: false, data_collection: 'deny', zdr: true },
-    messages: [{ role: 'system' as const, content: prompt }, ...history, { role: 'user' as const, content: message }],
+    messages: [
+      { role: 'system' as const, content: prompt },
+      ...history.map(turn => turn.role === 'assistant'
+        ? { ...turn, content: restoreChatTags(turn.content) }
+        : turn),
+      { role: 'user' as const, content: message },
+    ],
     stream: true as const, stream_options: { include_usage: true },
     reasoning: { effort: 'low', exclude: true },
     max_tokens: 640,
