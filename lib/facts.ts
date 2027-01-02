@@ -6,7 +6,8 @@ export type Opening = ReturnType<typeof parseOpening>
 export function parseOpening(course: Course) {
   const [weekday, monthDay, year] = course.openingDate.split(", ")
   const [month, day] = monthDay.split(" ")
-  return { label: course.openingLabel, prefix: course.openingPrefix, weekday, month, day: Number(day), year: Number(year), date: new Date(`${month} ${day}, ${year} 00:00:00`) }
+  const opened = "signup" in course && course.signup.open
+  return { label: opened ? "Opened" : course.openingLabel, prefix: opened ? "Opened" : course.openingPrefix, weekday, month, day: Number(day), year: Number(year), date: new Date(`${month} ${day}, ${year} 00:00:00`) }
 }
 
 export const python = COURSE_LAUNCH.python

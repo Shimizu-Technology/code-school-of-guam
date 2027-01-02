@@ -56,6 +56,7 @@ export default function CoursesPage() {
           <div className="i-compare">
             {COURSES.map(({ id, course, opens, finish, format, need }) => {
               const [price, includes] = course.offer.split(" · ")
+              const action = "signup" in course ? course.signup : { href: course.interestHref, label: course.updateLabel }
               return (
                 <article key={id} data-course={id}>
                   <h3><Link href={course.href}>{course.title}</Link></h3>
@@ -66,7 +67,7 @@ export default function CoursesPage() {
                     <div><dt>Format</dt><dd>{format}</dd></div>
                     <div><dt>You need</dt><dd>{need}{id === "advanced" ? <>. <Link href={`${course.href}#computer`}>Check yours</Link></> : null}</dd></div>
                   </dl>
-                  <Link href={course.interestHref} className="d-link">{course.updateLabel}</Link>
+                  <Link href={action.href} className="d-link">{action.label}</Link>
                 </article>
               )
             })}
@@ -79,7 +80,9 @@ export default function CoursesPage() {
           <div>
             <h2>Get course updates</h2>
             <p>Pick any that interest you. We’ll email you dates and enrollment updates for those courses.</p>
-            <p>{PYTHON_ENROLLMENT} Joining the list doesn’t hold a seat.</p>
+            <p>{PYTHON_ENROLLMENT}</p>
+            {python.signup.open && <Link className="d-btn" href={python.signup.href}>{python.signup.label}</Link>}
+            <p>Joining the list doesn’t hold a seat.</p>
           </div>
           <div className="i-card">
             <UnifiedInquiryForm defaultMode="course" readQueryCourse />

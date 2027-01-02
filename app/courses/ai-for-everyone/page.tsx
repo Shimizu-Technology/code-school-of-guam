@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { NoticeTry } from "@/components/courses/notice-try"
 import { fromFaq } from "@/components/site/faq-answer"
-import { Facts, Join, LIST_NOTE, openingFact, priceFact, Questions } from "@/components/site/parts"
+import { Facts, Join, AI_LIST_NOTE, openingFact, priceFact, Questions } from "@/components/site/parts"
 import { courseDescription } from "@/lib/course-launch"
 import { everyone as course, everyoneOpens, HOW_IT_RUNS } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
@@ -85,7 +85,7 @@ export default function AiForEveryonePage() {
         </div>
       </section>
 
-      <Join hour={13} title="Get a note when AI for Everyone opens" href={course.interestHref} label={course.updateLabel}>{LIST_NOTE}</Join>
+      <Join hour={13} title="Get a note when AI for Everyone opens" href={course.interestHref} label={course.updateLabel}>{AI_LIST_NOTE}</Join>
     </div>
   )
 }

@@ -329,7 +329,7 @@ export function UnifiedInquiryForm({
 
             <fieldset aria-describedby="signup-age">
               <legend className="text-base font-medium text-slate-900">
-                Who are you looking for? <span className="text-ruby-700">*</span>
+                Who is this for? <span className="text-ruby-700">*</span>
               </legend>
               <p id="signup-age" className="mt-2 text-sm leading-5 text-slate-600">
                 If you&apos;re under 18, a parent or guardian must join the interest list for you using their own email address. Python Fundamentals is for anyone 13 or older.

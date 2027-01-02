@@ -14,8 +14,17 @@ const EXPECTED_ADVANCED_AI_REQUIREMENTS =
   "An Apple Silicon Mac (M1 or newer, macOS 14 or later), or a Windows laptop with at least 8 GB of memory that passes our 2-minute LM Studio check. Intel Macs, tablets and Chromebooks can't do this course. 16 GB of memory is recommended. You'll also need a free personal Google account (not a work account) and a free ChatGPT or Claude account."
 
 const PYTHON_AGE = 'Python Fundamentals is for anyone 13 or older. When enrollment opens, a parent or guardian must handle enrollment and payment for learners under 18.'
-const PYTHON_STATUS = 'Public enrollment is closed. The course opens Saturday, February 6, 2027 (Guam time). Enrollment opens that day.'
-const PYTHON_ENROLLMENT = 'Public enrollment is closed. Enrollment for Python Fundamentals opens Saturday, February 6, 2027 (Guam time).'
+const PREOPEN_STATUS = 'Sign-ups open Saturday, February 6. Get an email when they do.'
+const launch = ts.transpileModule(fs.readFileSync('lib/course-launch.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } })
+const config = {}
+new Function('exports', launch.outputText)(config)
+const checkout = config.PYTHON_CHECKOUT_URL
+const PYTHON_STATUS = checkout ? 'Sign-ups are open. Start at your own pace.' : PREOPEN_STATUS
+const PYTHON_LABEL = checkout ? 'Sign up for Python' : 'Get Python updates'
+const PYTHON_HREF = checkout ?? '/courses?course=python#course-interest'
+const PYTHON_ENROLLMENT = `Python Fundamentals — ${PYTHON_STATUS}`
+const PYTHON_OPENING = checkout ? 'Opened' : 'Opens'
+const AGE_ON_SITE = checkout ? PYTHON_AGE.replace('When enrollment opens, a parent', 'A parent') : PYTHON_AGE
 
 const routes = [
   '/',
@@ -87,6 +96,9 @@ test('published routes enforce offer accuracy and keep AI-voice copy off the pag
       /March 27|Mar 27|12 short|six captioned|three weeks|meeting notes|invitation.only|four live labs|4 live labs|short live classes|Guam.s first|100% completion|Python Automation|SQL and Data Basics|Ruby Fundamentals|JavaScript Fundamentals|AI Engineering with Python|Agent Workflows for Developers|Who teaches|98 distinct|98 attendees|wonderful seminar/i,
       route,
     )
+    assert.doesNotMatch(publicCopy, /Public enrollment is closed|real-world use/i, route)
+    if (checkout) assert.ok(!publicCopy.includes(PREOPEN_STATUS), route)
+    if (route === '/courses/advanced-ai' || route === '/courses/ai-for-everyone') assert.ok(!publicCopy.includes(PYTHON_STATUS), route)
     assert.doesNotMatch(publicCopy, /\$59|\$149|\$199|\$249|\$299|\$350|\$575|\$600|\$750|\$925|\$1,500/, route)
 
     // The bootcamp's old plan lives on the archive page only.
@@ -106,21 +118,23 @@ test('published routes enforce offer accuracy and keep AI-voice copy off the pag
         // Home gives each course one short line: date, then price.
         const card = doc.querySelector(`main a[href="${courseRoute}"]`)?.closest('article')
         const [month, day] = date.split(',')[0].split(' ')
-        assert.equal(card?.querySelector('.c-when')?.textContent, `${selection === 'python' ? 'Opens' : 'Planned for'} ${month.slice(0, 3)} ${day}\u00a0· ${offer === 'Details coming' ? 'Price coming' : offer}`)
+        assert.equal(card?.querySelector('.c-when')?.textContent, `${selection === 'python' ? PYTHON_OPENING : 'Planned for'} ${month.slice(0, 3)} ${day}\u00a0· ${offer === 'Details coming' ? 'Price coming' : offer}`)
         continue
       }
+      if (route === '/courses/python-fundamentals') continue // Its date and offer lead the demo, tested below.
       assert.ok(mainText.includes(date), `${route}: missing ${date}`)
-      const label = selection === 'python' ? 'Opens' : 'Planned opening'
+      const label = selection === 'python' ? PYTHON_OPENING : 'Planned opening'
       const facts = route === '/courses' ? doc.querySelector(`article a[href="${courseRoute}"]`).closest('article') : doc.querySelector('.i-facts')
       assert.equal(facts.querySelector('dt').textContent, label, courseRoute)
       assert.equal(facts.querySelector('dd b').textContent, date, courseRoute)
       if (route === '/courses') {
-        const prefix = selection === 'python' ? 'Opens' : 'Planned for'
+        const prefix = selection === 'python' ? PYTHON_OPENING : 'Planned for'
         assert.ok(doc.querySelector(`.i-doors a[href="${courseRoute}"] small`).textContent.startsWith(`${prefix} ${date.split(',')[0]} ·`), courseRoute)
       }
       assert.ok(mainText.includes(offer), `${route}: missing ${offer}`)
-      assert.ok(doc.querySelector(`main a[href="/courses?course=${selection}#course-interest"]`), route)
-      assert.equal(doc.querySelector('main a[href*="checkout"]'), null, route)
+      const href = selection === 'python' ? PYTHON_HREF : `/courses?course=${selection}#course-interest`
+      assert.ok(doc.querySelector(`main a[href="${href}"]`), route)
+      if (!checkout) assert.equal(doc.querySelector('main a[href*="checkout"]'), null, route)
       if (route === courseRoute) {
         assert.ok(doc.getElementById('interest'), `${route}: legacy interest anchor`)
         assert.equal(doc.querySelector('form[name="focused-courses-interest"]'), null)
@@ -129,8 +143,8 @@ test('published routes enforce offer accuracy and keep AI-voice copy off the pag
     }
     if (route === '/courses/python-fundamentals') {
       assert.doesNotMatch(publicCopy, /planned/i)
-      for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[property="og:image:alt"]', 'meta[name="twitter:description"]']) {
-        assert.ok(doc.querySelector(selector)?.content.includes('Opens Saturday, February 6, 2027 (Guam time)'), selector)
+      for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+        assert.ok(doc.querySelector(selector)?.content.includes(PYTHON_STATUS), selector)
       }
       assert.doesNotMatch(publicCopy, /for\s+adults/i, 'Python is open to learners 13 or older')
       assert.ok(mainText.includes('13 short captioned videos plus a short intro from Leon'), 'Python page missing 13 short videos + intro')
@@ -138,7 +152,10 @@ test('published routes enforce offer accuracy and keep AI-voice copy off the pag
       assert.ok(mainText.includes('$229 one time'), 'Python page missing $229 one time price')
       assert.ok(mainText.includes('One written review of the finished project'), 'Python page missing written project review terms')
       assert.ok(mainText.includes('Ask an AI, then check it'), 'Python page missing closing AI part')
-      assert.ok(mainText.includes('real-world use'), 'Python page missing real-world use')
+      assert.ok(doc.querySelector('meta[property="og:image:alt"]').content.includes('Saturday, February 6, 2027 (Guam time)'))
+      assert.ok(mainText.includes('Each part teaches one idea, and stops for you to try it.'))
+      assert.equal(doc.querySelector('form[name="focused-courses-interest"]'), null)
+      if (!checkout) assert.equal(doc.querySelector('main a[href*="checkout"]'), null)
     }
     if (route === '/courses/ai-for-everyone') {
       assert.ok(mainText.includes('Everyday AI, Checked'), 'AI for Everyone page missing subtitle')
@@ -181,7 +198,7 @@ test('published routes enforce offer accuracy and keep AI-voice copy off the pag
     }
     assert.doesNotMatch(mainText, /has Eight|plus a short intro from Leon plus|stay by inquiry|no price shown/, `${route}: stitched-together or internal copy leaked`)
     if (['/', '/courses', '/courses/python-fundamentals'].includes(route)) {
-      assert.ok(Array.from(doc.querySelectorAll('main a')).some((a) => a.textContent.trim() === 'Get Python updates'), route)
+      assert.ok(Array.from(doc.querySelectorAll('main a')).some((a) => a.textContent.trim() === PYTHON_LABEL && a.getAttribute('href') === PYTHON_HREF), route)
       assert.equal(doc.querySelector('main section a[href="/programs"]')?.closest('section') === doc.querySelector('main section'), false, route)
     }
 
@@ -208,7 +225,7 @@ test('published routes enforce offer accuracy and keep AI-voice copy off the pag
     'Advanced AI',
   ])
   assert.equal(catalog[0].url, 'https://codeschoolofguam.com/courses/python-fundamentals')
-  assert.ok(catalog[0].description.includes('Opens Saturday, February 6, 2027 (Guam time)'), 'JSON-LD Python missing confirmed date')
+  assert.ok(catalog[0].description.includes(PYTHON_STATUS), 'JSON-LD Python missing confirmed date')
   assert.ok(catalog[0].description.includes('$229 one time'), 'JSON-LD Python missing $229 price')
   assert.ok(catalog[0].description.includes('One written review of the finished project'), 'JSON-LD Python missing review terms')
   assert.ok(catalog[0].description.includes('Ask an AI, then check it'), 'JSON-LD Python missing closing AI part')
@@ -238,8 +255,8 @@ test('Python and the FAQ explain who can enroll and who signs up and pays', () =
     const doc = new JSDOM(pages.get(route)).window.document
     const summary = Array.from(doc.querySelectorAll('main summary')).find((item) => item.textContent === question)
     const answer = summary?.closest('details').querySelector('p')?.textContent ?? ''
-    assert.ok(answer.includes(PYTHON_AGE), route)
-    assert.ok(answer.includes('join the interest list with their own email address'), route)
+    assert.ok(answer.includes(AGE_ON_SITE), route)
+    if (!checkout) assert.ok(answer.includes('join the interest list with their own email address'), route)
     if (route === '/faq') assert.ok(answer.startsWith(PYTHON_STATUS), route)
   }
 })
@@ -265,14 +282,14 @@ test('/faq emits FAQPage structured data and /flappy-bird has clean single-chrom
   const faqByQuestion = new Map(faqSchema.mainEntity.map((item) => [item.name, item.acceptedAnswer.text]))
   const enrollment = faqByQuestion.get('Can I enroll in Python Fundamentals now?')
   assert.ok(enrollment.startsWith(PYTHON_STATUS))
-  assert.ok(enrollment.includes(PYTHON_AGE))
-  assert.ok(enrollment.includes('join the interest list with their own email address'))
+  assert.ok(enrollment.includes(AGE_ON_SITE))
+  if (!checkout) assert.ok(enrollment.includes('join the interest list with their own email address'))
   assert.match(faqByQuestion.get('What is the attendance policy?') || '', /policy for missed live sessions, in the written terms/)
 
   // The FAQ leaves these to the course pages, so they have to be there, in full.
   const main = (route) => new JSDOM(pages.get(route)).window.document.querySelector('main').textContent.replace(/\s+/g, ' ')
   for (const [route, facts] of [
-    ['/courses/python-fundamentals', ['February 6, 2027', '$229 one time', 'One written review of the finished project', '13 short captioned videos plus a short intro from Leon', 'You don’t need a Mac.', 'Is there an age requirement?']],
+    ['/courses/python-fundamentals', [PYTHON_STATUS, '$229 one time', 'One written review of the finished project', '13 short captioned videos plus a short intro from Leon', 'You don’t need a Mac.', 'Is there an age requirement?']],
     ['/courses/ai-for-everyone', ['February 27, 2027', '$69 per adult', 'One written reply to a finished check card', 'Eight short captioned parts with Leon on camera', 'two parts a week for four weeks', 'Ask us about versions for teachers and senior centers', 'Can my child take it?']],
     ['/courses/advanced-ai', ['April 10, 2027', 'Details coming', EXPECTED_ADVANCED_AI_PROMISE, EXPECTED_ADVANCED_AI_REQUIREMENTS, 'comparing a folder of vendor quotes']],
   ]) for (const fact of facts) assert.ok(main(route).includes(fact), `${route} is missing: ${fact}`)
@@ -421,12 +438,16 @@ test('the /courses page puts the three courses first, each with its date, price 
   const doc = new JSDOM(pages.get('/courses')).window.document
   const hero = doc.querySelector('main section')
   assert.deepEqual(Array.from(hero.querySelectorAll('a')).map((a) => a.getAttribute('href')), ['/courses/python-fundamentals', '/courses/ai-for-everyone', '/courses/advanced-ai'])
-  const cta = Array.from(doc.querySelectorAll('main a')).find((a) => a.getAttribute('href') === '/courses?course=python#course-interest')
+  const cta = Array.from(doc.querySelectorAll('main a')).find((a) => a.getAttribute('href') === PYTHON_HREF)
   assert.ok(cta, 'missing course-updates link')
-  assert.match(cta.textContent, /Get Python updates/)
+  assert.equal(cta.textContent, PYTHON_LABEL)
   assert.doesNotMatch(cta.className + ' ' + cta.parentElement.className, /(^|\s)hidden(\s|$)/)
   assert.ok(doc.getElementById('course-interest').textContent.includes(PYTHON_ENROLLMENT))
+  const intro = doc.getElementById('course-interest')
+  assert.ok(intro.textContent.includes('Joining the list doesn’t hold a seat.'))
+  assert.equal(intro.querySelector('.d-btn')?.getAttribute('href') ?? null, checkout)
   const helper = doc.querySelector('fieldset legend + p#signup-age')
+  assert.match(helper.previousElementSibling.textContent, /^Who is this for\?/)
   assert.equal(helper.textContent, "If you're under 18, a parent or guardian must join the interest list for you using their own email address. Python Fundamentals is for anyone 13 or older.")
   assert.equal(helper.nextElementSibling.querySelector('label').textContent, 'Myself (18 or older)')
   // A plain link to the list ticks nothing. A link that names a course ticks that one.
@@ -442,6 +463,7 @@ test('the homepage opens on real code, keeps reviewed claims and real media, and
   assert.ok(hero, 'missing .d-hero section')
   assert.equal(hero.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim(), 'Where Guam learns to code.')
   assert.match(hero.textContent, /Python and AI courses made on Guam\./)
+  assert.equal(hero.querySelector('.d-lead a.d-btn[href="/courses"]')?.textContent, 'See courses')
   // The whole program and its Run button are there before any JavaScript.
   const program = hero.querySelector('.d-prog').textContent
   for (const line of ['from guam import stars, draw', 'hours = ', 'for star in stars:', 'draw(star, hours)']) assert.ok(program.includes(line), `hero program missing: ${line}`)
@@ -481,6 +503,10 @@ test('every course page has something to try near the top and ends by offering t
     assert.equal(closing.id, 'interest', route)
     const status = route === '/courses/python-fundamentals' ? PYTHON_STATUS : 'Enrollment isn’t open yet.'
     assert.ok(closing.querySelector('p').textContent.startsWith(status), route)
+    if (checkout && route === '/courses/python-fundamentals') {
+      assert.equal(closing.querySelector('a').getAttribute('href'), checkout)
+      continue
+    }
     assert.match(closing.textContent, /It doesn’t hold a seat\./, route)
     assert.ok(closing.querySelector('a[href^="/courses?course="]'), route)
   }
@@ -572,7 +598,7 @@ test('every date and price on the site is written in one place: lib/course-launc
   assert.doesNotMatch(cards.replace('python.opening', ''), /\$\d|\b(January|February|March|April|Saturday)\b|\b(opening|openingDate|price|offer)\b/, 'share cards omit tentative dates, hardcoded dates and prices')
 })
 
-test('Home’s course tiles lead with the name, and say enrollment is closed first', () => {
+test('Home’s course tiles lead with the name, and identify Python before its sign-up date', () => {
   const doc = new JSDOM(pages.get('/')).window.document
   const section = doc.querySelector('#courses')
   const tiles = [...section.querySelectorAll('article')]
@@ -587,8 +613,25 @@ test('Home’s course tiles lead with the name, and say enrollment is closed fir
   assert.match(tiles[2].textContent, /Price coming.*Needs a Windows laptop or an M1 or newer Mac\..*Sample vendor quote/)
 })
 
-test('each course page puts its updates link right under its price', () => {
-  for (const [route, course] of [['python-fundamentals', 'python'], ['ai-for-everyone', 'ai-for-everyone'], ['advanced-ai', 'advanced-ai']]) {
+test('Python puts its status, price and signup button between the headline and the runnable demo', () => {
+  const doc = new JSDOM(pages.get('/courses/python-fundamentals')).window.document
+  const hero = doc.querySelector('.i-py')
+  const status = hero.querySelector('.i-signup')
+  const price = hero.querySelector('.i-offer')
+  const button = hero.querySelector('a.d-btn')
+  assert.equal(status.textContent, PYTHON_STATUS)
+  assert.equal(price.textContent, '$229 one time · One written review of the finished project')
+  assert.equal(button.textContent, PYTHON_LABEL)
+  assert.equal(button.getAttribute('href'), PYTHON_HREF)
+  const order = [hero.querySelector('h1'), status, price, button, hero.querySelector('form.t-report')]
+  for (const [i, node] of order.entries()) {
+    if (i) assert.ok(order[i - 1].compareDocumentPosition(node) & node.DOCUMENT_POSITION_FOLLOWING)
+  }
+  assert.doesNotMatch(doc.querySelector('.i-facts').textContent, /February 6|\$229/)
+})
+
+test('each AI course page puts its updates link right under its price', () => {
+  for (const [route, course] of [['ai-for-everyone', 'ai-for-everyone'], ['advanced-ai', 'advanced-ai']]) {
     const facts = new JSDOM(pages.get(`/courses/${route}`)).window.document.querySelectorAll('.i-facts > div')
     const price = [...facts].find((fact) => fact.querySelector('dt').textContent === 'Price')
     assert.equal(price.querySelector('a')?.getAttribute('href'), `/courses?course=${course}#course-interest`, route)
@@ -658,11 +701,13 @@ test('assistant knowledge source and fallback enforce literal course facts, full
 
   const about = fs.readFileSync(path.join('data', 'knowledge', 'about.md'), 'utf8')
   assert.ok(about.includes(PYTHON_AGE))
-  assert.ok(about.includes(PYTHON_STATUS))
+  assert.ok(about.includes(PREOPEN_STATUS))
   const requiredLiterals = [
     PYTHON_AGE,
-    'Public enrollment is closed.',
-    'opens Saturday, February 6, 2027 (Guam time). Enrollment opens that day.',
+    PREOPEN_STATUS,
+    'Saturday, February 6, 2027 (Guam time)',
+    'Each part teaches one idea, and stops for you to try it.',
+    "The recorded Python lessons are narrated with an AI voice (Leon's short intro is in his real voice).",
     '$229',
     'one written review of the finished project',
     '13 short captioned videos plus a short intro from Leon',
@@ -694,6 +739,7 @@ test('assistant knowledge source and fallback enforce literal course facts, full
   ]
 
   for (const [label, text] of [['ACTIVE_KNOWLEDGE_FALLBACK', fallback], ['current-offers-2027.md', knowledgeDoc]]) {
+    assert.doesNotMatch(text, /Public enrollment is closed|real-world use/i)
     for (const literal of requiredLiterals) {
       assert.ok(text.includes(literal), `${label}: missing literal "${literal}"`)
     }

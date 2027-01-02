@@ -9,21 +9,44 @@ function opening(openingDate: string, status: "confirmed" | "planned") {
   return { openingDate, openingLabel, openingPrefix, opening: `${openingLabel} ${openingDate}` }
 }
 
+const pythonOpeningDate = "Saturday, February 6, 2027"
+
+// TODO: Set this to the reviewed checkout URL when Python sign-ups open. No automatic date switch.
+export const PYTHON_CHECKOUT_URL: `https://${string}` | null = null
+
+export function pythonSignup(checkoutUrl: typeof PYTHON_CHECKOUT_URL) {
+  if (checkoutUrl) {
+    return {
+      open: true,
+      status: "Sign-ups are open. Start at your own pace.",
+      label: "Sign up for Python",
+      href: checkoutUrl,
+    } as const
+  }
+  return {
+    open: false,
+    status: `Sign-ups open ${pythonOpeningDate.replace(/, \d{4}$/, "")}. Get an email when they do.`,
+    label: "Get Python updates",
+    href: "/courses?course=python#course-interest",
+  } as const
+}
+
+export const PYTHON_SIGNUP = pythonSignup(PYTHON_CHECKOUT_URL)
+
 export const COURSE_LAUNCH = {
   python: {
     title: "Python Fundamentals",
     displayTitle: "Python Fundamentals",
     href: "/courses/python-fundamentals",
-    interestHref: "/courses?course=python#course-interest",
-    updateLabel: "Get Python updates",
-    ...opening("Saturday, February 6, 2027", "confirmed"),
+    ...opening(pythonOpeningDate, "confirmed"),
+    signup: PYTHON_SIGNUP,
     price: "$229",
     offer: "$229 one time · One written review of the finished project",
     audience: "For anyone 13 or older who’s new to programming",
     partsSummary: "13 short captioned videos plus a short intro from Leon",
     pace: "About 3 weeks at 3 to 5 hours a week",
     summary:
-      'Start each part with a real-world use, write Python in your browser, and build and test an expense report. In the closing part, "Ask an AI, then check it", ask a free AI chatbot for a change, check it, fix it, and explain it.',
+      'Write Python in your browser, and build and test an expense report. In the closing part, "Ask an AI, then check it", ask a free AI chatbot for a change, check it, fix it, and explain it.',
     format: "Self-paced · 13 short captioned videos plus a short intro from Leon",
   },
   "ai-for-everyone": {
@@ -65,6 +88,9 @@ export const COURSE_LAUNCH = {
 export type Course = (typeof COURSE_LAUNCH)[keyof typeof COURSE_LAUNCH]
 
 export function courseDescription(course: Course) {
+  if ("signup" in course) {
+    return `${course.title} (${course.openingDate.slice(-4)}, Guam time). ${course.signup.status} ${course.offer}. ${course.summary}`
+  }
   const prefix = "subtitle" in course ? `${course.displayTitle}. ` : ""
   return `${prefix}${course.summary} ${course.opening} (Guam time). ${course.offer}.`
 }

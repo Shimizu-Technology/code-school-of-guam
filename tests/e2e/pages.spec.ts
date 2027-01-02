@@ -27,6 +27,25 @@ test('no page scrolls sideways, at any width people use', async ({ page }, testI
   }
 })
 
+test('See courses leads to Python with the offer and action on the first screen', async ({ page }) => {
+  await page.goto('/')
+  const courses = page.getByRole('link', { name: 'See courses', exact: true })
+  await expect(courses).toBeInViewport({ ratio: 1 })
+  await courses.click()
+  await page.locator('.i-doors [data-course="python"] a').click()
+  await page.locator('.i-py').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  for (const selector of ['.i-signup', '.i-offer', '.i-enroll .d-btn']) {
+    await expect(page.locator(selector)).toBeInViewport({ ratio: 1 })
+  }
+  const updates = page.locator('.i-enroll').getByRole('link', { name: 'Get Python updates' })
+  if (await updates.count()) {
+    await updates.click()
+    await expect(page.getByRole('checkbox', { name: 'Python Fundamentals' })).toBeChecked()
+    await expect(page.getByRole('group', { name: /Who is this for/ })).toBeVisible()
+  }
+})
+
 test("Home's program runs real Python: the number typed is how far the sky turns", async ({ page }) => {
   let python = 0
   page.on('request', (request) => { if (request.url().includes('micropython.wasm')) python += 1 })

@@ -1,12 +1,13 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { ReportTry } from "@/components/courses/report-try"
 import { Py } from "@/components/home/editor"
 import { fromFaq } from "@/components/site/faq-answer"
-import { Facts, Join, openingFact, priceFact, Questions, Stars } from "@/components/site/parts"
+import { Facts, Join, Questions, Stars } from "@/components/site/parts"
 import { courseDescription } from "@/lib/course-launch"
 import { HOW_IT_RUNS, python as course, pythonOpens } from "@/lib/facts"
 import { buildSocialMetadata } from "@/lib/metadata"
-import { LESSON_FORMAT_SUMMARY, PYTHON_STATUS } from "@/lib/python-offer"
+import { LESSON_FORMAT_SUMMARY } from "@/lib/python-offer"
 import { STAGES } from "@/lib/python-stages"
 
 export const metadata: Metadata = {
@@ -22,15 +23,23 @@ export const metadata: Metadata = {
 }
 
 export default function PythonFundamentalsPage() {
+  const { signup } = course
   return (
     <div>
       <section className="d-night i-hero i-py">
         <Stars hour={1} />
         <div className="d-wrap">
           <div className="i-lead">
-            <p className="d-note"># python fundamentals</p>
+            <p className="d-note"># python fundamentals · {pythonOpens.year}</p>
             <h1>Write your first useful Python program.</h1>
-            <p>{course.audience}. This is a short version of what you’ll build. The numbers are yours to change.</p>
+            <div className="i-enroll">
+              <div>
+                <p className="i-signup">{signup.status}</p>
+                <p className="i-offer">{course.offer}</p>
+              </div>
+              <Link className="d-btn" href={signup.href}>{signup.label}</Link>
+            </div>
+            <p className="i-try">{course.audience}. This is a short version of what you’ll build. The numbers are yours to change.</p>
           </div>
           <ReportTry />
         </div>
@@ -39,8 +48,6 @@ export default function PythonFundamentalsPage() {
       <section className="d-day i-band">
         <div className="d-wrap">
           <Facts facts={[
-            openingFact(pythonOpens),
-            priceFact(course),
             { label: "How it runs", big: HOW_IT_RUNS, small: `${course.partsSummary}. ${course.pace}.` },
             { label: "What you need", big: "A web browser", small: "Nothing to install, and no coding experience" },
           ]} />
@@ -49,7 +56,7 @@ export default function PythonFundamentalsPage() {
         <div className="d-wrap i-gap" id="course-map">
           <div className="i-head">
             <h2>Four steps to a report you built, tested and can explain</h2>
-            <p>Each part opens with a real-world use, teaches one idea, and stops for you to try it. Tap a step to see its code and what it prints.</p>
+            <p>Each part teaches one idea, and stops for you to try it. Tap a step to see its code and what it prints.</p>
           </div>
           <ol className="i-steps">
             {STAGES.map(({ title, text, code, out }, i) => (
@@ -71,14 +78,16 @@ export default function PythonFundamentalsPage() {
           <Questions items={[
             { q: "How long is each lesson?", a: <p>{LESSON_FORMAT_SUMMARY}</p> },
             { q: "Do I need a Mac, or a fast computer?", a: <p>You don’t need a Mac. You write and run Python in your browser, in <a href="https://code.shimizu-technology.com/" target="_blank" rel="noopener noreferrer">Hafa Code</a>. Setting up Python on your own computer and using GitHub are optional.</p> },
-            { q: "When do I turn in my project?", a: <p>Any time during your support window. You turn it in on Hafa Class (formerly CSG Learn), where the lessons live. We’ll share access, support and refund terms in writing before enrollment opens.</p> },
+            { q: "When do I turn in my project?", a: <p>Any time during your support window. You turn it in on Hafa Class (formerly CSG Learn), where the lessons live. We’ll share access, support and refund terms in writing before {signup.open ? "payment" : "enrollment opens"}.</p> },
             fromFaq("Can I take a course from outside Guam?"),
             fromFaq("Is there an age requirement?"),
           ]} />
         </div>
       </section>
 
-      <Join hour={7} title={<>Get a note when Python opens</>} href={course.interestHref} label={course.updateLabel}>{PYTHON_STATUS} Join the list for updates. It doesn’t hold a seat.</Join>
+      <Join hour={7} title={signup.open ? course.title : "Get a note when Python opens"} href={signup.href} label={signup.label}>
+        {signup.status}{!signup.open && " It doesn’t hold a seat."}
+      </Join>
     </div>
   )
 }

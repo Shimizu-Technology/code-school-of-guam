@@ -57,7 +57,7 @@
 /* --win is the window's height, read once (page.tsx). No svh or vh here: Chrome on iPhone changes both when its bars hide.
    --first is the first screen. The width caps it, so a page opened while the bars are hidden still fits once they come back.
    --under is what stands below the sky; --keep is how much sky stays pinned over the reading. */
-.d-bench { --first: max(540px, min(var(--win, 660px), 172vw)); --under: 222px; --dusk: #0f1a35; --keep: 196px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+.d-bench { --first: max(640px, min(var(--win, 660px), 190vw)); --under: 222px; --dusk: #0f1a35; --keep: 196px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
 .d-first { grid-area: 1 / 1; display: flex; flex-direction: column; min-height: var(--first); }
 /* The code stands under the open sky, on the same night going dark. The sky hides it as it slides beneath the pinned strip. */
 .d-hero .d-first { background: linear-gradient(var(--dusk) calc(100% - var(--under)), var(--ground) calc(100% - 20px)); }
@@ -79,6 +79,7 @@
 .d-clock { position: absolute; z-index: 1; left: calc(var(--north) * 1%); bottom: 10px; transform: translateX(-50%); white-space: nowrap; color: var(--text); font: 500 16px/1.2 var(--d-mono), monospace; letter-spacing: -.02em; }
 .d-lead { position: relative; z-index: 3; padding-top: 74px; }
 .d-lead h1 { font-size: clamp(40px, 10.4vw, 46px); }
+.d-lead .d-btn { margin-top: 16px; }
 .d-lead p { margin-top: 9px; font-size: 17px; line-height: 26px; color: #d3dbea; }
 
 /* the program. Each line is a row, so the one Python is on can light up. */
